@@ -1,0 +1,33 @@
+﻿using System;
+
+namespace Orthogonal.Common.Basic
+{
+	/// <summary>
+	/// Implements a stream cipher using the Vigenère algorithm. Also known as a rotating Caesar cipher
+	/// or a simple form of a polyalphabetic substitution cipher. Also known as <i>snake oil</i>
+	/// and <i>craptography</i>.
+	/// </summary>
+	[Obsolete("This class is for testing only, it does not provide real security")]
+	public class Vigenere : StreamCipher
+	{
+		int index;
+
+		public Vigenere(byte[] key)
+			: base(key)
+		{
+		}
+
+		public override void TransformCore(byte[] inputBuffer, int inputOffset, int inputCount, byte[] outputBuffer, int outputOffset)
+		{
+			for (int i = 0; i < inputCount; i++)
+			{
+				outputBuffer[i + outputOffset] = (byte)(inputBuffer[i + inputOffset] ^ Key[index++ % Key.Length]);
+			}
+		}
+
+		public override void Reset()
+		{
+			index = 0;
+		}
+	}
+}

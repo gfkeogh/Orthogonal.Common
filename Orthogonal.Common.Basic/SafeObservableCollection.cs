@@ -1,0 +1,118 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+
+namespace Orthogonal.Common.Basic
+{
+	#region CLASS_START
+	/// <summary>
+	/// <para>An observable collection that automatically adds and removes an <see cref="INotifyPropertyChanged"/>
+	/// event handler to each item that is added to or removed from the collection. The collection's
+	/// <see cref="ItemPropertyChanged"/> event reports <see cref="INotifyPropertyChanged"/> events raised
+	/// by any item in the collection. Event handlers are removed from items as they are removed from the collection. Items can be
+	/// removed manually, by clearing the collection or by disposing the collection.</para>
+	/// </summary>
+	/// <typeparam name="T">A class type that implements <see cref="INotifyPropertyChanged"/>.</typeparam>
+	public sealed class SafeObservableCollection<T> : ObservableCollection<T>, IDisposable where T : INotifyPropertyChanged
+	{
+		public SafeObservableCollection()
+			: base()
+		{
+		}
+
+		public SafeObservableCollection(IEnumerable<T> items)
+		{
+			AddRange(items);
+		}
+
+		public SafeObservableCollection(List<T> items)
+		{
+			AddRange(items);
+		}
+
+		/// <summary>
+		/// This event is raised when any of the items in the collection raise the <see cref="INotifyPropertyChanged.PropertyChanged"/> event.
+		/// Events from collection items are aggregated and passed to listeners through this event. It allows callers
+		/// to listen for change events from all collection items via this single collection-level event.
+		/// </summary>
+		public event PropertyChangedEventHandler ItemPropertyChanged;
+
+		public void Dispose()
+		{
+			foreach (var item in base.Items)
+			{
+				RemoveWrap(item, "Dispose");
+			}
+			Items.Clear();
+		}
+
+		public void AddRange(IEnumerable<T> items)
+		{
+			foreach (var item in items)
+			{
+				Add(item);
+			}
+		}
+
+		#region Collection Overrides
+
+		protected override void ClearItems()
+		{
+			foreach (var item in base.Items)
+			{
+				RemoveWrap(item, "ClearItems");
+			}
+			base.ClearItems();
+		}
+
+		protected override void InsertItem(int index, T item)
+		{
+			base.InsertItem(index, AddWrap(item, "InsertItem"));
+		}
+
+		protected override void RemoveItem(int index)
+		{
+			RemoveWrap(base.Items[index], "RemoveItem");
+			base.RemoveItem(index);
+		}
+
+		protected override void SetItem(int index, T item)
+		{
+			base.SetItem(index, AddWrap(item, "SetItem"));
+		}
+
+		#endregion
+
+		#region Private
+
+		PropertyChangedEventHandler _handler;
+
+		T AddWrap(T item, string _)
+		{
+			if (_handler == null)
+			{
+				//Console.WriteLine("@@ new handler");
+				_handler = new PropertyChangedEventHandler(TrapItem_PropertyChanged);
+			}
+			//Console.WriteLine("@@ AddWrap {0} {1}", reason, item);
+			item.PropertyChanged += _handler;
+			return item;
+		}
+
+		T RemoveWrap(T item, string reason)
+		{
+			//Console.WriteLine("@@ RemoveWrap {0} {1}", reason, item);
+			item.PropertyChanged -= _handler;
+			return item;
+		}
+
+		void TrapItem_PropertyChanged(object sender, PropertyChangedEventArgs e)
+		{
+			ItemPropertyChanged?.Invoke(sender, e);
+		}
+
+		#endregion
+	}
+	#endregion CLASS_END
+}

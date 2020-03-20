@@ -1,0 +1,57 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.28803.452
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Azure 4.6.2 Projects", "Azure 4.6.2 Projects", "{B1D5B722-BEE1-4BBE-A726-F77938BA6F9C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Basic 4.0 Projects", "Basic 4.0 Projects", "{1113CC55-B86A-478B-B18B-E4BCB28B61F4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Orthogonal.Common.Basic", "Orthogonal.Common.Basic\Orthogonal.Common.Basic.csproj", "{63ED3560-CA7A-423B-9826-251426F11DDF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Orthogonal.Common.Basic.UnitTests", "Orthogonal.Common.Basic.UnitTests\Orthogonal.Common.Basic.UnitTests.csproj", "{9EA935F0-C776-4FC4-A1FC-1CF356E6DB59}"
+EndProject
+Project("{7CF6DF6D-3B04-46F8-A40B-537D21BCA0B4}") = "Orthogonal.Common.Docgen", "Orthogonal.Common.Docgen\Orthogonal.Common.Docgen.shfbproj", "{241FEF24-1946-4FB2-9FF9-82CE25D1529C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Orthogonal.Common.Azure", "Orthogonal.Common.Azure\Orthogonal.Common.Azure.csproj", "{F9DCB54E-0459-4F5D-9B21-8F40494DB2F8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Orthogonal.Common.Azure.UnitTests", "Orthogonal.Common.Azure.UnitTests\Orthogonal.Common.Azure.UnitTests.csproj", "{D07681FB-2868-4043-AB0C-AEC16C127EDF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{63ED3560-CA7A-423B-9826-251426F11DDF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{63ED3560-CA7A-423B-9826-251426F11DDF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{63ED3560-CA7A-423B-9826-251426F11DDF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{63ED3560-CA7A-423B-9826-251426F11DDF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9EA935F0-C776-4FC4-A1FC-1CF356E6DB59}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9EA935F0-C776-4FC4-A1FC-1CF356E6DB59}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9EA935F0-C776-4FC4-A1FC-1CF356E6DB59}.Release|Any CPU.ActiveCfg = Debug|Any CPU
+		{9EA935F0-C776-4FC4-A1FC-1CF356E6DB59}.Release|Any CPU.Build.0 = Debug|Any CPU
+		{241FEF24-1946-4FB2-9FF9-82CE25D1529C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{241FEF24-1946-4FB2-9FF9-82CE25D1529C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F9DCB54E-0459-4F5D-9B21-8F40494DB2F8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F9DCB54E-0459-4F5D-9B21-8F40494DB2F8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F9DCB54E-0459-4F5D-9B21-8F40494DB2F8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F9DCB54E-0459-4F5D-9B21-8F40494DB2F8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D07681FB-2868-4043-AB0C-AEC16C127EDF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D07681FB-2868-4043-AB0C-AEC16C127EDF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D07681FB-2868-4043-AB0C-AEC16C127EDF}.Release|Any CPU.ActiveCfg = Debug|Any CPU
+		{D07681FB-2868-4043-AB0C-AEC16C127EDF}.Release|Any CPU.Build.0 = Debug|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{63ED3560-CA7A-423B-9826-251426F11DDF} = {1113CC55-B86A-478B-B18B-E4BCB28B61F4}
+		{9EA935F0-C776-4FC4-A1FC-1CF356E6DB59} = {1113CC55-B86A-478B-B18B-E4BCB28B61F4}
+		{F9DCB54E-0459-4F5D-9B21-8F40494DB2F8} = {B1D5B722-BEE1-4BBE-A726-F77938BA6F9C}
+		{D07681FB-2868-4043-AB0C-AEC16C127EDF} = {B1D5B722-BEE1-4BBE-A726-F77938BA6F9C}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {A7D6A8F3-BCDE-49FF-9976-1F3A279AA509}
+	EndGlobalSection
+EndGlobal

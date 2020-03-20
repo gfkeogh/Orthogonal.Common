@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<topic id="fb0392af-fa32-4b89-9590-2223c9f0b2f2" revisionNumber="1">
+  <developerConceptualDocument xmlns="http://ddue.schemas.microsoft.com/authoring/2003/5" xmlns:xlink="http://www.w3.org/1999/xlink">
+
+    <introduction>
+      <para>
+        The Orthogonal.Common libraries contain miscellaneous utility classes and sample code. The projects and source code
+        are available in a public <externalLink>
+          <linkText>Azure DevOps repository</linkText>
+          <linkUri>https://dev.azure.com/Orthogonal-Programming/Common</linkUri>
+        </externalLink>.
+      </para>
+    </introduction>
+
+    <section>
+      <title>Orthogonal.Common.Basic</title>
+      <content>
+        <para>
+          <legacyItalic>Author's notes...</legacyItalic>
+        </para>
+        <para>
+          Classes in this project are platform neutral and depend only upon a handful of standard Framework libraries.
+          The library was created back in the earliest days of .NET because I needed a place to accumulate bits of reusable utility
+          code and classes. Over a period of several years the library grew quite large and jumbled as a wide variety of code
+          accumulated inside it. However, in recent years the library has shrunk dramatically as newer <externalLink>
+            <linkText>.NET Frameworks</linkText>
+            <linkUri>https://en.wikipedia.org/wiki/.NET_Framework</linkUri>
+          </externalLink> and a vast variety of <externalLink>
+            <linkText>Nuget</linkText>
+            <linkUri>https://www.nuget.org/</linkUri>
+          </externalLink>
+          packages have made of lot of the original library redundant.
+        </para>
+        <para>
+          The code that remains in the current library is somewhat "geeky" and contains some interesting sample functionality
+          related to random numbers, cryptography, checksums, maths and ID3 tagged files. It is hoped that the source code might
+          be of interest to other developers who like those kinds of subjects.
+        </para>
+      </content>
+    </section>
+
+    <section>
+      <title>Orthogonal.Common.Azure</title>
+      <content>
+        <para>
+          <legacyItalic>Author's notes...</legacyItalic>
+        </para>
+        <para>
+          This project was created in early 2016 to preserve a small number of utility classes related to Azure Storage.
+          Once again, even if the package is not practically useful, it is hoped that the concepts and source code will
+          be of use to other developers.
+        </para>
+      </content>
+    </section>
+
+    <relatedTopics>
+    </relatedTopics>
+  </developerConceptualDocument>
+</topic>
