@@ -19,7 +19,6 @@ namespace Orthogonal.Common.Azure
 	/// <summary>
 	/// A utility class that serializes class instance objects to-and-from rows in a
 	/// schema-less database that is backed by Azure Table storage.
-	/// For more information see the <a href="https://dev.azure.com/orthogonal/Common/_wiki/wikis/Common.wiki/6/Editing-Object-Table-Db" target="_blank">ObjectTableDb Wiki Page</a>.
 	/// </summary>
 	public class ObjectTableDb
 	{

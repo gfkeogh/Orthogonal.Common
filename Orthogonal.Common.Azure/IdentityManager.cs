@@ -10,7 +10,7 @@ namespace Orthogonal.Common.Azure
 	/// A utility class that delivers independent persistent sequences of increasing Int64 values.
 	/// The class was created as an experimental way of implementing an auto-increment RowKey in
 	/// Azure Tables. For a technical discussion of how this class works and why it was created, see the
-	/// <a href="https://dev.azure.com/orthogonal/Common/_wiki/wikis/Common.wiki/4/Editing-Azure-Table-Auto-Increment" target="_blank">Azure Table Auto-Increment</a>
+	/// <a href="https://dev.azure.com/orthogonal/Orthogonal.Common/_wiki/wikis/Orthogonal.Common.wiki/59/Azure-Table-Auto-Increment" target="_blank">Azure Table Auto-Increment</a>
 	/// Azure DevOps Wiki page.</para>
 	/// <para>
 	/// NOTE: This class was mostly created as an academic exercise for a home-grown project which is now deprecated.
