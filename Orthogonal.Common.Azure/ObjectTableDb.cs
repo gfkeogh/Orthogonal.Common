@@ -178,7 +178,7 @@ namespace Orthogonal.Common.Azure
 		/// </summary>
 		/// <typeparam name="T">The type of object to delete.</typeparam>
 		/// <returns>The number of objects deleted.</returns>
-		public async Task<int> DeleteAll<T>() where T : class, new()
+		public async Task<int> DeleteAllAsync<T>() where T : class, new()
 		{
 			return await InnerDeleteAll<T>();
 		}

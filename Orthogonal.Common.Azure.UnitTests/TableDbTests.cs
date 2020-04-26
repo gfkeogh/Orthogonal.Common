@@ -188,7 +188,7 @@ namespace Orthogonal.Common.Azure.UnitTests
 			var store = MakeDb();
 			var list = store.ListAllAsync<Person>().Result;
 			Log($"Starting with {list.Length} persons");
-			int count = store.DeleteAll<Person>().Result;
+			int count = store.DeleteAllAsync<Person>().Result;
 			Log($"Delete count {count}");
 			list = store.ListAllAsync<Person>().Result;
 			Log($"Finishing with {list.Length} persons");
