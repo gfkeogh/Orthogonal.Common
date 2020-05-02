@@ -144,7 +144,8 @@ namespace Orthogonal.Common.Basic.UnitTests
 		public void VSProject_Scanner()
 		{
 			var query = VSProjectScanner.Scan(@"K:\dev\Libraries", BinaryInspectType.FileVersionInfo | BinaryInspectType.AssemblyLoad, new string[] { @"\bin", @"\obj", "packages" });
-			foreach (var item in query)
+			var items = query.ToArray();
+			foreach (var item in items)
 			{
 				Trace($"{item.ProjectFile}");
 			}

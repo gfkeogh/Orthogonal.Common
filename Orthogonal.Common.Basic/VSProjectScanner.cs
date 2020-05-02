@@ -149,7 +149,7 @@ namespace Orthogonal.Common.Basic
 				{
 					// This is a new format CSPROJ file
 					pgmap = doc.Root.Elements("PropertyGroup").SelectMany(r => r.Elements()).Distinct(ecomp).ToDictionary(e => e.Name.LocalName, e => (string)e);
-					pi.Framework = pgmap["TargetFramework"];
+					pi.Framework = pgmap.ContainsKey("TargetFramework") ? pgmap["TargetFramework"] : pgmap.ContainsKey("TargetFrameworks") ? pgmap["TargetFrameworks"] : null;
 					pi.AssemblyName = pgmap.ContainsKey("AssemblyName") ? pgmap["AssemblyName"] : Path.GetFileNameWithoutExtension(projfile.Name);
 					pi.AsmVersion = pgmap.ContainsKey("Version") ? pgmap["Version"] : null;
 					pi.FviFileVersion = pgmap.ContainsKey("FileVersion") ? pgmap["FileVersion"] : null;

@@ -1,115 +1,50 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{63ED3560-CA7A-423B-9826-251426F11DDF}</ProjectGuid>
-    <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Orthogonal.Common.Basic</RootNamespace>
-    <AssemblyName>Orthogonal.Common.Basic</AssemblyName>
-    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <TargetFrameworkProfile>Client</TargetFrameworkProfile>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <DocumentationFile>bin\Debug\Orthogonal.Common.Basic.xml</DocumentationFile>
-    <NoWarn>1591</NoWarn>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <DocumentationFile>bin\Release\Orthogonal.Common.Basic.xml</DocumentationFile>
-    <NoWarn>1591</NoWarn>
-  </PropertyGroup>
-  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net45</TargetFrameworks>
     <ApplicationIcon>App.ico</ApplicationIcon>
-  </PropertyGroup>
-  <PropertyGroup>
+    <Version>3.0.0</Version>
+    <Authors>Greg Keogh</Authors>
+    <Company>Orthogonal Programming</Company>
+    <Product>Basic Utility</Product>
+    <Description>A library of miscellaneous general purpose utility classes related to cryptography, random numbers, checksums, maths, ID3 tagged files, argument parsing and other things.</Description>
+    <Copyright>This project/application is not subject to any copyright restrictions. The author Greg Keogh &amp;lt;gfkeogh@gmail.com&amp;gt; has published the project in the public domain in case it may have educational value or assist the productivity of other software developers. Please send bug reports, suggestions or enhancements to the author.</Copyright>
+    <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
+    <PackageProjectUrl></PackageProjectUrl>
+    <PackageTags>orthogonal</PackageTags>
+    <PackageReleaseNotes>Major release - The project and package now multi-target .NET 4.5 and .NET Standard 2.0 to make it more accessible from modern app frameworks that have arrived over the 15 years since this library was created. The public API of the library is unchanged.</PackageReleaseNotes>
+    <PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\Orthogonal.Common.snk</AssemblyOriginatorKeyFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageIcon>Nuget-OrthoBasic.png</PackageIcon>
+    <PackageIconUrl>https://orthoprog.blob.core.windows.net/reference/img/Nuget-Orthobasic48.png</PackageIconUrl>
   </PropertyGroup>
+
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NoWarn>1591</NoWarn>
+    <PackageId>Orthogonal.Common.Basic</PackageId>
+    <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.Common</RepositoryUrl>
+  </PropertyGroup>
+
   <ItemGroup>
-    <Reference Include="System" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Numerics" />
-    <Reference Include="System.Runtime.Serialization" />
-    <Reference Include="System.Xml" />
-    <Reference Include="System.Xml.Linq" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="Crc32.cs" />
-    <Compile Include="Crc64.cs" />
-    <Compile Include="CryptoUtils.cs" />
-    <Compile Include="CustomEncryptor.cs" />
-    <Compile Include="Damm.cs" />
-    <Compile Include="ID3File.cs" />
-    <Compile Include="ID3Frame.cs" />
-    <Compile Include="IStreamCipher.cs" />
-    <Compile Include="MathUtils.cs" />
-    <Compile Include="NativeMethods.cs" />
-    <Compile Include="NativeUtils.cs" />
-    <Compile Include="Properties\BasicCommonAssemblyInfo.cs" />
-    <Compile Include="QuantumRandom.cs" />
-    <Compile Include="QuantumStream.cs" />
-    <Compile Include="RandEcuyerLFSR258.cs" />
-    <Compile Include="RandEcuyerLFSR113.cs" />
-    <Compile Include="RandEcuyerMRG63k3a.cs" />
-    <Compile Include="RandEcuyer88S.cs" />
-    <Compile Include="RandEcuyer88.cs" />
-    <Compile Include="RandIsaac.cs" />
-    <Compile Include="RandMT.cs" />
-    <Compile Include="RandMT64.cs" />
-    <Compile Include="ShellFileInfo.cs" />
-    <Compile Include="SimpleParse.cs" />
-    <Compile Include="SqlUtility.cs" />
-    <Compile Include="VDProjectParser.cs" />
-    <Compile Include="Verhoeff.cs" />
-    <Compile Include="VMPCR.cs" />
-    <Compile Include="RC4.cs" />
-    <Compile Include="SafeObservableCollection.cs" />
-    <Compile Include="Spritz.cs" />
-    <Compile Include="StreamCipher.cs" />
-    <Compile Include="Trce.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Vigenere.cs" />
-    <Compile Include="VSProjectScanner.cs" />
-    <Compile Include="XoRoRNG.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="nupack.bat" />
-    <None Include="Orthogonal.Common.Basic.nuspec">
-      <SubType>Designer</SubType>
+    <None Remove="App.ico" />
+    <None Include="Nuget-OrthoBasic.png">
+      <Pack>True</Pack>
+      <PackagePath></PackagePath>
     </None>
   </ItemGroup>
+
   <ItemGroup>
     <EmbeddedResource Include="App.ico" />
   </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <PropertyGroup>
-    <PostBuildEvent>if not %25COMPUTERNAME%25==HERON goto :EOF
-xcopy $(ProjectDir)QuantumRandom.cs %25DEVWEBROOT%25\orthocom\random\QuantumRandom.cs.txt /Y /D
-xcopy $(ProjectDir)QuantumStream.cs %25DEVWEBROOT%25\orthocom\random\QuantumStream.cs.txt /Y /D</PostBuildEvent>
-  </PropertyGroup>
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <Compile Remove="NativeMethods.cs" />
+    <Compile Remove="NativeUtils.cs" />
+    <Compile Remove="ShellFileInfo.cs" />
+    <Compile Remove="SqlUtility.cs" />
+  </ItemGroup>
+
 </Project>

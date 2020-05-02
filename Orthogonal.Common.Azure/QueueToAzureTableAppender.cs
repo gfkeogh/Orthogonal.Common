@@ -16,7 +16,7 @@ namespace Orthogonal.Common.Azure
 	/// The class is derived from the <c>BufferingAppenderSkeleton</c> so that bursts of logging items accumulate and
 	/// are moved to Azure when one of the following occurs:</para>
 	/// <list type="number">
-	/// <item><description>The number of buffered items reaches the buffer limit defined in <see cref="BufferingAppenderSkeleton.BufferSize"/> (default is 512).</description></item>
+	/// <item><description>The number of buffered items reaches the buffer limit defined in <c>BufferingAppenderSkeleton.BufferSize"</c> (default is 512).</description></item>
 	/// <item><description>A background timer ticks at an interval specified in <see cref="AutoFlushSeconds"/> (default is 15). The timer ensures that
 	/// a partially filled buffer will be emptied within a certain time interval, which guards against loss of a partial buffer
 	/// in case of an application crash.</description></item>

@@ -7,7 +7,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Azure 4.6.2 Projects", "Azu
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Basic 4.0 Projects", "Basic 4.0 Projects", "{1113CC55-B86A-478B-B18B-E4BCB28B61F4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Orthogonal.Common.Basic", "Orthogonal.Common.Basic\Orthogonal.Common.Basic.csproj", "{63ED3560-CA7A-423B-9826-251426F11DDF}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Orthogonal.Common.Basic", "Orthogonal.Common.Basic\Orthogonal.Common.Basic.csproj", "{63ED3560-CA7A-423B-9826-251426F11DDF}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Orthogonal.Common.Basic.UnitTests", "Orthogonal.Common.Basic.UnitTests\Orthogonal.Common.Basic.UnitTests.csproj", "{9EA935F0-C776-4FC4-A1FC-1CF356E6DB59}"
 EndProject
