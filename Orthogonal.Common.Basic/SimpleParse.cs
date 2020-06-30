@@ -150,6 +150,12 @@ namespace Orthogonal.Common.Basic
 	/// </summary>
 	public sealed class Switch
 	{
+		/// <summary>
+		/// Constructs a class representing switch values.
+		/// </summary>
+		/// <param name="parity">True (+) False (-) or null (not specified)</param>
+		/// <param name="name">Switch name</param>
+		/// <param name="values">Switch values</param>
 		public Switch(bool? parity, string name, string[] values)
 		{
 			Parity = parity;
