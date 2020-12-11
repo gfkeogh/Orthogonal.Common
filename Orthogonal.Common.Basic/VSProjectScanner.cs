@@ -84,7 +84,19 @@ namespace Orthogonal.Common.Basic
 
 				var doc = XDocument.Load(projfile.FullName);
 				pi.Sdk = (string)doc.Root.Attribute("Sdk");
-				pi.ToolsVer = (string)doc.Root.Attribute("ToolsVersion");
+				if (pi.Sdk != null)
+				{
+					pi.ToolsVer = (string)doc.Root.Attribute("ToolsVersion");
+				}
+				else
+				{
+					// This strange case was found in a VSIX project
+					var imp = doc.Root.Element("Import");
+					if (imp != null)
+					{
+						pi.Sdk = (string)imp.Attribute("Sdk");
+					}
+				}
 				Dictionary<string, string> pgmap;
 				if (pi.Sdk == null)
 				{
