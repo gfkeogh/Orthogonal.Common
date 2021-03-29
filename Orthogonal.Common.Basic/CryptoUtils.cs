@@ -352,7 +352,7 @@ namespace Orthogonal.Common.Basic
 		#endregion
 
 #if NET45
-#region SNK File
+		#region SNK File
 
 		/// <summary>
 		/// A static method that generates a new SNK file.
@@ -365,24 +365,35 @@ namespace Orthogonal.Common.Basic
 		/// <param name="filename">The name of the file to generate.</param>
 		public static void GenerateSnkFile(string filename)
 		{
-			bool createdKey = NativeMethods.StrongNameKeyGen(null, 0, out IntPtr keyBlob, out long generatedSize);
+			bool createdKey = StrongNameKeyGen(null, 0, out IntPtr keyBlob, out long generatedSize);
 			if (!createdKey)
 			{
-				Marshal.ThrowExceptionForHR(NativeMethods.StrongNameErrorInfo());
+				Marshal.ThrowExceptionForHR(StrongNameErrorInfo());
 			}
 			byte[] key = new byte[generatedSize];
 			Marshal.Copy(keyBlob, key, 0, (int)generatedSize);
-			NativeMethods.StrongNameFreeBuffer(keyBlob);
+			StrongNameFreeBuffer(keyBlob);
 			File.WriteAllBytes(filename, key);
 		}
+		
+		[DllImport("mscoree.dll")]
+		public static extern bool StrongNameKeyGen(
+			[MarshalAs(UnmanagedType.LPWStr)]string wszKeyContainer,
+			int dwFlags,
+			[Out]out IntPtr ppbKeyBlob,
+			[Out]out long pcbKeyBlob
+		);
 
-#endregion
-#endif
-#if NETSTANDARD2_0
-		// XXXXXXXXXXXXXXXXX
+		[DllImport("mscoree.dll")]
+		public extern static void StrongNameFreeBuffer(IntPtr pbMemory);
+
+		[DllImport("mscoree.dll")]
+		public extern static int StrongNameErrorInfo();
+
+		#endregion
 #endif
 
-#region Random
+		#region Random
 
 		/// <summary>
 		/// Fills a buffer with cryptographically strong random bytes.

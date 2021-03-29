@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net45</TargetFrameworks>
     <ApplicationIcon>App.ico</ApplicationIcon>
-    <Version>3.0.0</Version>
+    <Version>3.0.1</Version>
     <Authors>Greg Keogh</Authors>
     <Company>Orthogonal Programming</Company>
     <Product>Basic Utility</Product>
@@ -12,7 +12,7 @@
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageProjectUrl></PackageProjectUrl>
     <PackageTags>orthogonal</PackageTags>
-    <PackageReleaseNotes>Major release - The project and package now multi-target .NET 4.5 and .NET Standard 2.0 to make it more accessible from modern app frameworks that have arrived over the 15 years since this library was created. The public API of the library is unchanged.</PackageReleaseNotes>
+    <PackageReleaseNotes>The SlnScanner class is added. Conditional compilation removes interop code from the standard library build.</PackageReleaseNotes>
     <PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\Orthogonal.Common.snk</AssemblyOriginatorKeyFile>
@@ -35,16 +35,13 @@
       <PackagePath></PackagePath>
     </None>
   </ItemGroup>
+  
+  <ItemGroup Condition="'$(TargetFramework)' == 'net45'">
+    <None Remove="NativeMethods.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="App.ico" />
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
-    <Compile Remove="NativeMethods.cs" />
-    <Compile Remove="NativeUtils.cs" />
-    <Compile Remove="ShellFileInfo.cs" />
-    <Compile Remove="SqlUtility.cs" />
   </ItemGroup>
 
 </Project>

@@ -35,20 +35,6 @@ namespace Orthogonal.Common.Basic
 		[DllImport("kernel32.dll", SetLastError = true, CallingConvention = CallingConvention.Winapi, CharSet = CharSet.Auto)]
 		[return: MarshalAs(UnmanagedType.Bool)]
 		public static extern bool CloseHandle(IntPtr hObject);
-
-		[DllImport("mscoree.dll")]
-		public static extern bool StrongNameKeyGen(
-			[MarshalAs(UnmanagedType.LPWStr)]string wszKeyContainer,
-			int dwFlags,
-			[Out]out IntPtr ppbKeyBlob,
-			[Out]out long pcbKeyBlob
-		);
-
-		[DllImport("mscoree.dll")]
-		public extern static void StrongNameFreeBuffer(IntPtr pbMemory);
-
-		[DllImport("mscoree.dll")]
-		public extern static int StrongNameErrorInfo();
 	}
 
 	[StructLayout(LayoutKind.Sequential)]
