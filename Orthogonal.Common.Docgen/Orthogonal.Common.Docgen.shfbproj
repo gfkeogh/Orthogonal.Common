@@ -27,9 +27,10 @@
       <Argument Key="maxVersionParts" Value="" xmlns="" />
     </TransformComponentArguments>
     <DocumentationSources>
-      <DocumentationSource sourceFile="..\Orthogonal.Common.Azure\Orthogonal.Common.Azure.csproj" />
-      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\net45\Orthogonal.Common.Basic.xml" />
-      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\net45\Orthogonal.Common.Basic.dll" />
+      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Release\net45\Orthogonal.Common.Basic.dll" />
+      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Release\net45\Orthogonal.Common.Basic.xml" />
+      <DocumentationSource sourceFile="..\Orthogonal.Common.Azure\bin\Release\Orthogonal.Common.Azure.dll" />
+      <DocumentationSource sourceFile="..\Orthogonal.Common.Azure\bin\Release\Orthogonal.Common.Azure.xml" />
     </DocumentationSources>
     <MaximumGroupParts>2</MaximumGroupParts>
     <NamespaceGrouping>False</NamespaceGrouping>
