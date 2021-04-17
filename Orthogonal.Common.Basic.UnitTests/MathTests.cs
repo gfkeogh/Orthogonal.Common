@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using System.Security.Cryptography;
@@ -10,6 +11,32 @@ namespace Orthogonal.Common.Basic.UnitTests
 	[TestClass]
 	public class MathTests : FixtureBase
 	{
+		[TestMethod]
+		public void Math_008_BigIntegerFactor()
+		{
+			var rand = new Random();
+			var watch = new Stopwatch();
+			// This many loops and the size of 'n' should take around 10 seconds
+			for (int i =0; i < 20; i++)
+			{
+				int n1 = rand.Next();
+				int n2 = rand.Next();
+				long n = ((long)n1 << 21) ^ n2;
+				watch.Restart();
+				var factors = MathUtils.Factor(n).ToArray();
+				double secs = watch.Elapsed.TotalSeconds;
+				if (factors.Length == 1)
+				{
+					Trace($"{secs,5:F2} {n,20} = \u2588");
+				}
+				else
+				{
+					string join = string.Join(" \u2022 ", factors);
+					Trace($"{secs,5:F2} {n,20} = {join}");
+				}
+			}
+		}
+
 		[TestMethod]
 		public void Math_010_IsProbablePrime()
 		{

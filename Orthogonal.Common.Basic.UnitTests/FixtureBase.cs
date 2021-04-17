@@ -23,6 +23,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		TestContext testContextInstance;
+		[CLSCompliant(false)]
 		public TestContext TestContext
 		{
 			get { return testContextInstance; }

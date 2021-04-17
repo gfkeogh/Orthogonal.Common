@@ -309,5 +309,49 @@ namespace Orthogonal.Common.Basic
 			7573, 7577, 7583, 7589, 7591, 7603, 7607, 7621, 7639, 7643, 7649, 7669, 7673, 7681, 7687, 7691, 7699, 7703, 7717, 7723,
 			7727, 7741, 7753, 7757, 7759, 7789, 7793, 7817, 7823, 7829, 7841, 7853, 7867, 7873, 7877, 7879, 7883, 7901, 7907, 7919
 		};
+
+		/// <summary>
+		/// A simple naive factoring method that uses division by the sequence 2,3,6n±1 up to the square root
+		/// </summary>
+		/// <remarks>This code was created as an experiment in early 2021 while playing around with
+		/// Carmichael numbers and Fermat's Little Theorem. I was so shocked by the high-speed performance
+		/// of the BigInteger class that I decided it was worth saving this code as a reference.</remarks>
+		/// <param name="n">The number to factor.</param>
+		/// <returns>An enumerable sequence of factors.</returns>
+		public static IEnumerable<BigInteger> Factor(BigInteger n)
+		{
+			double sqr = Math.Sqrt((double)n);
+			foreach (long div in Divseq())
+			{
+				if (n == 1)
+				{
+					break;
+				}
+				if (div > sqr)
+				{
+					yield return n;
+					break;
+				}
+				while (n % div == 0)
+				{
+					n /= div;
+					yield return div;
+				}
+			}
+		}
+
+		/// <summary>
+		/// Generates an endless sequence of test divisors: 2, 3, 6N±1 ...
+		/// </summary>
+		static IEnumerable<long> Divseq()
+		{
+			yield return 2;
+			yield return 3;
+			for (long i = 6; ; i += 6)
+			{
+				yield return i - 1;
+				yield return i + 1;
+			}
+		}
 	}
 }

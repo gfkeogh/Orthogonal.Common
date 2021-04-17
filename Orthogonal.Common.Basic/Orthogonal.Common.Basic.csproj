@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net45</TargetFrameworks>
     <ApplicationIcon>App.ico</ApplicationIcon>
-    <Version>3.0.2</Version>
+    <Version>3.0.3</Version>
     <Authors>Greg Keogh</Authors>
     <Company>Orthogonal Programming</Company>
     <Product>Basic Utility</Product>
@@ -12,7 +12,7 @@
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageProjectUrl></PackageProjectUrl>
     <PackageTags>orthogonal</PackageTags>
-    <PackageReleaseNotes>The SlnScanner class is added again to simply return an XElement.</PackageReleaseNotes>
+    <PackageReleaseNotes>The Native classes are correctly conditionally included only in the net45 build and omitted from the standard2.0 build. MathUtils.Factor playaround method is added so it doesn't get lost.</PackageReleaseNotes>
     <PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\Orthogonal.Common.snk</AssemblyOriginatorKeyFile>
@@ -35,13 +35,14 @@
       <PackagePath></PackagePath>
     </None>
   </ItemGroup>
-  
-  <ItemGroup Condition="'$(TargetFramework)' == 'net45'">
-    <None Remove="NativeMethods.cs" />
-  </ItemGroup>
-
+ 
   <ItemGroup>
     <EmbeddedResource Include="App.ico" />
+  </ItemGroup>
+ 
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <Compile Remove="NativeMethods.cs" />
+    <Compile Remove="NativeUtils.cs" />
   </ItemGroup>
 
 </Project>

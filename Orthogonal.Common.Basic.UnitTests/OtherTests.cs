@@ -132,15 +132,16 @@ namespace Orthogonal.Common.Basic.UnitTests
 				}
 			}
 			var rand = new Random();
-			for (int i = 0; i < 10; i++)
+			for (int i = 1; i <= 15; i++)
 			{
-				int n = rand.Next();
+				long n = (long)(rand.NextDouble() * Math.Pow(10, i));
 				string s = NativeUtils.ToShellSize(n);
 				Trace($"{n,10} -> {s}");
 			}
 		}
 
 		[TestMethod]
+		[Ignore]
 		public void VSProject_Scanner()
 		{
 			var query = VSProjectScanner.Scan(@"K:\dev\Libraries", BinaryInspectType.FileVersionInfo | BinaryInspectType.AssemblyLoad, new string[] { @"\bin", @"\obj", "packages" });

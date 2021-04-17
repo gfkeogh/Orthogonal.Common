@@ -35,9 +35,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Microsoft.VisualStudio.QualityTools.UnitTestFramework, Version=10.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL" />
-    <Reference Include="Orthogonal.Common.Basic, Version=3.0.0.0, Culture=neutral, PublicKeyToken=fb57c426699011b6, processorArchitecture=MSIL">
-      <HintPath>..\packages\Orthogonal.Common.Basic.3.0.0\lib\net45\Orthogonal.Common.Basic.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
@@ -66,10 +63,15 @@
     <None Include="data\v2-audio.mp3" />
     <None Include="data\v2-v1.mp3" />
     <None Include="data\v2.mp3" />
-    <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
     <Service Include="{82A7F48D-3B50-4B1E-B82E-3ADA8210C358}" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Orthogonal.Common.Basic\Orthogonal.Common.Basic.csproj">
+      <Project>{63ed3560-ca7a-423b-9826-251426f11ddf}</Project>
+      <Name>Orthogonal.Common.Basic</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
