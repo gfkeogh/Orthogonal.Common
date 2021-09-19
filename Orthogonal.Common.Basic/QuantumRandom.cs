@@ -17,7 +17,7 @@ namespace Orthogonal.Common.Basic
 	/// random data from the web service. Unlike the standard <c>Random</c>, this class
 	/// is Disposable because it internally uses a client to a web service.
 	/// </summary>
-	public sealed class QuantumRandom : IDisposable
+	public class QuantumRandom : IDisposable
 	{
 		const int MinBufferSize = 128;
 		const int MaxBufferSize = 256 * 1024;

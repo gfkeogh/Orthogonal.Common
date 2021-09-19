@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net45</TargetFrameworks>
     <ApplicationIcon>App.ico</ApplicationIcon>
-    <Version>3.0.3</Version>
+    <Version>3.0.4</Version>
     <Authors>Greg Keogh</Authors>
     <Company>Orthogonal Programming</Company>
     <Product>Basic Utility</Product>
@@ -12,7 +12,7 @@
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageProjectUrl></PackageProjectUrl>
     <PackageTags>orthogonal</PackageTags>
-    <PackageReleaseNotes>The Native classes are correctly conditionally included only in the net45 build and omitted from the standard2.0 build. MathUtils.Factor playaround method is added so it doesn't get lost.</PackageReleaseNotes>
+    <PackageReleaseNotes>Many classes are now unsealed (there was no good reason they were sealed in the first place). SimpleFileCache is added for convenience in some other products.</PackageReleaseNotes>
     <PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\Orthogonal.Common.snk</AssemblyOriginatorKeyFile>

@@ -12,7 +12,7 @@ namespace Orthogonal.Common.Basic
 	/// The arguments are not validated during parsing, they are just placed into arrays of the two argument
 	/// types (Positional and Switch) and convenient methods are provided to query them.
 	/// </summary>
-	public sealed class SimpleParse
+	public class SimpleParse
 	{
 		static readonly Regex SwitchReg = new Regex(@"^/([+-]?)([a-zA-Z0-9]+|\?)$");
 

@@ -20,7 +20,7 @@ namespace Orthogonal.Common.Basic
 	/// The class internally instantiates the required cryptographic classes upon
 	/// first use and it will dispose them when this class is disposed.
 	/// </summary>
-	public sealed partial class CryptoUtils : IDisposable
+	public partial class CryptoUtils : IDisposable
 	{
 		static readonly byte[] S0 =
 		{

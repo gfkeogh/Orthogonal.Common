@@ -7,7 +7,7 @@ namespace Orthogonal.Common.Basic
 	/// <a href="http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/emt64.html">Mersenne Twister 64bit version</a>.
 	/// </summary>
 	[CLSCompliant(false)]
-	public sealed class RandMT64
+	public class RandMT64
 	{
 		const int NN = 312;
 		const int MM = 156;

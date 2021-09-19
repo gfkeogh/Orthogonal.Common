@@ -14,7 +14,7 @@ namespace Orthogonal.Common.Basic
 	/// removed manually, by clearing the collection or by disposing the collection.</para>
 	/// </summary>
 	/// <typeparam name="T">A class type that implements <see cref="INotifyPropertyChanged"/>.</typeparam>
-	public sealed class SafeObservableCollection<T> : ObservableCollection<T>, IDisposable where T : INotifyPropertyChanged
+	public class SafeObservableCollection<T> : ObservableCollection<T>, IDisposable where T : INotifyPropertyChanged
 	{
 		public SafeObservableCollection()
 			: base()

@@ -9,7 +9,7 @@ namespace Orthogonal.Common.Basic
 	/// Pierre L'Ecuyer's 1999 MRG63k3a random number generator.
 	/// See: Good Parameter Sets for Combined Multiple Recursive Random Number Generators.
 	/// </summary>
-	public sealed class RandEcuyerMRG63k3a
+	public class RandEcuyerMRG63k3a
 	{
 		const long M1 = 9223372036854769163L;
 		const long M2 = 9223372036854754679L;

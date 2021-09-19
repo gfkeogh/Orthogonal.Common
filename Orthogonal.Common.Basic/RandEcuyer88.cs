@@ -18,7 +18,7 @@ namespace Orthogonal.Common.Basic
 	/// </list>
 	/// See: <a href="http://www.iro.umontreal.ca/~lecuyer/myftp/papers/cacm88.pdf" _target="blank">Efficient and Portable Combined Random Number Generators</a>
 	/// </remarks>
-	public sealed class RandEcuyer88
+	public class RandEcuyer88
 	{
 		const int Max1 = 2147483563;
 		const int Max2 = 2147483399;

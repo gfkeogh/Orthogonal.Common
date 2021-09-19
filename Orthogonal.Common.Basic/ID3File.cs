@@ -40,7 +40,7 @@ namespace Orthogonal.Common.Basic
 	/// that need to easily parse the tags in files and return summary information about the offsets,
 	/// lengths and contents of all important tag and data structures in the file.
 	/// </summary>
-	public sealed class ID3File
+	public class ID3File
 	{
 		public const int V2HeaderLength = 10;
 		public const int V1TagLength = 128;

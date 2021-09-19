@@ -10,7 +10,7 @@ namespace Orthogonal.Common.Basic
 	/// Bayes-Durham shuffle (see P.282 of NRC). This class has the same range
 	/// limits and public members as the <see cref="RandEcuyer88"/> class.
 	/// </summary>
-	public sealed class RandEcuyer88S
+	public class RandEcuyer88S
 	{
 		const int IM1 = 2147483563;
 		const int IM2 = 2147483399;

@@ -7,7 +7,7 @@ namespace Orthogonal.Common.Basic
 	/// Managed implementation of the CRC-32 checksum algorithm used by
 	/// <a href="http://en.wikipedia.org/wiki/Cyclic_redundancy_check">ANSI Standard x3.66 (1979)</a>.
 	/// </summary>
-	public sealed class Crc32
+	public class Crc32
 	{
 		#region Public Members
 

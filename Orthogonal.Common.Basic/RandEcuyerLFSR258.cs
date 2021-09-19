@@ -6,7 +6,7 @@ namespace Orthogonal.Common.Basic
 	/// Piere L'Ecuyer's 1999 LFSR258 generator that combines 5 component 64-bit LFSRs.
 	/// See: <a href="http://www.ams.org/journals/mcom/1999-68-225/S0025-5718-99-01039-X/S0025-5718-99-01039-X.pdf" target="_blank">Tables of Maximally Equidistributed Combined LFSR Generators</a> (PDF).
 	/// </summary>
-	public sealed class RandEcuyerLFSR258
+	public class RandEcuyerLFSR258
 	{
 		ulong z1, z2, z3, z4, z5;
 

@@ -7,7 +7,7 @@ namespace Orthogonal.Common.Basic
 	/// Makoto Matsumoto and Takuji Nishimura.
 	/// </summary>
 	[CLSCompliant(false)]
-	public sealed class RandMT
+	public class RandMT
 	{
 		const int N = 624;
 		const int M = 397;

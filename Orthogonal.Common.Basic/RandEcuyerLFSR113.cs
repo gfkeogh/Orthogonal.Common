@@ -6,7 +6,7 @@ namespace Orthogonal.Common.Basic
 	/// Piere L'Ecuyer's 1999 LFSR113 generator that combines 4 component 32-bit LFSRs.
 	/// See: <a href="http://www.ams.org/journals/mcom/1999-68-225/S0025-5718-99-01039-X/S0025-5718-99-01039-X.pdf" target="_blank">Tables of Maximally Equidistributed Combined LFSR Generators</a> (PDF).
 	/// </summary>
-	public sealed class RandEcuyerLFSR113
+	public class RandEcuyerLFSR113
 	{
 		uint z1, z2, z3, z4;
 

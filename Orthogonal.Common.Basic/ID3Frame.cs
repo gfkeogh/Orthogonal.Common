@@ -7,9 +7,9 @@ namespace Orthogonal.Common.Basic
 	/// A lightweight class that encapsulates the data in an ID3 v2.3 frame.
 	/// This class is used by the <see cref="ID3File"/> class.
 	/// </summary>
-	public sealed class ID3Frame
+	public class ID3Frame
 	{
-		byte majorVersion;
+		readonly byte majorVersion;
 
 		public ID3Frame(byte majorVersion)
 		{
