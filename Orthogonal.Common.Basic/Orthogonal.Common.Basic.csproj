@@ -18,7 +18,7 @@
     <AssemblyOriginatorKeyFile>..\Orthogonal.Common.snk</AssemblyOriginatorKeyFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageIcon>Nuget-OrthoBasic.png</PackageIcon>
-    <PackageIconUrl>https://orthoprog.blob.core.windows.net/reference/img/Nuget-Orthobasic48.png</PackageIconUrl>
+    <PackageIconUrl>https://orthoprog.blob.core.windows.net/reference/img/Nuget-OrthoBasic48.png</PackageIconUrl>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -27,6 +27,10 @@
     <PackageId>Orthogonal.Common.Basic</PackageId>
     <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.Common</RepositoryUrl>
   </PropertyGroup>
+ 
+  <ItemGroup>
+    <EmbeddedResource Include="App.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Remove="App.ico" />
@@ -34,10 +38,6 @@
       <Pack>True</Pack>
       <PackagePath></PackagePath>
     </None>
-  </ItemGroup>
- 
-  <ItemGroup>
-    <EmbeddedResource Include="App.ico" />
   </ItemGroup>
  
   <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">

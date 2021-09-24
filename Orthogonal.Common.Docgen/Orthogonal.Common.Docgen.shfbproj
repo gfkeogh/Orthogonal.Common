@@ -13,7 +13,7 @@
     <RootNamespace>Orthogonal.Common.Basic.Docgen</RootNamespace>
     <Name>Orthogonal.Common.Docgen</Name>
     <!-- SHFB properties -->
-    <FrameworkVersion>.NET Framework 4.6.2</FrameworkVersion>
+    <FrameworkVersion>Cross-platform (.NET Core/.NET Standard)</FrameworkVersion>
     <OutputPath>K:\webs\dochelp\common\</OutputPath>
     <HtmlHelpName>common</HtmlHelpName>
     <Language>en-US</Language>
@@ -27,10 +27,10 @@
       <Argument Key="maxVersionParts" Value="" xmlns="" />
     </TransformComponentArguments>
     <DocumentationSources>
-      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Release\net45\Orthogonal.Common.Basic.dll" />
-      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Release\net45\Orthogonal.Common.Basic.xml" />
-      <DocumentationSource sourceFile="..\Orthogonal.Common.Azure\bin\Release\Orthogonal.Common.Azure.dll" />
-      <DocumentationSource sourceFile="..\Orthogonal.Common.Azure\bin\Release\Orthogonal.Common.Azure.xml" />
+      <DocumentationSource sourceFile="..\Orthogonal.Common.Azure\bin\Release\netstandard2.0\Orthogonal.Common.Azure.dll" />
+      <DocumentationSource sourceFile="..\Orthogonal.Common.Azure\bin\Release\netstandard2.0\Orthogonal.Common.Azure.xml" />
+      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\netstandard2.0\Orthogonal.Common.Basic.dll" />
+      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\netstandard2.0\Orthogonal.Common.Basic.xml" />
     </DocumentationSources>
     <MaximumGroupParts>2</MaximumGroupParts>
     <NamespaceGrouping>False</NamespaceGrouping>
@@ -67,6 +67,21 @@
     </NamespaceSummaries>
     <WarnOnMissingSourceContext>False</WarnOnMissingSourceContext>
     <SaveComponentCacheCapacity>100</SaveComponentCacheCapacity>
+    <PlugInConfigurations>
+      <PlugInConfig id="Assembly Binding Redirection" enabled="True">
+        <configuration useGAC="false">
+          <assemblyBinding>
+          </assemblyBinding>
+          <ignoreIfUnresolved>
+            <assemblyIdentity name="Azure.Core" />
+            <assemblyIdentity name="Azure.Storage.Queues" />
+            <assemblyIdentity name="BusinessObjects.Licensing.KeycodeDecoder" />
+            <assemblyIdentity name="log4net" />
+            <assemblyIdentity name="Microsoft.VisualStudio.TestTools.UITest.Playback" />
+          </ignoreIfUnresolved>
+        </configuration>
+      </PlugInConfig>
+    </PlugInConfigurations>
   </PropertyGroup>
   <!-- There are no properties for these groups.  AnyCPU needs to appear in order for Visual Studio to perform
 			 the build.  The others are optional common platform types that may appear. -->

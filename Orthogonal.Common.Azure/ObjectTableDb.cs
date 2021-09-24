@@ -11,8 +11,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Linq;
-using Microsoft.WindowsAzure.Storage;
-using Microsoft.WindowsAzure.Storage.Table;
+using Microsoft.Azure.Cosmos.Table;
 
 namespace Orthogonal.Common.Azure
 {
@@ -574,14 +573,18 @@ namespace Orthogonal.Common.Azure
 				var pkquery = seg.Results.GroupBy(r => r.PartitionKey).Select(g => new { PK = g.Key, Rows = g.ToArray() }).ToArray();
 				foreach (var pkgrp in pkquery)
 				{
-					var batch = new TableBatchOperation();
-					foreach (var row in pkgrp.Rows)
+					var batchQuery = pkgrp.Rows.Select((r, i) => new { Row = r, Bix = i / 50 }).GroupBy(x => x.Bix).Select(y => new { y.Key, BatchRows = y.Select(z => z.Row).ToArray() }).ToArray();
+					foreach (var bq in batchQuery)
 					{
-						batch.Add(TableOperation.Delete(row));
+						var batch = new TableBatchOperation();
+						foreach (var row in bq.BatchRows)
+						{
+							batch.Add(TableOperation.Delete(row));
+						}
+						count += batch.Count;
+						await ti.TableRef.ExecuteBatchAsync(batch);
+						ts.TraceInformation($"DeleteAll<{typeof(T).Name}>() {pkgrp.PK} batch {pkgrp.Rows.Length}");
 					}
-					count += batch.Count;
-					await ti.TableRef.ExecuteBatchAsync(batch);
-					ts.TraceInformation($"DeleteAll<{typeof(T).Name}>() {pkgrp.PK} batch {pkgrp.Rows.Length}");
 				}
 				token = seg.ContinuationToken;
 			}

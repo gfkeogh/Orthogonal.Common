@@ -2,9 +2,8 @@
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
-using Microsoft.WindowsAzure.Storage;
-using Microsoft.WindowsAzure.Storage.Queue;
-
+using q = Azure.Storage.Queues;
+using Azure.Storage.Queues.Models;
 namespace Orthogonal.Common.Azure
 {
 	/// <summary>
@@ -16,7 +15,7 @@ namespace Orthogonal.Common.Azure
 	public sealed class QueueClient : IDisposable
 	{
 		static readonly TraceSource tracer = new TraceSource(nameof(QueueClient));
-		readonly CloudQueue queue;
+		readonly q.QueueClient qc;
 		readonly Timer timer;
 		readonly int getmax;
 		readonly int timeout;
@@ -67,9 +66,9 @@ namespace Orthogonal.Common.Azure
 			min = minPollSeconds;
 			max = maxPollSeconds;
 			this.callback = callback;
-			var account = CloudStorageAccount.Parse(connectString);
-			var client = account.CreateCloudQueueClient();
-			queue = client.GetQueueReference(queueName);
+			//var account = CloudStorageAccount.Parse(connectString);
+			//var client = account.CreateCloudQueueClient();
+			qc = new q.QueueClient(connectString, queueName);
 			timer = new Timer(new TimerCallback(TimerCallback), null, Timeout.Infinite, Timeout.Infinite);
 			Trace($"Created [{queueName},{getmax},{timeout},{min},{max}]");
 		}
@@ -103,7 +102,8 @@ namespace Orthogonal.Common.Azure
 
 		async void TimerCallback(object state)
 		{
-			var rawMessages = (await queue.GetMessagesAsync(getmax, TimeSpan.FromSeconds(timeout), null, null)).ToArray();
+			var result = await qc.ReceiveMessagesAsync(getmax, TimeSpan.FromSeconds(timeout));
+			QueueMessage[] rawMessages = result.Value;
 			if (rawMessages.Length == 0)
 			{
 				// No messages causes the delay to increase up to a maximum.
@@ -122,7 +122,7 @@ namespace Orthogonal.Common.Azure
 			else
 			{
 				Trace($"Dequeued {rawMessages.Length} max {getmax}");
-				var messages = rawMessages.Select(m => new QMessage(m.Id, m.DequeueCount, m.AsString)).ToArray();
+				var messages = rawMessages.Select(m => new QMessage(m.MessageId, (int)m.DequeueCount, m.Body.ToString())).ToArray();
 				callback(messages);
 				// After the caller has examined the messages via the callback, a flag in
 				// each message indicates if it was processed successfully or not. Those
@@ -131,8 +131,8 @@ namespace Orthogonal.Common.Azure
 				{
 					if (message.Success)
 					{
-						var original = rawMessages.First(x => x.Id == message.RawId);
-						await queue.DeleteMessageAsync(original);
+						QueueMessage original = rawMessages.First(x => x.MessageId == message.RawId);
+						await qc.DeleteMessageAsync(original.MessageId, original.PopReceipt);
 						Trace($"Completed {message.Id}");
 					}
 					else

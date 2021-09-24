@@ -5,8 +5,7 @@ using System.Threading;
 using log4net;
 using log4net.Appender;
 using log4net.Core;
-using Microsoft.WindowsAzure.Storage;
-using Microsoft.WindowsAzure.Storage.Table;
+using Microsoft.Azure.Cosmos.Table;
 
 namespace Orthogonal.Common.Azure
 {
