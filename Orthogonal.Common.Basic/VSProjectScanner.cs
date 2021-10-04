@@ -83,6 +83,12 @@ namespace Orthogonal.Common.Basic
 				pi.SolutionFile = slnfile?.FullName.Substring(scanRoot.FullName.Length + 1);
 
 				var doc = XDocument.Load(projfile.FullName);
+				XNamespace ns = doc.Root.GetDefaultNamespace();
+				if (doc.Root.Name != ns + "Project")
+				{
+					// Some weird vcpkg projects start with <VisualStudioProject>
+					continue;
+				}
 				pi.Sdk = (string)doc.Root.Attribute("Sdk");
 				if (pi.Sdk != null)
 				{
@@ -101,7 +107,6 @@ namespace Orthogonal.Common.Basic
 				if (pi.Sdk == null)
 				{
 					// This is a traditional format CSPROJ file
-					XNamespace ns = "http://schemas.microsoft.com/developer/msbuild/2003";
 					string[] allrefs = doc.Root.Descendants(ns + "Reference").Select(r => (string)r.Attribute("Include")).ToArray();
 					pi.RefWinForms = allrefs.Contains("System.Windows.Forms");
 					pi.RefWPF = allrefs.Contains("WindowsBase") && allrefs.Contains("PresentationCore") && allrefs.Contains("PresentationFramework");
