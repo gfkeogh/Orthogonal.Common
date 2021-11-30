@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net45</TargetFrameworks>
     <ApplicationIcon>App.ico</ApplicationIcon>
-    <Version>3.0.6</Version>
+    <Version>3.0.7</Version>
     <Authors>Greg Keogh</Authors>
     <Company>Orthogonal Programming</Company>
     <Product>Basic Utility</Product>
@@ -12,7 +12,7 @@
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageProjectUrl></PackageProjectUrl>
     <PackageTags>orthogonal</PackageTags>
-    <PackageReleaseNotes>Added the NiceFormatter class.</PackageReleaseNotes>
+    <PackageReleaseNotes>Forgot to make the new NiceFormatter class public (and had to public an update 10 minutes after the previous one).</PackageReleaseNotes>
     <PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\Orthogonal.Common.snk</AssemblyOriginatorKeyFile>
