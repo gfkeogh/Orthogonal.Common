@@ -8,7 +8,7 @@ namespace Orthogonal.Common.Basic
 	/// A class of miscellaneous methods that transform inputs into "nice" formats that are
 	/// easy to read and can be useful when debugging.
 	/// </summary>
-	public class NiceFormatter
+	public static class NiceFormatter
 	{
 		/// <summary>
 		/// Converts an enumerable set of objects (of the same type) into a mock table of rows and columns formatted using ASCII
