@@ -1,9 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>netstandard2.0;net45</TargetFrameworks>
+    <TargetFrameworks>netstandard2.0;net471</TargetFrameworks>
     <ApplicationIcon>App.ico</ApplicationIcon>
-    <Version>3.0.8</Version>
+    <Version>3.0.9</Version>
     <Authors>Greg Keogh</Authors>
     <Company>Orthogonal Programming</Company>
     <Product>Basic Utility</Product>
@@ -12,7 +12,7 @@
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageProjectUrl></PackageProjectUrl>
     <PackageTags>orthogonal</PackageTags>
-    <PackageReleaseNotes>Forgot to make the new NiceFormatter class static (and had to publish a second update 5 minutes after the previous one).</PackageReleaseNotes>
+    <PackageReleaseNotes>Target netstandard2.0 and net471. No code changes.</PackageReleaseNotes>
     <PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\Orthogonal.Common.snk</AssemblyOriginatorKeyFile>

@@ -351,7 +351,7 @@ namespace Orthogonal.Common.Basic
 
 		#endregion
 
-#if NET45
+#if !NETSTANDARD2_0
 		#region SNK File
 
 		/// <summary>
