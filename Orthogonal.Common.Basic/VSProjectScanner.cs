@@ -106,7 +106,9 @@ namespace Orthogonal.Common.Basic
 				Dictionary<string, string> pgmap;
 				if (pi.Sdk == null)
 				{
+					//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 					// This is a traditional format CSPROJ file
+					//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 					string[] allrefs = doc.Root.Descendants(ns + "Reference").Select(r => (string)r.Attribute("Include")).ToArray();
 					pi.RefWinForms = allrefs.Contains("System.Windows.Forms");
 					pi.RefWPF = allrefs.Contains("WindowsBase") && allrefs.Contains("PresentationCore") && allrefs.Contains("PresentationFramework");
@@ -164,13 +166,32 @@ namespace Orthogonal.Common.Basic
 				}
 				else
 				{
-					// This is a new format CSPROJ file
+					//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+					// This is a new SDK format CSPROJ file
+					//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+					string s;
 					pgmap = doc.Root.Elements("PropertyGroup").SelectMany(r => r.Elements()).Distinct(ecomp).ToDictionary(e => e.Name.LocalName, e => (string)e);
-					pi.Framework = pgmap.ContainsKey("TargetFramework") ? pgmap["TargetFramework"] : pgmap.ContainsKey("TargetFrameworks") ? pgmap["TargetFrameworks"] : null;
-					pi.AssemblyName = pgmap.ContainsKey("AssemblyName") ? pgmap["AssemblyName"] : Path.GetFileNameWithoutExtension(projfile.Name);
-					pi.AsmVersion = pgmap.ContainsKey("Version") ? pgmap["Version"] : null;
-					pi.FviFileVersion = pgmap.ContainsKey("FileVersion") ? pgmap["FileVersion"] : null;
-					pi.OutputType = pgmap.ContainsKey("OutputType") ? pgmap["OutputType"] : "Library";
+					pi.Framework = pgmap.TryGetValue("TargetFramework", out s) ? s : null; //pgmap.ContainsKey("TargetFramework") ? pgmap["TargetFramework"] : pgmap.ContainsKey("TargetFrameworks") ? pgmap["TargetFrameworks"] : null;
+					if (pi.Framework == null)
+					{
+						pi.Framework = pgmap.TryGetValue("TargetFrameworks", out s) ? s : null;
+					}
+					pi.AssemblyName = pgmap.TryGetValue("AssemblyName", out s) ? s : null;
+					pi.AsmVersion = pgmap.TryGetValue("Version", out s) ? s : null;
+					pi.FviFileVersion = pgmap.TryGetValue("FileVersion", out s) ? s : null;
+					pi.OutputType = pgmap.TryGetValue("OutputType", out s) ? s : "Library";
+					pi.RefWPF = pgmap.TryGetValue("UseWPF", out s) ? bool.Parse(s) : (bool?)null;
+					pi.RefWinForms = pgmap.TryGetValue("UseWindowsForms", out s) ? bool.Parse(s) : (bool?)null;
+					//pi.RefLog4gmap.Co
+					if (pgmap.ContainsKey("AspNetCoreHostingModel") || pi.Sdk.EndsWith(".Web"))
+					{
+						pi.IsAspNet = true;
+					}
+					pi.Authors = pgmap.TryGetValue("Authors", out s) ? s : null;
+					pi.Product = pgmap.TryGetValue("Product", out s) ? s : null;
+					pi.Company = pgmap.TryGetValue("Company", out s) ? s : null;
+					pi.Description = pgmap.TryGetValue("Description", out s) ? s : null;
+					pi.Copyright = pgmap.TryGetValue("Copyright", out s) ? s : null;
 				}
 				yield return pi;
 			}
@@ -205,6 +226,11 @@ namespace Orthogonal.Common.Basic
 		public string Framework { get; set; }
 		public string OutputType { get; set; }
 		public string OutputFile { get; set; }
+		public string Authors { get; set; }
+		public string Product { get; set; }
+		public string Company { get; set; }
+		public string Description { get; set; }
+		public string Copyright { get; set; }
 		public string AsmFullName { get; set; }
 		public string AsmVersion { get; set; }
 		public string AsmCulture { get; set; }
