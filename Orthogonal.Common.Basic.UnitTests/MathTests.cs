@@ -12,6 +12,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 	public class MathTests : FixtureBase
 	{
 		[TestMethod]
+		[TestCategory("Slow")]
 		public void Math_008_BigIntegerFactor()
 		{
 			var rand = new Random();

@@ -40,7 +40,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 
 			Assert.IsFalse(result.HasSwitch("d"));
 
-			result = SimpleParse.Parse(new string[0]);
+			result = SimpleParse.Parse(Array.Empty<string>());
 			Assert.IsTrue(result.IsEmpty);
 			Assert.IsFalse(result.IsHelp);
 
@@ -72,7 +72,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 			for (int i = 0; i < 10; i++)
 			{
 				int len = rand.Next(1, 20);
-				string number = new string (Enumerable.Range(0, len).Select(n => (rand.Next() % 10).ToString()[0]).ToArray());
+				string number = new string(Enumerable.Range(0, len).Select(n => (rand.Next() % 10).ToString()[0]).ToArray());
 				int check = Damm.CalculateCheckSum(number);
 				string checksum = Damm.GenerateCheckSum(number);
 				Trace($"{check} {number} -> {checksum}");
@@ -109,6 +109,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 			}
 		}
 
+#if !NETCOREAPP
 		[TestMethod]
 		public void Native_Tests()
 		{
@@ -139,6 +140,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 				Trace($"{n,10} -> {s}");
 			}
 		}
+#endif
 
 		[TestMethod]
 		[Ignore]

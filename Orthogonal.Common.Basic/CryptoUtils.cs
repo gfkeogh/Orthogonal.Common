@@ -271,9 +271,9 @@ namespace Orthogonal.Common.Basic
 				{
 					parts.Add("DBNull");
 				}
-				else if (arg is byte[])
+				else if (arg is byte[] v)
 				{
-					parts.Add(BitConverter.ToString((byte[])arg).Replace("-", ""));
+					parts.Add(BitConverter.ToString(v).Replace("-", ""));
 				}
 				else if (arg.GetType().IsArray)
 				{
@@ -350,48 +350,6 @@ namespace Orthogonal.Common.Basic
 		}
 
 		#endregion
-
-#if !NETSTANDARD2_0
-		#region SNK File
-
-		/// <summary>
-		/// A static method that generates a new SNK file.
-		/// </summary>
-		/// <remarks>Uses the StrongNameKeyGen API from mscoree.dll to generate a new SNK
-		/// file with randomly generated RSA data. See <a href="http://blogs.msdn.com/shawnfa/archive/2004/07/09/178902.aspx"
-		/// target="_blank">Generating StrongName Keys</a>. Thanks to the authors of the
-		/// <a href="http://blogs.msdn.com/shawnfa/archive/2004/07/09/178902.aspx" target="_blank">.NET Security Blog</a>
-		/// for the sample code on how to create SNK data using native calls into the Framework library.</remarks>
-		/// <param name="filename">The name of the file to generate.</param>
-		public static void GenerateSnkFile(string filename)
-		{
-			bool createdKey = StrongNameKeyGen(null, 0, out IntPtr keyBlob, out long generatedSize);
-			if (!createdKey)
-			{
-				Marshal.ThrowExceptionForHR(StrongNameErrorInfo());
-			}
-			byte[] key = new byte[generatedSize];
-			Marshal.Copy(keyBlob, key, 0, (int)generatedSize);
-			StrongNameFreeBuffer(keyBlob);
-			File.WriteAllBytes(filename, key);
-		}
-		
-		[DllImport("mscoree.dll")]
-		public static extern bool StrongNameKeyGen(
-			[MarshalAs(UnmanagedType.LPWStr)]string wszKeyContainer,
-			int dwFlags,
-			[Out]out IntPtr ppbKeyBlob,
-			[Out]out long pcbKeyBlob
-		);
-
-		[DllImport("mscoree.dll")]
-		public extern static void StrongNameFreeBuffer(IntPtr pbMemory);
-
-		[DllImport("mscoree.dll")]
-		public extern static int StrongNameErrorInfo();
-
-		#endregion
-#endif
 
 		#region Random
 
