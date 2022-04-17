@@ -46,9 +46,9 @@
           <legacyItalic>Author's notes...</legacyItalic>
         </para>
         <para>
-          This project was created in early 2016 to preserve a small number of utility classes related to Azure Storage.
-          Once again, even if the package is not practically useful, it is hoped that the concepts and source code will
-          be of use to other developers.
+          This Azure utility library originally collected code that was experimental, a learning exercise or a proof-of-concept.
+          The code hasn't been updated or used for many years, so in April 2022 the projects were deleted from the master branch
+          and the project folders were moved to an archive drive.
         </para>
       </content>
     </section>

@@ -27,10 +27,8 @@
       <Argument Key="maxVersionParts" Value="" xmlns="" />
     </TransformComponentArguments>
     <DocumentationSources>
-      <DocumentationSource sourceFile="..\Orthogonal.Common.Azure\bin\Release\netstandard2.0\Orthogonal.Common.Azure.dll" />
-      <DocumentationSource sourceFile="..\Orthogonal.Common.Azure\bin\Release\netstandard2.0\Orthogonal.Common.Azure.xml" />
-      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\netstandard2.0\Orthogonal.Common.Basic.dll" />
-      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\netstandard2.0\Orthogonal.Common.Basic.xml" />
+      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\net471\Orthogonal.Common.Basic.dll" />
+      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\net471\Orthogonal.Common.Basic.xml" />
     </DocumentationSources>
     <MaximumGroupParts>2</MaximumGroupParts>
     <NamespaceGrouping>False</NamespaceGrouping>
@@ -62,9 +60,8 @@
     <CopyrightHref>
     </CopyrightHref>
     <NamespaceSummaries>
-      <NamespaceSummaryItem name="Orthogonal.Common.Azure" isDocumented="True" xmlns="">Utility classes related to Azure storage.</NamespaceSummaryItem>
-      <NamespaceSummaryItem name="Orthogonal.Common.Basic" isDocumented="True" xmlns="">Utility classes that depend only upon the standard .NET Framework 4.0 class libraries.</NamespaceSummaryItem>
-    </NamespaceSummaries>
+      <NamespaceSummaryItem name="Orthogonal.Common.Azure" isDocumented="False">Utility classes related to Azure storage.</NamespaceSummaryItem>
+<NamespaceSummaryItem name="Orthogonal.Common.Basic" isDocumented="True">Utility classes that depend only upon the standard .NET Framework 4.0 class libraries.</NamespaceSummaryItem></NamespaceSummaries>
     <WarnOnMissingSourceContext>False</WarnOnMissingSourceContext>
     <SaveComponentCacheCapacity>100</SaveComponentCacheCapacity>
     <PlugInConfigurations>

@@ -113,6 +113,8 @@ namespace Orthogonal.Common.Basic
 					pi.RefWinForms = allrefs.Contains("System.Windows.Forms");
 					pi.RefWPF = allrefs.Contains("WindowsBase") && allrefs.Contains("PresentationCore") && allrefs.Contains("PresentationFramework");
 					pi.RefLog4 = allrefs.Any(a => a.StartsWith("log4net"));
+					pi.RefMSTest = allrefs.Any(a => a.StartsWith("Microsoft.VisualStudio.Test", StringComparison.OrdinalIgnoreCase));
+					pi.RefNUnit = allrefs.Any(a => a.StartsWith("nunit.", StringComparison.OrdinalIgnoreCase));
 					XElement[] elems = doc.Root.Elements(ns + "PropertyGroup").Where(pg => (string)pg.Attribute("Condition") == null).SelectMany(r => r.Elements()).OrderBy(e => e.Name.LocalName).ToArray();
 					pgmap = elems.Distinct(ecomp).ToDictionary(e => e.Name.LocalName, e => (string)e);
 					pi.IsAspNet = pgmap.Keys.Any(k => k.StartsWith("IIS") || k == "UseIISExpress");
@@ -182,7 +184,6 @@ namespace Orthogonal.Common.Basic
 					pi.OutputType = pgmap.TryGetValue("OutputType", out s) ? s : "Library";
 					pi.RefWPF = pgmap.TryGetValue("UseWPF", out s) ? bool.Parse(s) : (bool?)null;
 					pi.RefWinForms = pgmap.TryGetValue("UseWindowsForms", out s) ? bool.Parse(s) : (bool?)null;
-					//pi.RefLog4gmap.Co
 					if (pgmap.ContainsKey("AspNetCoreHostingModel") || pi.Sdk.EndsWith(".Web"))
 					{
 						pi.IsAspNet = true;
@@ -192,6 +193,12 @@ namespace Orthogonal.Common.Basic
 					pi.Company = pgmap.TryGetValue("Company", out s) ? s : null;
 					pi.Description = pgmap.TryGetValue("Description", out s) ? s : null;
 					pi.Copyright = pgmap.TryGetValue("Copyright", out s) ? s : null;
+
+					string[] packrefs = doc.Root.Descendants("PackageReference").Select(e => (string)e.Attribute("Include")).ToArray();
+					pi.RefMSTest = packrefs.Any(r => r.StartsWith("MSTest.Test", StringComparison.OrdinalIgnoreCase));
+					pi.RefNUnit = packrefs.Any(r => r.ToUpper().Contains("NUNIT"));
+					pi.RefLog4 = packrefs.Any(r => r.ToUpper().Contains("log4"));
+					//pi.RefLog4gmap.Co
 				}
 				yield return pi;
 			}
@@ -248,6 +255,8 @@ namespace Orthogonal.Common.Basic
 		public bool? RefWinForms { get; set; }
 		public bool? IsAspNet { get; set; }
 		public bool? RefLog4 { get; set; }
+		public bool? RefMSTest { get; set; }
+		public bool? RefNUnit { get; set; }
 	}
 
 }
