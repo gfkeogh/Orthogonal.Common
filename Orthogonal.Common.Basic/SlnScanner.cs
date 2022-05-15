@@ -10,6 +10,7 @@ namespace Orthogonal.Common.Basic
 	/// Utility class to scan for Visual Studio solutions and parse the child nest of projects and references.
 	/// The results can be used to generate miscellaneous cross-reference reports.
 	/// </summary>
+	[Obsolete("Use the SolutionScanner class instead for more detailed and accurate results.")]
 	public static class SlnScanner
 	{
 		/// <summary>

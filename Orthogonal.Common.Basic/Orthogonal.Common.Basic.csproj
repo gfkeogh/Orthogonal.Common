@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net471;net45</TargetFrameworks>
     <ApplicationIcon>App.ico</ApplicationIcon>
-    <Version>3.0.10</Version>
+    <Version>3.0.11</Version>
     <Authors>Greg Keogh</Authors>
     <Company>Orthogonal Programming</Company>
     <Product>Basic Utility</Product>
@@ -12,7 +12,7 @@
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageProjectUrl></PackageProjectUrl>
     <PackageTags>orthogonal</PackageTags>
-    <PackageReleaseNotes>Version 3.0.9 foolishly forgot to target net45 which is needed by many legacy projects. No code changes.</PackageReleaseNotes>
+    <PackageReleaseNotes>Added the SolutionScanner classes and deprecated SlnScanner.</PackageReleaseNotes>
     <PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\Orthogonal.Common.snk</AssemblyOriginatorKeyFile>

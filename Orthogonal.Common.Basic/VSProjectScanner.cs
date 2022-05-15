@@ -203,18 +203,18 @@ namespace Orthogonal.Common.Basic
 				yield return pi;
 			}
 		}
-	}
 
-	sealed class ElemComparer : IEqualityComparer<XElement>
-	{
-		public bool Equals(XElement x, XElement y)
+		sealed class ElemComparer : IEqualityComparer<XElement>
 		{
-			return x.Name.LocalName == y.Name.LocalName;
-		}
+			public bool Equals(XElement x, XElement y)
+			{
+				return x.Name.LocalName == y.Name.LocalName;
+			}
 
-		public int GetHashCode(XElement obj)
-		{
-			return obj.Name.LocalName.GetHashCode();
+			public int GetHashCode(XElement obj)
+			{
+				return obj.Name.LocalName.GetHashCode();
+			}
 		}
 	}
 
