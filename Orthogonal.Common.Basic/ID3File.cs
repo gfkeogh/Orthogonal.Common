@@ -309,8 +309,10 @@ namespace Orthogonal.Common.Basic
 					int stopOffset = f.V2Size.Value + f.Header.Length;
 					while (fs.Position < stopOffset)
 					{
-						var frame = new ID3Frame(f.MajorVersion.Value);
-						frame.Offset = (int)fs.Position;
+						var frame = new ID3Frame(f.MajorVersion.Value)
+						{
+							Offset = (int)fs.Position
+						};
 						Read(fs, frame.Header);
 						if (!Regex.IsMatch(frame.Id, "^[A-Z0-9]+$"))
 						{

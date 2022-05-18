@@ -14,16 +14,16 @@ namespace Orthogonal.Common.Basic
 		const uint MATRIX_A = 0x9908b0dfU;		/* constant vector a */
 		const uint UPPER_MASK = 0x80000000U;	/* most significant w-r bits */
 		const uint LOWER_MASK = 0x7fffffffU;	/* least significant r bits */
-		static uint[] mt = new uint[N];			/* the array for the state vector  */
+		static readonly uint[] mt = new uint[N];			/* the array for the state vector  */
 		static uint mti = N + 1;				/* mti==N+1 means mt[N] is not initialized */
-		static uint[] mag01 = { 0x0U, MATRIX_A };
+		static readonly uint[] mag01 = { 0x0U, MATRIX_A };
 
 		/// <summary>
 		/// Creates a random number generator seeded with the current time milliseconds.
 		/// </summary>
 		public RandMT()
 		{
-			init_genrand((uint)DateTime.Now.Millisecond);
+			InitGenrand((uint)DateTime.Now.Millisecond);
 		}
 
 		/// <summary>
@@ -32,7 +32,7 @@ namespace Orthogonal.Common.Basic
 		/// <param name="seed">The seed number for the generator.</param>
 		public RandMT(uint seed)
 		{
-			init_genrand(seed);
+			InitGenrand(seed);
 		}
 
 		/// <summary>
@@ -41,7 +41,7 @@ namespace Orthogonal.Common.Basic
 		/// <param name="seeds">The seed integer array for the generator.</param>
 		public RandMT(uint[] seeds)
 		{
-			init_by_array(seeds);
+			InitByArray(seeds);
 		}
 
 		#region Initializers
@@ -50,7 +50,7 @@ namespace Orthogonal.Common.Basic
 		/// initializes mt[N] with a seed
 		/// </summary>
 		/// <param name="s"></param>
-		void init_genrand(uint s)
+		void InitGenrand(uint s)
 		{
 			mt[0] = s & 0xffffffffU;
 			for (mti = 1; mti < N; mti++)
@@ -71,11 +71,11 @@ namespace Orthogonal.Common.Basic
 		/// key_length is its length
 		/// slight change for C++, 2004/2/26
 		/// </summary>
-		void init_by_array(uint[] init_key)
+		void InitByArray(uint[] init_key)
 		{
 			uint i, j;
 			int k;
-			init_genrand(19650218U);
+			InitGenrand(19650218U);
 			i = 1; j = 0;
 			k = (N > init_key.Length ? N : init_key.Length);
 			for (; k != 0; k--)
@@ -174,7 +174,7 @@ namespace Orthogonal.Common.Basic
 			{ /* generate N words at one time */
 				int kk;
 				if (mti == N + 1)   /* if init_genrand() has not been called, */
-					init_genrand(5489U); /* a default initial seed is used */
+					InitGenrand(5489U); /* a default initial seed is used */
 				for (kk = 0; kk < N - M; kk++)
 				{
 					y = (mt[kk] & UPPER_MASK) | (mt[kk + 1] & LOWER_MASK);

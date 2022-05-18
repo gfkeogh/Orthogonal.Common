@@ -42,7 +42,7 @@ namespace Orthogonal.Common.Basic
 		}
 
 		/// <summary>
-		/// Converts an enumerable set of TSV (tab separated values) formatted lines into a mack table of rows and columns formatting using ASCII
+		/// Converts an enumerable set of TSV (tab separated values) formatted lines into a mock table of rows and columns formatting using ASCII
 		/// box characters. Each input line is expected to contain the same number of tab separated values.
 		/// </summary>
 		/// <param name="tabJoinedLines">An enumerable set of lines in TSV convention format.</param>

@@ -212,17 +212,8 @@ namespace Orthogonal.Common.Basic.UnitTests
 		[TestMethod]
 		public void Rand_110_Quantum_Count_Exceed()
 		{
-			try
-			{
-				using var qrand = new QuantumRandom(257 * 1024);
-				long n = qrand.NextInt64();
-				Trace("{0:x8} {0}", n);
-			}
-			catch (ArgumentOutOfRangeException ex)
-			{
-				Trace(ex.Message);
-				Assert.IsTrue(ex.Message.StartsWith("Valid range is 128 to 262144"));
-			}
+			var ex = Assert.ThrowsException<ArgumentOutOfRangeException>(() => new QuantumRandom(257 * 1024));
+			Assert.AreEqual("Valid range is 128 to 262144 (Parameter 'bufferSize')", ex.Message);
 		}
 
 		[TestMethod]
@@ -313,7 +304,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 			var q1 = samples.GroupBy(s => s % 10).Select(x => new { N = x.Key, Count = x.Count() });
 			foreach (var x in q1)
 			{
-				string bar = new string('*', x.Count/100);
+				string bar = new string('*', x.Count / 100);
 				Trace($"{x.N,2} {x.Count,6} {bar}");
 			}
 		}

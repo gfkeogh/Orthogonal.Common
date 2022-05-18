@@ -128,8 +128,7 @@ namespace Orthogonal.Common.Basic
 			// Trivial check C : Is there a small prime factor of n?
 			foreach (int p in SmallPrimes)
 			{
-				BigInteger remainder;
-				BigInteger quot = BigInteger.DivRem(n, p, out remainder);
+				BigInteger quot = BigInteger.DivRem(n, p, out BigInteger remainder);
 				if (remainder == 0)
 				{
 					rhoCallback?.Invoke(RhoCallbackReason.SmallFound, 0, p);

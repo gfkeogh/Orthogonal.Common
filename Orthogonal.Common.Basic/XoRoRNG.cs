@@ -211,9 +211,11 @@ namespace Orthogonal.Common.Basic
 		/// <returns></returns>
 		public XoRoRNG Copy()
 		{
-			XoRoRNG next = new XoRoRNG(State0);
-			next.State0 = State0;
-			next.State1 = State1;
+			XoRoRNG next = new XoRoRNG(State0)
+			{
+				State0 = State0,
+				State1 = State1
+			};
 			return next;
 		}
 

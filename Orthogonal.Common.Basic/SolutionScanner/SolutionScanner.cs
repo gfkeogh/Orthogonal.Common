@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
@@ -81,6 +82,7 @@ namespace Orthogonal.Common.Basic
 							{
 								Name = projname,
 								RelPath = relpath,
+								FullRelPath = new DirectoryInfo(Path.Combine(sln.DirectoryName, relpath)).FullName,
 								Solution = sln
 							};
 							sln.Projects.Add(proj);
@@ -95,15 +97,14 @@ namespace Orthogonal.Common.Basic
 
 		void ScanProject(Solution sln, Project proj)
 		{
-			if (!File.Exists(proj.FullFilename))
+			if (!File.Exists(proj.FullRelPath))
 			{
 				proj.Error = "File not found";
 				proj.References = new Reference[0];
 				return;
 			}
-			var doc = XDocument.Load(proj.FullFilename);
-			var fvi = GetProjectFileInfo(proj, doc);
-			InfoToProj(fvi, proj);
+			var doc = XDocument.Load(proj.FullRelPath);
+			FillProjectFileInfo(proj, doc);
 			string sdk = (string)doc.Root.Attribute("Sdk");
 			if (sdk == null)
 			{
@@ -132,6 +133,34 @@ namespace Orthogonal.Common.Basic
 			{
 				proj.TargetFrameworks = new string[] { tf };
 			}
+			string asmname = props.FirstOrDefault(p => p.Name.LocalName == "AssemblyName")?.Value;
+			if (asmname != proj.Name)
+			{
+				proj.AssemblyName = asmname;
+			}
+
+			string[] allrefs = doc.Root.Descendants(ns + "Reference").Select(r => (string)r.Attribute("Include")).ToArray();
+			if (allrefs.Any(r => allrefs.Contains("WindowsBase") && allrefs.Contains("PresentationCore") && allrefs.Contains("PresentationFramework")))
+			{
+				proj.HasWPF = true;
+			}
+			if (allrefs.Contains("System.Windows.Forms"))
+			{
+				proj.HasWinForms = true;
+			}
+			if (allrefs.Any(a => a.StartsWith("Microsoft.VisualStudio.Test", StringComparison.OrdinalIgnoreCase)))
+			{
+				proj.HasMSTest = true;
+			}
+			if (allrefs.Any(a => a.StartsWith("log4net")))
+			{
+				proj.HasLog4net = true;
+			}
+
+			XElement[] elems = doc.Root.Elements(ns + "PropertyGroup").Where(pg => (string)pg.Attribute("Condition") == null).SelectMany(r => r.Elements()).OrderBy(e => e.Name.LocalName).ToArray();
+			var pgmap = elems.Distinct(ecomp).ToDictionary(e => e.Name.LocalName, e => (string)e);
+			proj.OutputType = pgmap["OutputType"];
+
 			var packs1 = doc.Root.Elements(ns + "ItemGroup")
 				.SelectMany(e => e.Elements(ns + "Reference"))
 				.Where(x => x.Element(ns + "HintPath")?.Value.Contains("packages\\") == true)
@@ -150,18 +179,37 @@ namespace Orthogonal.Common.Basic
 
 		void ScanSdkProject(Project proj, XDocument doc)
 		{
-			var props = doc.Root.Elements("PropertyGroup").SelectMany(e => e.Elements()).ToArray();
-			proj.TargetFrameworks = props.FirstOrDefault(p => p.Name == "TargetFrameworks")?.Value.Split(';');
-			if (proj.TargetFrameworks == null)
+			//var props = doc.Root.Elements("PropertyGroup").SelectMany(e => e.Elements()).ToArray();
+			var pgmap = doc.Root.Elements("PropertyGroup").SelectMany(r => r.Elements()).Distinct(ecomp).ToDictionary(e => e.Name.LocalName, e => (string)e);
+			string tfx = pgmap.TryGetValue("TargetFramework", out string s) ? s : null;
+			if (tfx == null)
 			{
-				string tf = (string)props.FirstOrDefault(p => p.Name == "TargetFramework");
-				if (tf != null)
-				{
-					proj.TargetFrameworks = new string[] { tf };
-				}
+				tfx = pgmap.TryGetValue("TargetFrameworks", out s) ? s : null;
 			}
-			var packrefs = doc.Root.Elements("ItemGroup").SelectMany(e => e.Elements("PackageReference")).ToArray();
-			proj.References = packrefs.Select(p => new Reference()
+			if (tfx != null)
+			{
+				proj.TargetFrameworks = tfx.Split(';');
+			}
+			string asmname = pgmap.TryGetValue("AssemblyName", out s) ? s : null;
+			if (asmname != proj.Name)
+			{
+				proj.AssemblyName = asmname;
+			}
+			proj.HasWPF = pgmap.TryGetValue("UseWPF", out s) ? bool.Parse(s) : (bool?)null;
+			proj.HasWinForms = pgmap.TryGetValue("UseWindowsForms", out s) ? bool.Parse(s) : (bool?)null;
+			proj.OutputType = pgmap.TryGetValue("OutputType", out s) ? s : null;
+
+			XElement[] packrefsElems = doc.Root.Descendants("PackageReference").ToArray();
+			string[] packrefs = packrefsElems.Select(e => (string)e.Attribute("Include")).ToArray();
+			if (packrefs.Any(r => r.StartsWith("MSTest.Test", StringComparison.OrdinalIgnoreCase)))
+			{
+				proj.HasMSTest = true;
+			}
+			if (packrefs.Any(r => r.ToUpper().Contains("log4")))
+			{
+				proj.HasLog4net = true;
+			}
+			proj.References = packrefsElems.Select(p => new Reference()
 			{
 				Name = (string)p.Attribute("Include"),
 				Version = (string)p.Attribute("Version"),
@@ -236,7 +284,7 @@ namespace Orthogonal.Common.Basic
 			return props;
 		}
 
-		FileVersionInfo GetProjectFileInfo(Project proj, XDocument doc)
+		void FillProjectFileInfo(Project proj, XDocument doc)
 		{
 			string asmname = proj.PlainName;
 			string projasmname = null;
@@ -259,22 +307,42 @@ namespace Orthogonal.Common.Basic
 				.FirstOrDefault(f => Regex.IsMatch(f.Extension, @"(\.exe|\.dll)", RegexOptions.IgnoreCase));
 			if (outfile != null)
 			{
-				return FileVersionInfo.GetVersionInfo(outfile.FullName);
-			}
-			return null;
-		}
-
-		static void InfoToProj(FileVersionInfo fvi, Project proj)
-		{
-			if (fvi != null)
-			{
-				proj.Version = fvi.FileVersion;
+				var an = AssemblyName.GetAssemblyName(outfile.FullName);
+				proj.ProcessorArchitecture = an.ProcessorArchitecture.ToString();
+				proj.PublicKeyToken = an.GetPublicKeyToken();
+				proj.Culture = an.CultureInfo.Name.Length == 0 ? null : an.CultureInfo.Name;
+				proj.Version = ReduceVer(an.Version);
+				var fvi = FileVersionInfo.GetVersionInfo(outfile.FullName);
+				string v2 = ReduceVer(fvi.FileVersion);
+				if (v2 != proj.Version)
+				{
+					proj.FileVersion = v2;
+				}
+				v2 = ReduceVer(fvi.ProductVersion);
+				if (v2 != proj.Version)
+				{
+					proj.InfoVersion = v2;
+				}
 				proj.Company = fvi.CompanyName;
 				proj.Product = fvi.ProductName;
 				proj.Copyright = fvi.LegalCopyright;
 				proj.Trademark = fvi.LegalTrademarks;
 				proj.Description = fvi.FileDescription;
 			}
+		}
+
+		static string ReduceVer(Version v)
+		{
+			if (v.Revision != 0) return v.ToString();
+			return $"{v.Major}.{v.Minor}.{v.Build}";
+		}
+
+		static string ReduceVer(string v)
+		{
+			if (v == null) return null;
+			string[] parts = v.Split('.');
+			if (parts.ElementAtOrDefault(3) == "0") return string.Join(".", parts.Take(3));
+			return v;
 		}
 
 		sealed class ElemComparer : IEqualityComparer<XElement>

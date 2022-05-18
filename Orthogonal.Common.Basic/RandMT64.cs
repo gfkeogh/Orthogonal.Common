@@ -22,23 +22,23 @@ namespace Orthogonal.Common.Basic
 		/// </summary>
 		public RandMT64()
 		{
-			init_genrand64((ulong)DateTime.Now.Ticks);
+			InitGenRand64((ulong)DateTime.Now.Ticks);
 		}
 
 		public RandMT64(ulong seed)
 		{
-			init_genrand64(seed);
+			InitGenRand64(seed);
 		}
 
 		public RandMT64(ulong[] seeds)
 		{
-			init_by_array64(seeds);
+			InitByArray64(seeds);
 		}
 
 		/// <summary>
 		/// Initializes mt[NN] with a seed.
 		/// </summary>
-		void init_genrand64(ulong seed)
+		void InitGenRand64(ulong seed)
 		{
 			mt[0] = seed;
 			for (mti = 1; mti < NN; mti++)
@@ -49,11 +49,11 @@ namespace Orthogonal.Common.Basic
 		/// Initialize by an array with array-length.
 		/// </summary>
 		/// <param name="init_key">init_key is the array for initializing keys</param>
-		void init_by_array64(ulong[] init_key)
+		void InitByArray64(ulong[] init_key)
 		{
 			int i = 1;
 			int j = 0;
-			init_genrand64(19650218UL);
+			InitGenRand64(19650218UL);
 			int k = (NN > init_key.Length ? NN : init_key.Length);
 			for (; k > 0; k--)
 			{
@@ -96,7 +96,7 @@ namespace Orthogonal.Common.Basic
 				/* if init_genrand64() has not been called, */
 				/* a default initial seed is used     */
 				if (mti == NN + 1)
-					init_genrand64(5489UL);
+					InitGenRand64(5489UL);
 
 				for (i = 0; i < NN - MM; i++)
 				{

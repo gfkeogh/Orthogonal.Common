@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -39,7 +38,7 @@ namespace Orthogonal.Common.Basic
 	/// A static utility class that recursively scans a folder for Visual Studio C# project files and extracts
 	/// summary information. It can optionally extract extra information from the binary output files.
 	/// </summary>
-	[Description("This is an experimental class")]
+	[Obsolete("Use the SolutionScanner class instead for more detailed and accurate results.")]
 	public static class VSProjectScanner
 	{
 		/// <summary>
@@ -171,9 +170,8 @@ namespace Orthogonal.Common.Basic
 					//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 					// This is a new SDK format CSPROJ file
 					//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-					string s;
 					pgmap = doc.Root.Elements("PropertyGroup").SelectMany(r => r.Elements()).Distinct(ecomp).ToDictionary(e => e.Name.LocalName, e => (string)e);
-					pi.Framework = pgmap.TryGetValue("TargetFramework", out s) ? s : null; //pgmap.ContainsKey("TargetFramework") ? pgmap["TargetFramework"] : pgmap.ContainsKey("TargetFrameworks") ? pgmap["TargetFrameworks"] : null;
+					pi.Framework = pgmap.TryGetValue("TargetFramework", out string s) ? s : null; //pgmap.ContainsKey("TargetFramework") ? pgmap["TargetFramework"] : pgmap.ContainsKey("TargetFrameworks") ? pgmap["TargetFrameworks"] : null;
 					if (pi.Framework == null)
 					{
 						pi.Framework = pgmap.TryGetValue("TargetFrameworks", out s) ? s : null;

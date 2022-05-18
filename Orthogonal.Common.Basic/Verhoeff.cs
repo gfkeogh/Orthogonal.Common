@@ -1,5 +1,4 @@
-﻿using System;
-using System.Linq;
+﻿using System.Linq;
 
 namespace Orthogonal.Common.Basic
 {
@@ -14,7 +13,7 @@ namespace Orthogonal.Common.Basic
 	/// </remarks>
 	public static class Verhoeff
 	{
-		static int[,] d = new int[,]			// The multiplication table
+		static readonly int[,] d = new int[,]			// The multiplication table
 		{
 			{0, 1, 2, 3, 4, 5, 6, 7, 8, 9},
 			{1, 2, 3, 4, 0, 6, 7, 8, 9, 5},
@@ -28,7 +27,7 @@ namespace Orthogonal.Common.Basic
 			{9, 8, 7, 6, 5, 4, 3, 2, 1, 0}
 		};
 	
-		static int[,] p = new int[,]			// The permutation table
+		static readonly int[,] p = new int[,]			// The permutation table
 		{
 			{0, 1, 2, 3, 4, 5, 6, 7, 8, 9},
 			{1, 5, 7, 6, 2, 8, 3, 0, 9, 4},
@@ -40,7 +39,7 @@ namespace Orthogonal.Common.Basic
 			{7, 0, 4, 6, 9, 1, 3, 2, 5, 8}
 		};
 		
-		static int[] inv = { 0, 4, 3, 2, 1, 5, 6, 7, 8, 9 };    // Inverse table
+		static readonly int[] inv = { 0, 4, 3, 2, 1, 5, 6, 7, 8, 9 };    // Inverse table
 
 		/// <summary>
 		/// Calculates the Verhoeff checksum digit for a string of numeric characters.

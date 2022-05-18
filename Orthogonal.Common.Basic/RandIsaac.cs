@@ -19,7 +19,7 @@ namespace Orthogonal.Common.Basic
 		const int MASK = (SIZE - 1) << 2;               /* for pseudorandom lookup */
 		readonly int[] rsl;                       /* the results given to the user */
 		readonly int[] mem;                                  /* the internal state */
-		int rslindex;                           /* count through the results in rsl[] */
+		int rslindex;                        /* count through the results in rsl[] */
 		int a;                                                      /* accumulator */
 		int b;                                                  /* the last result */
 		int c;                      /* counter, guarantees cycle is at least 2^^40 */

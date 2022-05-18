@@ -5,7 +5,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
-using System.Runtime.InteropServices;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
 using System.Security.Cryptography;
@@ -422,7 +421,7 @@ namespace Orthogonal.Common.Basic
 					((WebClient)s).Dispose();
 				}
 			};
-#region ------------------- Best Calculation (duplicated in QuantumStream) -------------------
+			#region ------------------- Best Calculation (duplicated in QuantumStream) -------------------
 			int minBlockLen = Math.Min(count, MinBlockLength);
 			var query = from blockLen in Enumerable.Range(minBlockLen, MaxBlockLength - minBlockLen + 1)
 						let quot = count / blockLen
@@ -437,7 +436,7 @@ namespace Orthogonal.Common.Basic
 			{
 				throw new ArgumentOutOfRangeException(nameof(count));
 			}
-#endregion
+			#endregion
 			string fullUri = string.Format(CultureInfo.InvariantCulture, uriPattern, best.blockLen, best.arrayCount);
 			client.OpenReadAsync(new Uri(fullUri));
 			return tcs.Task;
@@ -492,9 +491,9 @@ namespace Orthogonal.Common.Basic
 			return new Guid(GetRandomBytes(16));
 		}
 
-#endregion
+		#endregion
 
-#region Miscellaneous
+		#region Miscellaneous
 
 		/// <summary>
 		/// Counts the number of 1 bits in a Uint32 value. See <a href="http://en.wikipedia.org/wiki/Hamming_weight">Hamming Weight</a>.
@@ -534,9 +533,9 @@ namespace Orthogonal.Common.Basic
 			return GetDeriver(FromString(password), salt);
 		}
 
-#endregion
+		#endregion
 
-#region Lazy Properties
+		#region Lazy Properties
 
 		SymmetricAlgorithm _symalg;
 		/// <summary>
@@ -636,7 +635,7 @@ namespace Orthogonal.Common.Basic
 			}
 		}
 
-#endregion
+		#endregion
 
 		public void Dispose()
 		{

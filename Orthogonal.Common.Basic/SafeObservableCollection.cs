@@ -100,7 +100,7 @@ namespace Orthogonal.Common.Basic
 			return item;
 		}
 
-		T RemoveWrap(T item, string reason)
+		T RemoveWrap(T item, string _)
 		{
 			//Console.WriteLine("@@ RemoveWrap {0} {1}", reason, item);
 			item.PropertyChanged -= _handler;
