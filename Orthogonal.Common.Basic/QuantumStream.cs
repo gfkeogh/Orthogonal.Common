@@ -132,7 +132,6 @@ namespace Orthogonal.Common.Basic
 				throw new ArgumentNullException("buffer");
 			}
 			string fullUri = GenerateBestUri(count);
-			System.Diagnostics.Trace.WriteLine("#### " + fullUri);
 			var client = new WebClient();
 			using (var stream = client.OpenRead(fullUri))
 			{

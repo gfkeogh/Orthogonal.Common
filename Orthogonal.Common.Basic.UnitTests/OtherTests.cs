@@ -144,13 +144,17 @@ namespace Orthogonal.Common.Basic.UnitTests
 
 		[TestMethod]
 		[Ignore]
-		public void VSProject_Scanner()
+		public void Solution_Scanner()
 		{
-			var query = VSProjectScanner.Scan(@"K:\dev\Libraries", BinaryInspectType.FileVersionInfo | BinaryInspectType.AssemblyLoad, new string[] { @"\bin", @"\obj", "packages" });
-			var items = query.ToArray();
-			foreach (var item in items)
+			var scanner = new SolutionScanner();
+			var sols = scanner.Scan(@"K:\dev\Command");
+			foreach (var sol in sols)
 			{
-				Trace($"{item.ProjectFile}");
+				Trace($"{sol.Filename}");
+				foreach (var proj in sol.Projects)
+				{
+					Trace($"| {proj.Name} {proj.Product} {proj.Description}");
+				}
 			}
 		}
 	}

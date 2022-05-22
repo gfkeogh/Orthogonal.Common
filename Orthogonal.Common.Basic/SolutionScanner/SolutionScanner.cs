@@ -16,7 +16,7 @@ namespace Orthogonal.Common.Basic
 	public sealed class SolutionScanner
 	{
 		DirectoryInfo dir;
-		string[] excludes;
+		string[] _excludes;
 		readonly ElemComparer ecomp = new ElemComparer();
 		readonly Guid[] CsprojTypes = new Guid[]
 		{
@@ -43,9 +43,9 @@ namespace Orthogonal.Common.Basic
 		public IEnumerable<Solution> Scan(string folderName, params string[] excludes)
 		{
 			dir = new DirectoryInfo(folderName);
-			this.excludes = excludes?.Length > 0 ? excludes : new string[0];
+			_excludes = excludes?.Length > 0 ? excludes : new string[0];
 			var source = dir.EnumerateFiles("*.sln", SearchOption.AllDirectories)
-				.Where(f => excludes.Length == 0 || !excludes.Any(e => Regex.IsMatch(f.FullName, Regex.Escape(e), RegexOptions.IgnoreCase)));
+				.Where(f => _excludes.Length == 0 || !_excludes.Any(e => Regex.IsMatch(f.FullName, Regex.Escape(e), RegexOptions.IgnoreCase)));
 			foreach (FileInfo file in source)
 			{
 				yield return ParseSln(file);
@@ -104,7 +104,6 @@ namespace Orthogonal.Common.Basic
 				return;
 			}
 			var doc = XDocument.Load(proj.FullRelPath);
-			FillProjectFileInfo(proj, doc);
 			string sdk = (string)doc.Root.Attribute("Sdk");
 			if (sdk == null)
 			{
@@ -122,6 +121,7 @@ namespace Orthogonal.Common.Basic
 				ScanSdkProject(proj, doc);
 				proj.Properties = ExtractSdkProperties(doc);
 			}
+			FillProjectFileInfo(proj, doc);
 		}
 
 		void ScanFrameworkProject(Project proj, XDocument doc)
@@ -148,7 +148,13 @@ namespace Orthogonal.Common.Basic
 			{
 				proj.HasWinForms = true;
 			}
-			if (allrefs.Any(a => a.StartsWith("Microsoft.VisualStudio.Test", StringComparison.OrdinalIgnoreCase)))
+			var testrefs = new string[]
+			{
+				"Microsoft.VisualStudio.Test",
+				"Microsoft.VisualStudio.QualityTools"
+			};
+			//if (allrefs.Any(a => a.StartsWith("Microsoft.VisualStudio.Test", StringComparison.OrdinalIgnoreCase)))
+			if (allrefs.Any(a => testrefs.Any(r => a.StartsWith(r, StringComparison.OrdinalIgnoreCase))))
 			{
 				proj.HasMSTest = true;
 			}
@@ -303,16 +309,21 @@ namespace Orthogonal.Common.Basic
 			{
 				asmname = projasmname;
 			}
-			var outfile = new DirectoryInfo(proj.FullDirname).EnumerateFiles($"{asmname}.*", SearchOption.AllDirectories)
-				.FirstOrDefault(f => Regex.IsMatch(f.Extension, @"(\.exe|\.dll)", RegexOptions.IgnoreCase));
-			if (outfile != null)
+			// COMPLEXITY WARNING -- Some .NET Core projects generate both a DLL file and an EXE stub.
+			// We take the newest matching file that contains valid Assembly Name information.
+			var outtup = new DirectoryInfo(proj.FullDirname).EnumerateFiles($"{asmname}.*", SearchOption.AllDirectories)
+				.Where(f => Regex.IsMatch(f.Extension, @"(\.exe|\.dll)", RegexOptions.IgnoreCase))
+				.OrderBy(f => f.CreationTimeUtc)
+				.Select(f => new { File = f, An = GetAN(f) })
+				.Where(x => x.An != null)
+				.LastOrDefault();
+			if (outtup != null)
 			{
-				var an = AssemblyName.GetAssemblyName(outfile.FullName);
-				proj.ProcessorArchitecture = an.ProcessorArchitecture.ToString();
-				proj.PublicKeyToken = an.GetPublicKeyToken();
-				proj.Culture = an.CultureInfo.Name.Length == 0 ? null : an.CultureInfo.Name;
-				proj.Version = ReduceVer(an.Version);
-				var fvi = FileVersionInfo.GetVersionInfo(outfile.FullName);
+				proj.ProcessorArchitecture = outtup.An.ProcessorArchitecture.ToString();
+				proj.PublicKeyToken = outtup.An.GetPublicKeyToken();
+				proj.Culture = outtup.An.CultureInfo.Name.Length == 0 ? null : outtup.An.CultureInfo.Name;
+				proj.Version = ReduceVer(outtup.An.Version);
+				var fvi = FileVersionInfo.GetVersionInfo(outtup.File.FullName);
 				string v2 = ReduceVer(fvi.FileVersion);
 				if (v2 != proj.Version)
 				{
@@ -323,11 +334,24 @@ namespace Orthogonal.Common.Basic
 				{
 					proj.InfoVersion = v2;
 				}
+				proj.Title = fvi.FileDescription;
 				proj.Company = fvi.CompanyName;
 				proj.Product = fvi.ProductName;
 				proj.Copyright = fvi.LegalCopyright;
 				proj.Trademark = fvi.LegalTrademarks;
-				proj.Description = fvi.FileDescription;
+				proj.Description = fvi.Comments;
+			}
+		}
+
+		static AssemblyName GetAN(FileInfo file)
+		{
+			try
+			{
+				return AssemblyName.GetAssemblyName(file.FullName);
+			}
+			catch (BadImageFormatException)
+			{
+				return null;
 			}
 		}
 

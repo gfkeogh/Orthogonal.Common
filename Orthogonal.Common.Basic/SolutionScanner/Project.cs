@@ -24,6 +24,7 @@ namespace Orthogonal.Common.Basic
 		public bool? HasMSTest { get; set; }
 		public bool? HasLog4net { get; set; }
 		public string OutputType { get; set; }
+		public string Title { get; set; }
 		public string Company { get; set; }
 		public string Product { get; set; }
 		public string Copyright { get; set; }
