@@ -153,10 +153,20 @@ namespace Orthogonal.Common.Basic
 				"Microsoft.VisualStudio.Test",
 				"Microsoft.VisualStudio.QualityTools"
 			};
-			//if (allrefs.Any(a => a.StartsWith("Microsoft.VisualStudio.Test", StringComparison.OrdinalIgnoreCase)))
 			if (allrefs.Any(a => testrefs.Any(r => a.StartsWith(r, StringComparison.OrdinalIgnoreCase))))
 			{
 				proj.HasMSTest = true;
+			}
+			var aspnetrefs = new string[]
+			{
+				"Swashbuckle.",
+				"Microsoft.AspNetCore.",
+				"Microsoft.Web.",
+				"System.Web."
+			};
+			if (allrefs.Any(a => aspnetrefs.Any(r => a.StartsWith(r, StringComparison.OrdinalIgnoreCase))))
+			{
+				proj.HasAspNet = true;
 			}
 			if (allrefs.Any(a => a.StartsWith("log4net")))
 			{

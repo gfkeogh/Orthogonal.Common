@@ -21,6 +21,7 @@ namespace Orthogonal.Common.Basic
 		public bool HasImport { get; set; }
 		public bool? HasWPF { get; set; }
 		public bool? HasWinForms { get; set; }
+		public bool? HasAspNet { get; set; }
 		public bool? HasMSTest { get; set; }
 		public bool? HasLog4net { get; set; }
 		public string OutputType { get; set; }
