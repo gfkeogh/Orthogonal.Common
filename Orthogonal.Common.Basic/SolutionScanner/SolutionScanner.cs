@@ -195,7 +195,8 @@ namespace Orthogonal.Common.Basic
 
 		void ScanSdkProject(Project proj, XDocument doc)
 		{
-			//var props = doc.Root.Elements("PropertyGroup").SelectMany(e => e.Elements()).ToArray();
+			// Process the Sdk <PropertyGroup> child elements.
+
 			var pgmap = doc.Root.Elements("PropertyGroup").SelectMany(r => r.Elements()).Distinct(ecomp).ToDictionary(e => e.Name.LocalName, e => (string)e);
 			string tfx = pgmap.TryGetValue("TargetFramework", out string s) ? s : null;
 			if (tfx == null)
@@ -215,6 +216,9 @@ namespace Orthogonal.Common.Basic
 			proj.HasWinForms = pgmap.TryGetValue("UseWindowsForms", out s) ? bool.Parse(s) : (bool?)null;
 			proj.OutputType = pgmap.TryGetValue("OutputType", out s) ? s : null;
 
+			// Parse these Sdk ItemGroups elements:
+			// <PackageReference Include="Curiosity.SPSS" Version="1.2.1" />
+
 			XElement[] packrefsElems = doc.Root.Descendants("PackageReference").ToArray();
 			string[] packrefs = packrefsElems.Select(e => (string)e.Attribute("Include")).ToArray();
 			if (packrefs.Any(r => r.StartsWith("MSTest.Test", StringComparison.OrdinalIgnoreCase)))
@@ -225,14 +229,38 @@ namespace Orthogonal.Common.Basic
 			{
 				proj.HasLog4net = true;
 			}
-			proj.References = packrefsElems.Select(p => new Reference()
+			var ref1 = packrefsElems.Select(p => new Reference()
 			{
 				Name = (string)p.Attribute("Include"),
 				Version = (string)p.Attribute("Version"),
 				Project = proj
-			}).ToArray();
+			});
+
+			// Parse these Sdk ItemGroup elements:
+			// <ProjectReference Include="..\RCS.Carbon.Variables\RCS.Carbon.Variables.csproj" />
+
+			var ref2 = from pr in doc.Root.Descendants("ProjectReference")
+					   let inc = (string)pr.Attribute("Include")
+					   select new Reference()
+					   {
+						   Name = Path.GetFileNameWithoutExtension(inc),
+						   Version = GuessRelativeProjectVersion(proj, inc),
+						   Project = proj,
+						   IsProjectRef = true
+					   };
+
+			proj.References = ref1.Concat(ref2).ToArray();
 		}
 
+		/// <summary>
+		/// Attempts to determine the version of a project reference. The path is probably
+		/// relative to the current project. Try to parse the reference project which may
+		/// be old or new format to find the name of the output assembly, then look for the
+		/// assubmly file and get the file version info. This is all rather fragile and has
+		/// been known to fail when there are both DLL and EXE files of the same name, and
+		/// it can get mixed-up when there are both Debug and Release duplicates. It really
+		/// needs more work, but it's okay with simple cases.
+		/// </summary>
 		string GuessRelativeProjectVersion(Project proj, string refpath)
 		{
 			if (refpath == null) return null;

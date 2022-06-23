@@ -1,6 +1,6 @@
-﻿using System;
+﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System;
 using System.Linq;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Orthogonal.Common.Basic.UnitTests
 {
@@ -164,118 +164,6 @@ namespace Orthogonal.Common.Basic.UnitTests
 				{
 					Trace("{0,10} {1:F20} {2:F20} {3,11} {4,11}", i, min, max, rand.S1, rand.S2);
 				}
-			}
-		}
-
-		[TestMethod]
-		public void Rand_100_Quantum_Basic()
-		{
-			using var qr = new QuantumRandom();
-			int i32 = qr.Next();
-			Trace("Next ............... {0,12} {0:x8}", i32);
-			Assert.IsTrue(i32 >= 0 && i32 < int.MaxValue);
-
-			i32 = qr.Next(10);
-			Trace("Next(10) ........... {0,12} {0:x8}", i32);
-			Assert.IsTrue(i32 >= 0 && i32 < 10);
-			int[] ints = Enumerable.Range(0, 30).Select(n => qr.Next(10)).ToArray();
-			Trace(string.Join(",", ints.Select(n => n.ToString())));
-
-			i32 = qr.Next(1000, 1010);
-			Trace("Next(1000,1010) .... {0,12} {0:x8}", i32);
-			Assert.IsTrue(i32 >= 1000 && i32 < 1010);
-			ints = Enumerable.Range(0, 1000).Select(n => qr.Next(1000, 1010)).ToArray();
-			Trace(string.Join(",", ints.Take(20).Select(n => n.ToString())));
-			Assert.IsTrue(ints.Min() == 1000);
-			Assert.IsTrue(ints.Max() == 1009);
-
-			short i16 = qr.NextInt16();
-			Trace("NextInt16 .......... {0,12} {0:x4}", i16);
-			Assert.IsTrue(i16 >= short.MinValue && i16 < short.MaxValue);
-
-			i32 = qr.NextInt32();
-			Trace("NextInt32 .......... {0,12} {0:x8}", i32);
-			Assert.IsTrue(i32 >= int.MinValue && i32 < int.MaxValue);
-
-			long i64 = qr.NextInt64();
-			Trace("NextInt64 .......... {0} {0:x16}", i64);
-			Assert.IsTrue(i64 >= long.MinValue && i64 < long.MaxValue);
-
-			double d = qr.NextDouble();
-			Trace("NextDouble ......... {0}", d);
-			Assert.IsTrue(d >= 0.0 && d <= 1.0);
-
-			byte[] buff = qr.GetBytes(16);
-			Trace("GetBytes(16) ....... {0}", BitConverter.ToString(buff).Replace("-", ""));
-		}
-
-		[TestMethod]
-		public void Rand_110_Quantum_Count_Exceed()
-		{
-			var ex = Assert.ThrowsException<ArgumentOutOfRangeException>(() => new QuantumRandom(257 * 1024));
-			Assert.AreEqual("Valid range is 128 to 262144 (Parameter 'bufferSize')", ex.Message);
-		}
-
-		[TestMethod]
-		public void Rand_120_Quantum_Buffering()
-		{
-			using var qr = new QuantumRandom();
-			// These calls should cause a default 1024 buffer to be read
-			int i = qr.NextInt32();
-			Trace("i = {0} (first time)", i);
-			byte[] buff = qr.GetBytes(400);
-			Trace("Got 400 bytes");
-			Assert.AreEqual(400, buff.Length);
-			// The next call should cause a larger buffer read.
-			// Unfortunately you can't trace what's going on inside
-			// the buffered stream without putting a trace line in
-			// the quantum stream.
-			buff = qr.GetBytes(4321);
-			Trace("Got 4321 bytes");
-			Assert.AreEqual(4321, buff.Length);
-			i = qr.NextInt32();
-			Trace("i = {0} (second time)", i);
-		}
-
-		[TestMethod]
-		[TestCategory("Slow")]
-		public void Rand_130_Quantum_Double_Limits()
-		{
-			using var qr = new QuantumRandom(256 * 1024);
-			double min = 1.0;
-			double max = 0.0;
-			for (int i = 0; i < 100000; i++)        // This results in 4 service calls of 256KB
-			{
-				bool changed = false;
-				double d = qr.NextDouble();
-				if (d > max)
-				{
-					changed = true;
-					max = d;
-				}
-				if (d < min)
-				{
-					changed = true;
-					min = d;
-				}
-				if (changed)
-				{
-					Trace("{0,8} {1:F20} {2:F20}", i, min, max);
-				}
-			}
-		}
-
-		[TestMethod]
-		public void Rand_140_Quantum_Stream_Bars()
-		{
-			using var qs = new QuantumStream();
-			byte[] buff = new byte[16 * 1024];
-			qs.Read(buff, 0, buff.Length);
-			var query = buff.GroupBy(b => b).Select(x => new { Val = x.Key, Count = x.Count() }).OrderBy(x => x.Val).ToArray();
-			foreach (var x in query)
-			{
-				string bar = new string('*', x.Count);
-				Trace($"{x.Val,3} {x.Count,4} {bar}");
 			}
 		}
 
