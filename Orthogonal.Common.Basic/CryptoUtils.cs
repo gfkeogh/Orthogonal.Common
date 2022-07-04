@@ -223,7 +223,7 @@ namespace Orthogonal.Common.Basic
 		}
 
 		/// <summary>
-		/// Hashes a buffer to a 16 byte buffer using the weaker MD5 algorithm and then folds
+		/// Use <see cref="Crc32"/> instead -- Hashes a buffer to a 16 byte buffer using the weaker MD5 algorithm and then folds
 		/// the hash buffer down to 4 bytes to create an Int32 return value.
 		/// </summary>
 		/// <remarks>The MD5 algorithm was not meant to be used this way and it is highly
@@ -235,7 +235,7 @@ namespace Orthogonal.Common.Basic
 		}
 
 		/// <summary>
-		/// Hashes a buffer to a 16 byte buffer using the weaker MD5 algorithm and then folds
+		/// Use <see cref="Crc64"/> instead -- Hashes a buffer to a 16 byte buffer using the weaker MD5 algorithm and then folds
 		/// the hash buffer down to 8 bytes to create an Int64 return value.
 		/// </summary>
 		/// <remarks>The MD5 algorithm was not meant to be used this way and it is highly

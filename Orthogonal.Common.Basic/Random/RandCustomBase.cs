@@ -1,0 +1,85 @@
+﻿using System;
+using System.Diagnostics;
+
+namespace Orthogonal.Common.Basic
+{
+	/// <summary>
+	/// An abstract base class for all custom random number generating classes in this library that are compatible
+	/// with the standard <see cref="Random"/> class. Derived classes only need to override the
+	/// <see cref="SampleCore"/> method and all other methods will have correct and expected behaviour.
+	/// Other standard methods can overridden by derived classes if they can implement their functionality in
+	/// a superior or more efficient manner.
+	/// </summary>
+    public abstract class RandCustomBase : Random, IRandom
+    {
+		/// <include file='RandDocs.xml' path='Docs/Member[@name="Next"]/*'/>
+		public override int Next()
+		{
+			return (int)(SampleCore() * int.MaxValue);
+		}
+
+		/// <include file='RandDocs.xml' path='Docs/Member[@name="Next2"]/*'/>
+		public override int Next(int minValue, int maxValue)
+		{
+			if (minValue > maxValue) throw new ArgumentOutOfRangeException($"{nameof(minValue)} {minValue} exceeds {nameof(maxValue)} {maxValue}");
+			int max = maxValue - minValue;
+			return (int)(SampleCore() * max) + minValue;
+		}
+
+		readonly byte[] buff64 = new byte[8];
+
+		/// <include file='RandDocs.xml' path='Docs/Member[@name="Next64"]/*'/>
+		public virtual long NextInt64()
+		{
+			NextBytes(buff64);
+			ulong u = BitConverter.ToUInt64(buff64, 0);
+			return (long)(u & 0x7fffffffffffffff);
+		}
+
+		/// <include file='RandDocs.xml' path='Docs/Member[@name="NextBytes"]/*'/>
+		public override void NextBytes(byte[] bytes)
+		{
+			for (int i = 0; i < bytes.Length; i++)
+			{
+				bytes[i] = (byte)(SampleCore() * 256);
+			}
+		}
+
+		/// <summary>
+		/// A helper method that provides random signed 32-bit integers in a specified
+		/// range without modulo bias. The method is for the convenience of derived classes
+		/// that need to efficiently create random seed values.
+		/// </summary>
+		protected static int NativeNextInt(int minInclusive, int maxExclusive)
+		{
+			int len = maxExclusive - minInclusive;
+			int quot = int.MaxValue / len;
+			int rem = int.MaxValue % len;
+			int top = quot * len;
+			int x = -1;
+			while (x < 0)
+			{
+				int r = (Guid.NewGuid().GetHashCode() & 0x7fffffff);
+				if (r >= top) continue;
+				x = (r % len) + minInclusive;
+			}
+			return x;
+		}
+
+		[CLSCompliant(false)]
+		protected static ulong NativeNextUlong() => ((ulong)Guid.NewGuid().GetHashCode() << 32) | (uint)Guid.NewGuid().GetHashCode();
+
+		protected override double Sample()
+        {
+#if DEBUG
+			double d = SampleCore();
+			Debug.Assert(d >= 0.0 && d < 1.0);
+			return d;
+#else
+			return SampleCore();
+#endif
+        }
+
+        protected abstract double SampleCore();
+	}
+}

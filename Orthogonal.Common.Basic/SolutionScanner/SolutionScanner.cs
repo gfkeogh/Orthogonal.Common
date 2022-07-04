@@ -183,7 +183,7 @@ namespace Orthogonal.Common.Basic
 				.Select(x => (string)x.Attribute("Include"))
 				.Select(y => Regex.Match(y, @"^(.+?), Version=([^,]+)"))
 				.Where(m => m.Success)
-				.Select(m => new Reference() { Name = m.Groups[1].Value, Version = m.Groups[2].Value, Project = proj, IsProjectRef = false })
+				.Select(m => new Reference() { Name = m.Groups[1].Value, Version = ReduceVer(m.Groups[2].Value), Project = proj, IsProjectRef = false })
 				.ToArray();
 			var packs2 = doc.Root.Elements(ns + "ItemGroup")
 				.SelectMany(e => e.Elements(ns + "ProjectReference"))
@@ -232,7 +232,7 @@ namespace Orthogonal.Common.Basic
 			var ref1 = packrefsElems.Select(p => new Reference()
 			{
 				Name = (string)p.Attribute("Include"),
-				Version = (string)p.Attribute("Version"),
+				Version = ReduceVer((string)p.Attribute("Version")),
 				Project = proj
 			});
 
@@ -273,7 +273,7 @@ namespace Orthogonal.Common.Basic
 				if (sdk != null)
 				{
 					string sdkver = (string)doc.Root.Elements("PropertyGroup").SelectMany(e => e.Elements()).FirstOrDefault(x => x.Name == "Version");
-					if (sdkver != null) return sdkver;
+					if (sdkver != null) return ReduceVer(sdkver);
 				}
 				else
 				{
@@ -289,7 +289,7 @@ namespace Orthogonal.Common.Basic
 				if (outfile != null)
 				{
 					var info = FileVersionInfo.GetVersionInfo(outfile.FullName);
-					return info.FileVersion;
+					return ReduceVer(info.FileVersion);
 				}
 			}
 			return null;
@@ -365,12 +365,12 @@ namespace Orthogonal.Common.Basic
 				string v2 = ReduceVer(fvi.FileVersion);
 				if (v2 != proj.Version)
 				{
-					proj.FileVersion = v2;
+					proj.FileVersion = ReduceVer(v2);
 				}
 				v2 = ReduceVer(fvi.ProductVersion);
 				if (v2 != proj.Version)
 				{
-					proj.InfoVersion = v2;
+					proj.InfoVersion = ReduceVer(v2);
 				}
 				proj.Title = fvi.FileDescription;
 				proj.Company = fvi.CompanyName;

@@ -1,200 +1,202 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
 
 namespace Orthogonal.Common.Basic.UnitTests
 {
 	[TestClass]
 	public class RandTests : FixtureBase
 	{
-		/// <summary>
-		/// See: http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/MT2002/CODES/mt19937ar.out
-		/// </summary>
-		[TestMethod]
-		public void Rand_010_Mersenne32()
-		{
-			uint rand32 = 0U;
-			int i;
-			uint[] init = { 0x123, 0x234, 0x345, 0x456 };
-			var twister = new RandMT(init);
-			Trace("1000 outputs of RandUint32()\n");
-			for (i = 0; i < 1000; i++)
-			{
-				rand32 = twister.RandUint32();
-				Console.Write("{0,10} ", rand32);
-				if (i % 5 == 4)
-					Console.Write("\n");
-			}
-			Assert.AreEqual(3460025646U, rand32);
-			string showd = null;
-			Trace("\n1000 outputs of RandDouble2()\n");
-			for (i = 0; i < 1000; i++)
-			{
-				double d = twister.RandDouble2();
-				showd = $"{d:F8}";
-				Console.Write("{0} ", showd);
-				if (i % 5 == 4)
-					Console.Write("\n");
-			}
-			Assert.AreEqual(showd, "0.72157152");
-		}
+		const int NextMin = 0;
+		const int NextMax = int.MaxValue - 1;
 
-		/// <summary>
-		/// See: http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/mt19937-64.out.txt
-		/// </summary>
+		const long LimitsCountBulk = 200_000_000L;
+		const long LimitsCountSingle = 500_000_000L;
+
 		[TestMethod]
-		public void Rand_020_Mersenne64()
+		public void T100_Next_Limits_Synch()
 		{
-			ulong rand64 = 0UL;
-			int i;
-			ulong[] init = { 0x12345UL, 0x23456UL, 0x34567UL, 0x45678UL };
-			var twister = new RandMT64(init);
-			Trace("1000 outputs of RandUint64()\n");
-			for (i = 0; i < 1000; i++)
+			Trace($"Limit count = {LimitsCountBulk}");
+			foreach (var rand in RandAll)
 			{
-				rand64 = twister.RandUint64();
-				Console.Write("{0,20} ", rand64);
-				if (i % 5 == 4)
-					Console.Write("\n");
+				NextLimits(rand);
 			}
-			Assert.AreEqual(994412663058993407UL, rand64);
-			string showd = null;
-			Trace("\n1000 outputs of RandDouble2()\n");
-			for (i = 0; i < 1000; i++)
-			{
-				double d = twister.RandDouble2();
-				showd = $"{d:F8}";
-				Console.Write("{0} ", showd);
-				if (i % 5 == 4)
-					Console.Write("\n");
-			}
-			Assert.AreEqual(showd, "0.48600142");
 		}
 
 		[TestMethod]
-		[TestCategory("Slow")]
-		public void Rand_030_Mersenne_Limits()
+		public void T102_Next_Limits_History_Synch()
 		{
-			var mt = new RandMT64();
-			double min = 1.0;
-			double max = 0.0;
-			for (int i = 0; i < 50000000; i++)
+			foreach (var rand in RandAll)
+			{
+				RunLimitHistory(rand, LimitsCountSingle);
+			}
+		}
+
+		[TestMethod]
+		public void T110_Next_Limits_Parallel()
+		{
+			Trace($"Limit count = {LimitsCountBulk}");
+			Parallel.ForEach(RandAll, (r) => NextLimits(r));
+		}
+
+		[TestMethod]
+		public void T112_Next_Limits_History_Parallel()
+		{
+			Parallel.ForEach(RandAll, (r) => RunLimitHistory(r, LimitsCountSingle));
+		}
+
+		[TestMethod]
+		public void T200_Ecuyer_88_Limits()
+		{
+			NextShowLimits(new RandEcuyer88());
+		}
+
+		[TestMethod]
+		public void T210_Ecuyer_88S_Limits()
+		{
+			NextShowLimits(new RandEcuyer88S());
+		}
+
+		[TestMethod]
+		public void T220_Ecuyer_LFSR113_Limits()
+		{
+			NextShowLimits(new RandEcuyerLFSR113());
+		}
+
+		[TestMethod]
+		public void T230_Ecuyer_LFSR258_Limits()
+		{
+			NextShowLimits(new RandEcuyerLFSR258());
+		}
+
+		[TestMethod]
+		public void T240_Ecuyer_MRG63k3a_Limits()
+		{
+			NextShowLimits(new RandEcuyerMRG63k3a());
+		}
+
+		[TestMethod]
+		public void T300_ISAAC_Limits()
+		{
+			NextShowLimits(new RandIsaac());
+		}
+
+		[TestMethod]
+		public void T700_History_Ecuyer_88()
+		{
+			RunLimitHistory(new RandEcuyer88(), 200_000_000);
+		}
+
+		void NextLimits(IRandom rand)
+		{
+			DateTime start = DateTime.Now;
+			int min = int.MaxValue;
+			int max = int.MinValue;
+			for (long i = 0; i < LimitsCountBulk; i++)
+			{
+				int r = rand.Next();
+				if (r < min) min = r;
+				if (r > max) max = r;
+				if (r == NextMin && r == NextMax) break;
+			}
+			double secs = DateTime.Now.Subtract(start).TotalSeconds;
+			double speed = LimitsCountBulk / secs;
+			double mspeed = speed / (1000000.0 * secs);
+			Trace($"{rand.GetType().Name,-20} | {min,6} {min:x8} | {max,10} {max:x8} | {secs,8:f1} {mspeed,7:f2} M/sec");
+		}
+
+		void RunLimitHistory(IRandom rand, long count)
+		{
+			var jser = new JsonSerializerOptions() { WriteIndented = true };
+			string name = rand.GetType().Name;
+				var histdir = new DirectoryInfo(Path.Combine(Path.GetTempPath(), "RandHistory"));
+			if (!histdir.Exists)
+			{
+				histdir.Create();
+			}
+			var file = new FileInfo(Path.Combine(histdir.FullName, name + ".json"));
+			RandLimitHistory hist;
+			if (file.Exists)
+			{
+				hist = JsonSerializer.Deserialize<RandLimitHistory>(File.ReadAllText(file.FullName));
+				hist.CurrentLimits.Clear();
+			}
+			else
+			{
+				hist = new RandLimitHistory();
+				hist.Init(name);
+			}
+			hist.Active = true;
+			void Save() => File.WriteAllText(file.FullName, JsonSerializer.Serialize(hist, jser));
+			Save();
+			int min = int.MaxValue;
+			int max = int.MinValue;
+			for (long i = 0; i < count; i++)
 			{
 				bool changed = false;
-				double d = mt.RandDouble3();
-				if (d > max)
+				int r = rand.Next();
+				if (r < min)
 				{
+					min = r;
 					changed = true;
-					max = d;
 				}
-				if (d < min)
+				if (r > max)
 				{
+					max = r;
 					changed = true;
-					min = d;
 				}
 				if (changed)
 				{
-					Trace("{0,9} {1:F20} {2:F20}", i, min, max);
+					var curr = new RandLimit() { Time = DateTime.UtcNow, Count = i, Min = min, Max = max };
+					hist.CurrentLimits.Add(curr);
+					Save();
 				}
+				if (r == NextMin && r == NextMax) break;
 			}
+			var limit = new RandLimit() { Time = DateTime.UtcNow, Count = count, Min = min, Max = max };
+			hist.LimitHistory.Add(limit);
+			hist.Active = false;
+			Save();
 		}
 
-		[TestMethod]
-		[TestCategory("Slow")]
-		public void Rand_040_Ecuyer88_Limits()
+		void NextShowLimits(IRandom rand)
 		{
-			var rand = new RandEcuyer88();
-			double d1 = rand.NextDouble();
-			Trace("{0}", d1);
-			rand = new RandEcuyer88();
-			double d2 = rand.NextDouble();
-			Trace("{0}", d2);
-			Assert.AreNotEqual(d1, d2);
-			rand = new RandEcuyer88(1, 1);
-			d1 = rand.NextDouble();
-			Trace("{0}", d1);
-			rand = new RandEcuyer88(1, 1);
-			d2 = rand.NextDouble();
-			Trace("{0}", d2);
-			Assert.AreEqual(d1, d2);
-			rand = new RandEcuyer88();
-			double min = 1.0;
-			double max = 0.0;
-			for (long i = 0; i < 200000000; i++)
+			int min = int.MaxValue;
+			int max = int.MinValue;
+			for (long i = 0; i < LimitsCountSingle; i++)
 			{
-				double d = rand.NextDouble();
 				bool changed = false;
-				if (d < min) { min = d; changed = true; }
-				if (d > max) { max = d; changed = true; }
+				int r = rand.Next();
+				if (r < min)
+				{
+					min = r;
+					changed = true;
+				}
+				if (r > max)
+				{
+					max = r;
+					changed = true;
+				}
 				if (changed)
 				{
-					Trace("{0,10} {1:F20} {2:F20} {3,11} {4,11}", i, min, max, rand.S1, rand.S2);
+					System.Diagnostics.Trace.WriteLine($"{i,12} {min,6} {min:x8} {max,10} {max:x8}");
 				}
+				if (r == NextMin && r == NextMax) break;
 			}
 		}
 
-		[TestMethod]
-		[TestCategory("Slow")]
-		public void Rand_050_Ecuyer88S_Limits()
+		IRandom[] RandAll => new IRandom[]
 		{
-			var rand = new RandEcuyer88S();
-			double d1 = rand.NextDouble();
-			Trace("{0}", d1);
-			rand = new RandEcuyer88S();
-			double d2 = rand.NextDouble();
-			Trace("{0}", d2);
-			Assert.AreNotEqual(d1, d2);
-			rand = new RandEcuyer88S(1, 1);
-			d1 = rand.NextDouble();
-			Trace("{0}", d1);
-			rand = new RandEcuyer88S(1, 1);
-			d2 = rand.NextDouble();
-			Trace("{0}", d2);
-			Assert.AreEqual(d1, d2);
-			rand = new RandEcuyer88S();
-			double min = 1.0;
-			double max = 0.0;
-			for (long i = 0; i < 200000000; i++)
-			{
-				double d = rand.NextDouble();
-				bool changed = false;
-				if (d < min) { min = d; changed = true; }
-				if (d > max) { max = d; changed = true; }
-				if (changed)
-				{
-					Trace("{0,10} {1:F20} {2:F20} {3,11} {4,11}", i, min, max, rand.S1, rand.S2);
-				}
-			}
-		}
-
-		[TestMethod]
-		public void Rand_150_ISAAC()
-		{
-			Random rand = new Random();
-			int[] seed = Enumerable.Range(0, RandIsaac.SIZE).Select(n => rand.Next()).ToArray();
-			var isaac = new RandIsaac(seed);
-			for (int i = 0; i < 20; i++)
-			{
-				string line = string.Join(" ", Enumerable.Range(0, 10).Select(n => isaac.Next().ToString("x8")));
-				Trace(line);
-			}
-			for (int i = 0; i < 20; i++)
-			{
-				string line = string.Join(" ", Enumerable.Range(0, 10).Select(n => isaac.NextDouble().ToString("F16")));
-				Trace(line);
-			}
-			for (int i = 0; i < 20; i++)
-			{
-				byte[] buff = isaac.NextBytes(100);
-				Trace(BitConverter.ToString(buff).Replace("-", ""));
-			}
-			int[] samples = Enumerable.Range(0, 100000).Select(n => (isaac.Next() & 0x7fffffff) % 10).ToArray();
-			var q1 = samples.GroupBy(s => s % 10).Select(x => new { N = x.Key, Count = x.Count() });
-			foreach (var x in q1)
-			{
-				string bar = new string('*', x.Count / 100);
-				Trace($"{x.N,2} {x.Count,6} {bar}");
-			}
-		}
+			new RandEcuyer88(),
+			new RandEcuyer88S(),
+			new RandEcuyerLFSR113(),
+			new RandEcuyerLFSR258(),
+			//new RandEcuyerMRG63k3a(),
+			new RandIsaac(),
+			new RandMT()
+		};
 	}
 }

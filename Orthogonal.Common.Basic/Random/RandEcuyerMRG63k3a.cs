@@ -6,7 +6,17 @@ namespace Orthogonal.Common.Basic
 	/// Pierre L'Ecuyer's 1999 MRG63k3a random number generator.
 	/// See: Good Parameter Sets for Combined Multiple Recursive Random Number Generators.
 	/// </summary>
-	public class RandEcuyerMRG63k3a
+	/// <remarks>
+	/// <para>
+	/// Long running tests have observed the expected minimum values Next 0 (0x0) from Core 0.000000000270468 and the 
+	/// expected maximum Next 2147483646 (0x7FFFFFFE) from Core 0.999999999924479.
+	/// </para>
+	/// <para>
+	/// A Core 0.0 is unlikely to be seen because there is a vanishing chance of seeing the limit values of
+	/// 0x0000000000000000 and 0xFFFFFFFFFFFFFFFF in a flat random distribution of 64 bit values.
+	/// </para>
+	/// </remarks>
+	public class RandEcuyerMRG63k3a : RandCustomBase
 	{
 		const long M1 = 9223372036854769163L;
 		const long M2 = 9223372036854754679L;
@@ -33,13 +43,26 @@ namespace Orthogonal.Common.Basic
 
 		public RandEcuyerMRG63k3a()
 		{
-			var rand = new Random(Guid.NewGuid().GetHashCode());
-			s10 = (long)(rand.NextDouble() * M1);
-			s11 = (long)(rand.NextDouble() * M1);
-			s12 = (long)(rand.NextDouble() * M1);
-			s20 = (long)(rand.NextDouble() * M2);
-			s21 = (long)(rand.NextDouble() * M2);
-			s22 = (long)(rand.NextDouble() * M2);
+			long Seed64(long max)
+			{
+				long? s = null;
+				while (s == null)
+				{
+					ulong i = (uint)Guid.NewGuid().GetHashCode();
+					ulong j = (uint)Guid.NewGuid().GetHashCode();
+					ulong k = (i << 32) | j;
+					long m = (long)(k & 0x7fffffffffffffff);
+					if (m < 1 || m >= max) continue;
+					s = m;
+				}
+				return s.Value;
+			}
+			s10 = Seed64(M1);
+			s11 = Seed64(M1);
+			s12 = Seed64(M1);
+			s20 = Seed64(M2);
+			s21 = Seed64(M2);
+			s22 = Seed64(M2);
 		}
 
 		public RandEcuyerMRG63k3a(long seed10, long seed11, long seed12, long seed20, long seed21, long seed22)
@@ -58,11 +81,7 @@ namespace Orthogonal.Common.Basic
 			this.s22 = seed22;
 		}
 
-		public int S1 { get; private set; }
-
-		public int S2 { get; private set; }
-
-		public double NextDouble()
+		protected override double SampleCore()
 		{
 			// ---------- Component 1 ----------
 			h = s10 / Q13;
@@ -89,10 +108,9 @@ namespace Orthogonal.Common.Basic
 			s21 = s22;
 			s22 = p21;
 			// ---------- Combine ----------
-			if (p12 > p21)
-				return Div * (p12 - p21);
-			else
-				return Div * (p12 - p21 + M1);
+			long z = p12 - p21;
+			if (z < 1) z += M1;
+			return (z - 1) * Div;
 		}
 	}
 }

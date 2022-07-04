@@ -4,8 +4,8 @@ namespace Orthogonal.Common.Basic
 {
 	/// <summary>
 	/// Implements a stream cipher using the Vigenère algorithm. Also known as a rotating Caesar cipher
-	/// or a simple form of a polyalphabetic substitution cipher. Also known as <i>snake oil</i>
-	/// and <i>craptography</i>.
+	/// or a simple form of a polyalphabetic substitution cipher. This class is for demonstration only,
+	/// it does not provide real security (often called <i>snake oil</i> and <i>craptography</i>).
 	/// </summary>
 	[Obsolete("This class is for demonstration only, it does not provide real security.")]
 	public class Vigenere : StreamCipher

@@ -6,17 +6,20 @@ namespace Orthogonal.Common.Basic
 	/// Piere L'Ecuyer's 1999 LFSR113 generator that combines 4 component 32-bit LFSRs.
 	/// See: <a href="http://www.ams.org/journals/mcom/1999-68-225/S0025-5718-99-01039-X/S0025-5718-99-01039-X.pdf" target="_blank">Tables of Maximally Equidistributed Combined LFSR Generators</a> (PDF).
 	/// </summary>
-	public class RandEcuyerLFSR113
+	/// <remarks>
+	/// Long running tests have observed the expected minimum values Next 0 (0x0) and Core 0.0 and the 
+	/// expected maximum Next 2147483646 (0x7FFFFFFE) from Core 0.999999999534339.
+	/// </remarks>
+	public class RandEcuyerLFSR113 : RandCustomBase
 	{
-		uint z1, z2, z3, z4;
+		uint z1, z2, z3, z4, r;
 
 		public RandEcuyerLFSR113()
 		{
-			var rand = new Random(Guid.NewGuid().GetHashCode());
-			z1 = (uint)rand.Next(2, int.MaxValue);
-			z2 = (uint)rand.Next(8, int.MaxValue);
-			z3 = (uint)rand.Next(16, int.MaxValue);
-			z4 = (uint)rand.Next(128, int.MaxValue);
+			z1 = (uint)NativeNextInt(2, int.MaxValue);
+			z2 = (uint)NativeNextInt(8, int.MaxValue);
+			z3 = (uint)NativeNextInt(16, int.MaxValue);
+			z4 = (uint)NativeNextInt(128, int.MaxValue);
 		}
 
 		public RandEcuyerLFSR113(int seed1, int seed2, int seed3, int seed4)
@@ -31,7 +34,22 @@ namespace Orthogonal.Common.Basic
 			z4 = (uint)seed4;
 		}
 
-		public double NextDouble()
+		public override long NextInt64()
+		{
+			Step();
+			uint u1 = r ^ 0x7fffffff;
+			Step();
+			uint u2 = r;
+			return ((long)u1 << 32) + u2;
+		}
+
+		protected override double SampleCore()
+		{
+			Step();
+			return (double)r / uint.MaxValue;
+		}
+
+		void Step()
 		{
 			uint b = (((z1 << 6) ^ z1) >> 13);
 			z1 = (((z1 & 4294967294) << 18) ^ b);
@@ -41,8 +59,7 @@ namespace Orthogonal.Common.Basic
 			z3 = (((z3 & 4294967280) << 7) ^ b);
 			b = (((z4 << 3) ^ z4) >> 12);
 			z4 = (((z4 & 4294967168) << 13) ^ b);
-			uint r = z1 ^ z2 ^ z3 ^ z4;
-			return (double)r / uint.MaxValue;
+			r = z1 ^ z2 ^ z3 ^ z4;
 		}
 	}
 }

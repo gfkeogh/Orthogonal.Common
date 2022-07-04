@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace Orthogonal.Common.Basic
 {
@@ -6,8 +7,17 @@ namespace Orthogonal.Common.Basic
 	/// The 64-bit Mersenne Twister converted from C code and test output linked from
 	/// <a href="http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/emt64.html">Mersenne Twister 64bit version</a>.
 	/// </summary>
-	[CLSCompliant(false)]
-	public class RandMT64
+	/// <remarks>
+	/// <para>
+	/// Long running tests have observed the expected minimum values Next 0 (0x0) from Core 0.000000000176224 and the 
+	/// expected maximum Next 2147483646 (0x7FFFFFFE) from Core 0.999999999743322.
+	/// </para>
+	/// <para>
+	/// A Core 0.0 is unlikely to be seen because there is a vanishing chance of seeing the limit values of
+	/// 0x0000000000000000 and 0xFFFFFFFFFFFFFFFF in a flat random distribution of 64 bit values.
+	/// </para>
+	/// </remarks>
+	public class RandMT64 : RandCustomBase
 	{
 		const int NN = 312;
 		const int MM = 156;
@@ -25,14 +35,14 @@ namespace Orthogonal.Common.Basic
 			InitGenRand64((ulong)DateTime.Now.Ticks);
 		}
 
-		public RandMT64(ulong seed)
+		public RandMT64(long seed)
 		{
-			InitGenRand64(seed);
+			InitGenRand64((ulong)seed);
 		}
 
-		public RandMT64(ulong[] seeds)
+		public RandMT64(long[] seeds)
 		{
-			InitByArray64(seeds);
+			InitByArray64(seeds.Select(s => (ulong)s).ToArray());
 		}
 
 		/// <summary>
@@ -43,6 +53,16 @@ namespace Orthogonal.Common.Basic
 			mt[0] = seed;
 			for (mti = 1; mti < NN; mti++)
 				mt[mti] = 6364136223846793005UL * (mt[mti - 1] ^ (mt[mti - 1] >> 62)) + mti;
+		}
+
+		public override long NextInt64()
+		{
+			return (long)(RandUint64() & 0x7fffffffffffffff);
+		}
+
+		protected override double SampleCore()
+		{
+			return (RandUint64() >> 11) * 1.11022302462515654e-16;
 		}
 
 		/// <summary>
@@ -84,7 +104,7 @@ namespace Orthogonal.Common.Basic
 		/// <summary>
 		/// generates a random number on [0, 2^64-1]-interval
 		/// </summary>
-		public ulong RandUint64()
+		ulong RandUint64()
 		{
 			int i;
 			ulong x;
@@ -120,39 +140,5 @@ namespace Orthogonal.Common.Basic
 			x ^= (x >> 43);
 			return x;
 		}
-
-		/// <summary>
-		/// Generates a random number on [0, 2^63-1] interval.
-		/// </summary>
-		public long RandInt63()
-		{
-			return (long)(RandUint64() >> 1);
-		}
-
-		/// <summary>
-		/// Generates a random number on [0,1] real interval.
-		/// </summary>
-		public double RandDouble1()
-		{
-			return (RandUint64() >> 11) * (1.0 / 9007199254740991.0);
-		}
-
-		/// <summary>
-		/// Generates a random number on [0,1) real interval.
-		/// </summary>
-		public double RandDouble2()
-		{
-			return (RandUint64() >> 11) * (1.0 / 9007199254740992.0);
-		}
-
-		/// <summary>
-		/// Generates a random number on (0,1) real interval.
-		/// </summary>
-		/// <returns></returns>
-		public double RandDouble3()
-		{
-			return ((RandUint64() >> 12) + 0.5) * (1.0 / 4503599627370496.0);
-		}
-
 	}
 }

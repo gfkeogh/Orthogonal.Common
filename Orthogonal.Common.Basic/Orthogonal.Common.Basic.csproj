@@ -3,8 +3,8 @@
 	<PropertyGroup>
 		<TargetFrameworks>netstandard2.0;net471;net45</TargetFrameworks>
 		<ApplicationIcon>App.ico</ApplicationIcon>
-		<Version>3.0.14</Version>
-		<InformationalVersion>2022-06-22 11:24 GMT+10</InformationalVersion>
+		<Version>3.0.15</Version>
+		<InformationalVersion>2022-07-03 16:12 GMT+10</InformationalVersion>
 		<Authors>Greg Keogh</Authors>
 		<Company>Orthogonal Programming</Company>
 		<Product>Orthogonal Public Library</Product>
@@ -13,7 +13,12 @@
 		<PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
 		<PackageProjectUrl></PackageProjectUrl>
 		<PackageTags>orthogonal</PackageTags>
-		<PackageReleaseNotes>The SolutionScanner class is yet again bug-fixed to show project references from Sdk projects. The QuantumStream and QuantumRandom classes are modernised and asynchronous (breaking change).</PackageReleaseNotes>
+		<PackageReleaseNotes>
+      The SolutionScanner class truncates versions correctly.
+			All PRNGs have been standardised to implement an interface, stress tested and fully documented.
+      A cut-and-paste bug in the Ecuyer88 PRNG is fixed (could have been there for 15 years).
+      Two modern and respected Xoroshiro PRNG algorithms have been added.
+    </PackageReleaseNotes>
 		<PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
 		<SignAssembly>true</SignAssembly>
 		<AssemblyOriginatorKeyFile>..\Orthogonal.Common.snk</AssemblyOriginatorKeyFile>
@@ -51,7 +56,7 @@
 	</ItemGroup>
 
 	<ItemGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
-		<Reference Include="System.Net.Http"/>
+		<Reference Include="System.Net.Http" />
 	</ItemGroup>
 
 </Project>

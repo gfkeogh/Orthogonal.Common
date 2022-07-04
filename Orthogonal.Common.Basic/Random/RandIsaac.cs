@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace Orthogonal.Common.Basic
 {
@@ -8,7 +9,13 @@ namespace Orthogonal.Common.Basic
 	/// <a href="http://burtleburtle.net/bob/rand/isaacafa.html">ISAAC: a fast cryptographic random number generator</a>.
 	/// The algorithm also has a <a href="https://en.wikipedia.org/wiki/ISAAC_(cipher)">Wikipedia article</a>.
 	/// </summary>
-	public class RandIsaac
+	/// <remarks>
+	/// <para>
+	/// Long running tests have observed the expected minimum values Next 0 (0x0) and Core 0.0 and the 
+	/// expected maximum Next 2147483646 (0x7FFFFFFE) from Core 0.999999999534339.
+	/// </para>
+	/// </remarks>
+	public class RandIsaac : RandCustomBase
 	{
 		const int SIZEL = 8;                     /* log of size of rsl[] and mem[] */
 		/// <summary>
@@ -30,35 +37,42 @@ namespace Orthogonal.Common.Basic
 		/// </summary>
 		public RandIsaac()
 		{
-			mem = new int[SIZE];
-			rsl = new int[SIZE];
-			Init(false);
+			mem = Enumerable.Range(0, SIZE).Select(i => Guid.NewGuid().GetHashCode()).ToArray();
+			rsl = Enumerable.Range(0, SIZE).Select(i => Guid.NewGuid().GetHashCode()).ToArray();
+			Init(true);
 		}
 
 		/// <summary>
 		/// Constructs an ISAAC RNG seeded by an Int32 array of maximum length <see cref="SIZE"/> (256).
 		/// </summary>
-		/// <param name="seed">An array of seed Int32 values.</param>
-		/// <exception cref="ArgumentNullException">Thrown if <paramref name="seed"/> is null.</exception>
-		/// <exception cref="ArgumentException">Thrown if <paramref name="seed"/> array length exceeds 256.</exception>
+		/// <param name="seed">An optional array of seed Int32 values, when null or zero-length it is the same
+		/// as using the empty constructor.</param>
 		public RandIsaac(int[] seed)
 		{
-			if (seed == null) throw new ArgumentNullException(nameof(seed));
-			if (seed.Length > SIZE) throw new ArgumentException($"Array length exceeds {SIZE}", nameof(seed));
 			mem = new int[SIZE];
 			rsl = new int[SIZE];
-			for (int i = 0; i < seed.Length; ++i)
+			if (seed?.Length > 0)
 			{
-				rsl[i] = seed[i];
+				for (int i = 0; i < seed.Length; ++i)
+				{
+					rsl[i % SIZE] ^= seed[i];
+				}
 			}
 			Init(true);
 		}
 
+		public override long NextInt64()
+		{
+			uint u1 = (uint)IsaacNextInt32() ^ 0x7fffffff;
+			uint u2 = (uint)IsaacNextInt32();
+			return ((long)u1 << 32) + u2;
+		}
+
 		/// <summary>
-		/// Retrieves the next Int32 pseudo-random value.
+		/// Retrieves the next signed Int32 state value.
 		/// </summary>
 		/// <returns>A 32-bit signed random number in the range <see cref="int.MinValue"/> to <see cref="int.MaxValue"/> inclusive.</returns>
-		public int Next()
+		int IsaacNextInt32()
 		{
 			if (0 == rslindex--)
 			{
@@ -68,37 +82,30 @@ namespace Orthogonal.Common.Basic
 			return rsl[rslindex];
 		}
 
-		/// <summary>
-		/// Retrieves the next double precision pseudo-random value.
-		/// </summary>
-		/// <returns>An 8-byte double-precision floating point number in the range 0 to 1 inclusive.</returns>
-		public double NextDouble()
+		protected override double SampleCore()
 		{
-			return (double)(UInt32)Next() / uint.MaxValue;
-		}
-
-		/// <summary>
-		/// Retrieves an array of pseudo-random bytes.
-		/// </summary>
-		/// <param name="count">The count of bytes to retrieve. The count must be &gt;= zero.</param>
-		/// <returns>An array of random bytes.</returns>
-		public byte[] NextBytes(int count)
-		{
-			if (count < 0) throw new ArgumentOutOfRangeException("Buffer count is negative");
-			if (count == 0) return new byte[0];
-			int full = Math.DivRem(count, 4, out int rem);
-			byte[] buffer = new byte[count];
-			for (int i = 0; i < full; i++)
+			double d = 1.0;
+			while (d == 1.0)
 			{
-				byte[] ibuff = BitConverter.GetBytes(Next());
-				Array.Copy(ibuff, 0, buffer, i * 4, 4);
+				int i = IsaacNextInt32();
+				uint u = (uint)i;
+				d = u / (double)uint.MaxValue;
 			}
-			if (rem > 0)
-			{
-				byte[] ibuff = BitConverter.GetBytes(Next());
-				Array.Copy(ibuff, 0, buffer, full * 4, rem);
-			}
-			return buffer;
+			// A LINQPad script shows the following results from different i.
+			// Luckily we get a correct Next range from 0 to 7FFFFFFE.
+			//--------------------------------
+			//  i  d                  Next
+			//--------------------------------
+			//  3  0.000000000698492  00000001
+			//  2  0.000000000465661  00000000
+			//  1  0.000000000232831  00000000
+			//  0  0.000000000000000  00000000
+			// -1  1.000000000000000  00000000 (rejected)
+			// -2  0.999999999767169  7FFFFFFE
+			// -3  0.999999999534339  7FFFFFFE
+			// -4  0.999999999301508  7FFFFFFD
+			//--------------------------------
+			return d;
 		}
 
 		/* Generate 256 results. This is a fast (not small) implementation. */
@@ -161,7 +168,6 @@ namespace Orthogonal.Common.Basic
 				rsl[i++] = b = mem[((y >> SIZEL) & MASK) >> 2] + x;
 			}
 		}
-
 
 		//* initialize, or reinitialize, this instance of rand */
 		void Init(bool flag)

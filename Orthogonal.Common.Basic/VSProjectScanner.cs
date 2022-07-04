@@ -35,8 +35,9 @@ namespace Orthogonal.Common.Basic
 	}
 
 	/// <summary>
-	/// A static utility class that recursively scans a folder for Visual Studio C# project files and extracts
-	/// summary information. It can optionally extract extra information from the binary output files.
+	/// Use the <see cref="SolutionScanner"/> class instead -- A static utility class that recursively scans a
+	/// folder for Visual Studio C# project files and extracts summary information. It can optionally extract
+	/// extra information from the binary output files.
 	/// </summary>
 	[Obsolete("Use the SolutionScanner class instead for more detailed and accurate results.")]
 	public static class VSProjectScanner
