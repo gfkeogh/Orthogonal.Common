@@ -146,7 +146,7 @@ namespace Orthogonal.Common.Basic
 	}
 
 	/// <summary>
-	/// Encapsulates the full parsing results of a single switch argument.
+	/// Encapsulates information parsed by a command line <i>switch</i> by the <see cref="SimpleParse"/> class.
 	/// </summary>
 	public sealed class Switch
 	{

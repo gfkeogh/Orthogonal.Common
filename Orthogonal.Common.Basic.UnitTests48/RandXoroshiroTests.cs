@@ -1,14 +1,13 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System;
-using System.Linq;
+﻿using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Orthogonal.Common.Basic.UnitTests
+namespace Orthogonal.Common.Basic.UnitTests48
 {
 	[TestClass]
 	public class RandXoroshiroTests : FixtureBase
 	{
 		[TestMethod]
-		public void T100_128PlusPlus_Sample()
+		public void T010_128PlusPlus_Sample()
 		{
 			var rand = new RandXoroshiro128PlusPlus();
 			for (int i = 0; i < 20; i++)
@@ -24,7 +23,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void T110_256PlusPlus_Sample()
+		public void T020_256PlusPlus_Sample()
 		{
 			var rand = new RandXoroshiro256PlusPlus();
 			for (int i = 0; i < 20; i++)

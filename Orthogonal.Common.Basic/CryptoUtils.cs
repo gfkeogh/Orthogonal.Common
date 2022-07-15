@@ -1,16 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Globalization;
 using System.IO;
-using System.Linq;
-using System.Net;
-using System.Runtime.Serialization;
-using System.Runtime.Serialization.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 
 namespace Orthogonal.Common.Basic
 {
@@ -18,6 +12,9 @@ namespace Orthogonal.Common.Basic
 	/// A utility class of convenient methods related to cryptography and hashing.
 	/// The class internally instantiates the required cryptographic classes upon
 	/// first use and it will dispose them when this class is disposed.
+	/// <i>There are many classes available that duplicate the functionality of this class at different
+	/// levels of expertise. This class was created in the earliest days of .NET and it was used in some
+	/// production code back then. It remains in this library as a historical reference.</i>
 	/// </summary>
 	public partial class CryptoUtils : IDisposable
 	{
@@ -222,30 +219,6 @@ namespace Orthogonal.Common.Basic
 			return HashBufferToBufferStrong(FromString(s));
 		}
 
-		/// <summary>
-		/// Use <see cref="Crc32"/> instead -- Hashes a buffer to a 16 byte buffer using the weaker MD5 algorithm and then folds
-		/// the hash buffer down to 4 bytes to create an Int32 return value.
-		/// </summary>
-		/// <remarks>The MD5 algorithm was not meant to be used this way and it is highly
-		/// recommended that the 32-bit CRC algorithm be used instead.</remarks>
-		[Obsolete("Use Crc32 instead")]
-		public int HashBufferToIntWeak(byte[] buffer)
-		{
-			return BufferToInt(FoldBuffer(HashBufferToBufferWeak(buffer), sizeof(int)));
-		}
-
-		/// <summary>
-		/// Use <see cref="Crc64"/> instead -- Hashes a buffer to a 16 byte buffer using the weaker MD5 algorithm and then folds
-		/// the hash buffer down to 8 bytes to create an Int64 return value.
-		/// </summary>
-		/// <remarks>The MD5 algorithm was not meant to be used this way and it is highly
-		/// recommended that the 64-bit CRC algorithm be used instead.</remarks>
-		[Obsolete("Use Crc64 instead")]
-		public long HashBufferToLongWeak(byte[] buffer)
-		{
-			return BufferToLong(FoldBuffer(HashBufferToBufferWeak(buffer), sizeof(long)));
-		}
-
 		#endregion
 
 		#region Hashing Complex
@@ -257,6 +230,8 @@ namespace Orthogonal.Common.Basic
 		/// <remarks>Each object being processed must have a unique representation when
 		/// converted to a culture-neutral string. The string representations of all objects
 		/// are joined to produce the hash result.</remarks>
+		/// <exception cref="NotSupportedException">Thrown if any of the <paramref name="args"/> cannot be
+		/// converted to a string representation for hashing or are multi-dimensional arrays.</exception>
 		public long HashAnything(bool ignoreCase, params object[] args)
 		{
 			List<string> parts = new List<string>();
@@ -298,6 +273,7 @@ namespace Orthogonal.Common.Basic
 		static string HashOneThing(bool ignoreCase, object arg)
 		{
 			var conv = TypeDescriptor.GetConverter(arg);
+			if (!conv.CanConvertTo(typeof(string))) throw new NotSupportedException($"Type '{arg.GetType().Name}' cannot be converted to a string for hashing");
 			string s = conv.ConvertToInvariantString(arg);
 			if (ignoreCase)
 			{
@@ -368,103 +344,6 @@ namespace Orthogonal.Common.Basic
 			byte[] buff = new byte[count];
 			RNG.GetBytes(buff);
 			return buff;
-		}
-
-		/// <summary>
-		/// Asynchronously downloads random bytes from the <a href="https://qrng.anu.edu.au/" target="_blank">ANU Quantum Random Numbers Server</a>.
-		/// </summary>
-		/// <param name="count">The number of random bytes to download. The count must be in the inclusive range
-		/// 1 to 262144 (256 KB) which is the current upper limit.</param>
-		/// <param name="uriPattern">An optional string pattern that formats the <see cref="Uri"/> used to
-		/// call the web service. The <c>{0}</c> and <c>{1}</c> tokens will be replaced with the internally calculated block size
-		/// and array length respectively.</param>
-		/// <returns>The Task object representing the asynchronous operation. The Result property on the Task object
-		/// returns the byte array.</returns>
-		/// <exception cref="ArgumentOutOfRangeException">Thrown if <paramref name="count"/> is not in the range 1 to 262144.</exception>
-		/// <exception cref="Exception">Thrown if the return value from the service call does not indicate success.
-		/// This generally indicates that the <paramref name="count"/> value exceeds the limits of the web service.</exception>
-		/// <remarks>Other unpredictable exceptions may result due to network or web service errors.</remarks>
-		public Task<byte[]> GetRealRandomBytes(int count, string uriPattern = "https://qrng.anu.edu.au/API/jsonI.php?type=hex16&size={0}&length={1}")
-		{
-			const int MaxArrayCount = 1024;     // This is specified by the ANU
-			const int MinBlockLength = 16;      // Our choice to avoid too many small blocks
-			const int MaxBlockLength = 256;     // Our choice which limits the max data returnable
-			if (count < 1 || count > (MaxArrayCount * MaxBlockLength))
-			{
-				throw new ArgumentOutOfRangeException("count", $"Valid count range is 1 to {MaxArrayCount * MaxBlockLength}");
-			}
-			var tcs = new TaskCompletionSource<byte[]>();
-			var client = new WebClient();
-			client.OpenReadCompleted += (s, e) =>
-			{
-				var ser = new DataContractJsonSerializer(typeof(RandResponse));
-				try
-				{
-					var rr = (RandResponse)ser.ReadObject(e.Result);
-					if (!rr.success)
-					{
-						tcs.SetException(new Exception($"Quantum random number web service failed to return {count} bytes"));
-					}
-					else
-					{
-						string joinhex = string.Join("", rr.data);
-						byte[] bytes = Enumerable.Range(0, count).Select(n => Convert.ToByte(joinhex.Substring(n * 2, 2), 16)).ToArray();
-						tcs.SetResult(bytes);
-					}
-				}
-				catch (Exception ex)
-				{
-					tcs.SetException(ex);
-				}
-				finally
-				{
-					((WebClient)s).Dispose();
-				}
-			};
-			#region ------------------- Best Calculation (duplicated in QuantumStream) -------------------
-			int minBlockLen = Math.Min(count, MinBlockLength);
-			var query = from blockLen in Enumerable.Range(minBlockLen, MaxBlockLength - minBlockLen + 1)
-						let quot = count / blockLen
-						let rem = count % blockLen
-						let arrayCount = rem > 0 ? quot + 1 : quot
-						let waste = (blockLen * arrayCount) - count
-						where arrayCount <= MaxArrayCount
-						select new { blockLen, arrayCount, waste };
-			var candidates = query.OrderBy(q => q.waste).ThenByDescending(q => q.blockLen);
-			var best = candidates.FirstOrDefault();
-			if (best == null)
-			{
-				throw new ArgumentOutOfRangeException(nameof(count));
-			}
-			#endregion
-			string fullUri = string.Format(CultureInfo.InvariantCulture, uriPattern, best.blockLen, best.arrayCount);
-			client.OpenReadAsync(new Uri(fullUri));
-			return tcs.Task;
-		}
-
-		/// <summary>
-		/// This class is only used internally to serialize a response from the Quantum service.
-		/// Duplicated in QuantumStream.
-		/// </summary>
-		[DataContract]
-		sealed class RandResponse
-		{
-			[DataMember]
-#pragma warning disable IDE1006 // Naming Styles
-			public string type { get; set; }
-			[DataMember]
-			public int length { get; set; }
-			[DataMember]
-			public int size { get; set; }
-			[DataMember]
-			public string[] data { get; set; }
-			[DataMember]
-			public bool success { get; set; }
-#pragma warning restore IDE1006 // Naming Styles
-			public override string ToString()
-			{
-				return $"[{success},{type},{length},{size},{data?.Length}]";
-			}
 		}
 
 		/// <summary>

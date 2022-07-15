@@ -4,9 +4,12 @@ namespace Orthogonal.Common.Basic
 {
 	/// <summary>
 	/// Piere L'Ecuyer's 1999 LFSR258 generator that combines 5 component 64-bit LFSRs.
-	/// See: <a href="http://www.ams.org/journals/mcom/1999-68-225/S0025-5718-99-01039-X/S0025-5718-99-01039-X.pdf" target="_blank">Tables of Maximally Equidistributed Combined LFSR Generators</a> (PDF).
+	/// <i>The class remains in this library as a historical reference.</i>
 	/// </summary>
 	/// <remarks>
+	/// <para>
+	/// See: <a href="http://www.ams.org/journals/mcom/1999-68-225/S0025-5718-99-01039-X/S0025-5718-99-01039-X.pdf" target="_blank">Tables of Maximally Equidistributed Combined LFSR Generators</a> (PDF).
+	/// </para>
 	/// <para>
 	/// Long running tests have observed the expected minimum values Next 0 (0x0) from Core 0.000000000027020 and the 
 	/// expected maximum Next 2147483646 (0x7FFFFFFE) from Core 0.999999999997700.
@@ -16,6 +19,7 @@ namespace Orthogonal.Common.Basic
 	/// 0x0000000000000000 and 0xFFFFFFFFFFFFFFFF in a flat random distribution of 64 bit values.
 	/// </para>
 	/// </remarks>
+	[Obsolete("This legacy PRNG algorithm should replaced with a more modern and effective one")]
 	public class RandEcuyerLFSR258 : RandCustomBase
 	{
 		ulong z1, z2, z3, z4, z5, r;

@@ -4,7 +4,7 @@ namespace Orthogonal.Common.Basic
 {
 	/// <summary>
 	/// An interface that defines the minimum functionality implemented by all library classes
-	/// that are derived from the standard <see cref="Random"/> class. The standard class does
+	/// that are derived from the standard <see cref="Random"/> class. The .NET class does
 	/// not implement an interface, but one was added for all derived classes in this library
 	/// so they can be used interchangably and to simplify testing code.
 	/// </summary>

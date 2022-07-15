@@ -1,11 +1,9 @@
 ﻿using System;
 using System.IO;
-using System.Linq;
 using System.Text;
-using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Orthogonal.Common.Basic.UnitTests
+namespace Orthogonal.Common.Basic.UnitTests48
 {
 	[TestClass]
 	public class CryptoTests : FixtureBase
@@ -15,11 +13,9 @@ namespace Orthogonal.Common.Basic.UnitTests
 		readonly byte[] Key = new byte[] { 0x45, 0x19, 0xe8, 0x28, 0xea, 0xf6, 0xbe, 0x8b, 0x12, 0x14, 0xaa, 0x7c, 0x38 };
 		readonly byte[] Salt = new byte[] { 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55 };
 		const string Plaintext = "Attack at dawn!";
-		const string SecretInput = @"data\SecretFile-1.txt";
-		readonly byte[] CustomKey = new byte[] { 0x44, 0x01, 0xde, 0x31, 0x9a, 0xb3, 0x75, 0x88, 0xfe, 0xef, 0xcb };
 
 		[TestMethod]
-		public void Crypt_100_Hashing()
+		public void T010_Hashing()
 		{
 			using var crypto = new CryptoUtils();
 			Assert.AreEqual("DA39A3EE5E6B4B0D3255BFEF95601890AFD80709", ToHexChars(crypto.HashBufferToBufferStrong(Array.Empty<byte>())));
@@ -35,7 +31,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void Crypt_120_Hash_Anything()
+		public void T020_Hash_Anything()
 		{
 			var things = new object[]
 			{
@@ -57,7 +53,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void Crypt_200_Folding()
+		public void T030_Folding()
 		{
 			using var crypto = new CryptoUtils();
 			byte[] fold = CryptoUtils.FoldBuffer(new byte[] { 0x01, 0x01, 0x01, 0x01 }, 4);
@@ -89,7 +85,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void Crypt_300_Derive_Bytes()
+		public void T040_Derive_Bytes()
 		{
 			using var crypto = new CryptoUtils();
 			byte[] buff = crypto.DeriveBytes(16, Key);
@@ -103,7 +99,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void Crypt_420_HammingWeight()
+		public void T050_HammingWeight()
 		{
 			uint[] args = new uint[] { 0, 1, 7837703, uint.MaxValue, 255, 256, 257, 0x80808080, 0x7f7f7f7f };
 			int[] counts = new int[] { 0, 1, 12, 32, 8, 1, 2, 4, 28 };
@@ -116,7 +112,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void Crypt_500_Random()
+		public void T060_Random()
 		{
 			using var crypto = new CryptoUtils();
 			byte[] buff = new byte[64];
@@ -144,68 +140,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void Crypt_510_Real_Random_Limits()
-		{
-			using var crypto = new CryptoUtils();
-			const int IntCount = 1024;
-			uint min = uint.MaxValue;
-			uint max = uint.MinValue;
-			int seq = 0;
-			for (int i = 0; i < 40; i++)
-			{
-				byte[] buff = crypto.GetRealRandomBytes(IntCount * 4).Result;
-				for (int j = 0; j < IntCount; j++)
-				{
-					++seq;
-					bool changed = false;
-					uint x = BitConverter.ToUInt32(buff, j * 4);
-					if (x > max)
-					{
-						max = x;
-						changed = true;
-					}
-					if (x < min)
-					{
-						min = x;
-						changed = true;
-					}
-					if (changed)
-					{
-						Trace($"{seq,10} {min,10} {max,10} {min:x8} {max:x8}");
-					}
-				}
-			}
-		}
-
-		/// <summary>
-		/// CRC64 ECMA test vector results obtained from http://www.nitrxgen.net/hashgen/
-		/// </summary>
-		[TestMethod]
-		public void Crypt_600_Crc64()
-		{
-			var crc = new Crc64();
-			Calc64(crc, "", 0x0000000000000000);
-			crc.Reset();
-			Calc64(crc, "1", 0x724B8ECDD64D0D5A);
-			crc.Reset();
-			Calc64(crc, "abc", 0x048B813AF9F49702);
-			crc.Reset();
-			Calc64(crc, "123456789", 0x62EC59E3F1A4F00A);
-			crc.Reset();
-			Calc64(crc, "The quick brown fox jumps over the lazy dog", 0xBCD8BB366D256116);
-			crc.Reset();
-			Calc64(crc, "abcdefghijklmnopqrstuvwxyz", 0x59F079F9218BAAA1);
-			crc.Reset();
-			string p1 = "abcdefghijklmno";
-			string p2 = "pqrstuvwxyz";
-			crc.Update(Encoding.ASCII.GetBytes(p1));
-			crc.Update(Encoding.ASCII.GetBytes(p2));
-			Trace("CRC64 {0,16:X16} <-- '{1}' then '{2}'", crc.Value, p1, p2);
-			Assert.AreEqual(0x59F079F9218BAAA1ul, crc.Value);
-		}
-
-		[TestMethod]
-		public void Crypt_610_Crc32()
+		public void T070_Crc32()
 		{
 			var crc = new Crc32();
 			var datas = new[,]
@@ -225,10 +160,46 @@ namespace Orthogonal.Common.Basic.UnitTests
 				Trace("{0,10} | {0:x8} | {1}", crc.Value, datas[i, 1]);
 				Assert.AreEqual(datas[i, 0], showval);
 			}
+
+			uint h = crc.ComputeChecksum(GetBytes("0123456789"));
+			Trace($"ComputeChecksum -> {h:X8}");
+			crc.Reset();
+			crc.Update(GetBytes("0123"));
+			crc.Update(GetBytes("456789"));
+			Trace($"Two updates -> {crc.Value:X8}");
+			Assert.AreEqual(h, crc.Value);
+		}
+
+		/// <summary>
+		/// CRC64 ECMA test vector results obtained from http://www.nitrxgen.net/hashgen/
+		/// </summary>
+		[TestMethod]
+		public void T080_Crc64()
+		{
+			var crc = new Crc64();
+			Calc64(crc, "", 0x0000000000000000);
+			crc.Reset();
+			Calc64(crc, "1", 0x724B8ECDD64D0D5A);
+			crc.Reset();
+			Calc64(crc, "abc", 0x048B813AF9F49702);
+			crc.Reset();
+			Calc64(crc, "123456789", 0x62EC59E3F1A4F00A);
+			crc.Reset();
+			Calc64(crc, "The quick brown fox jumps over the lazy dog", 0xBCD8BB366D256116);
+			crc.Reset();
+			Calc64(crc, "abcdefghijklmnopqrstuvwxyz", 0x59F079F9218BAAA1);
+
+			ulong h = crc.ComputeChecksum(GetBytes("0123456789"));
+			Trace($"ComputeChecksum -> {h:X16}");
+			crc.Reset();
+			crc.Update(GetBytes("0123"));
+			crc.Update(GetBytes("456789"));
+			Trace($"Two updates -> {crc.Value:X16}");
+			Assert.AreEqual(h, crc.Value);
 		}
 
 		[TestMethod]
-		public void Crypt_622_Crc32_Stream()
+		public void T090_Crc32_Stream()
 		{
 			var data = new byte[128 * 1024];
 			var crc = new Crc32();
@@ -241,7 +212,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void Crypt_624_Crc64_Stream()
+		public void T100_Crc64_Stream()
 		{
 			var data = new byte[128 * 1024];
 			var crc = new Crc64();
@@ -254,51 +225,14 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void Crypt_640_CRC32_Collide()
+		public void T110_CRC32_Collide()
 		{
 			var crc32 = new Crc32();
 			// See: http://programmers.stackexchange.com/questions/49550/which-hashing-algorithm-is-best-for-uniqueness-and-speed
 			uint h1 = crc32.ComputeChecksum(Encoding.ASCII.GetBytes("codding"));
 			uint h2 = crc32.ComputeChecksum(Encoding.ASCII.GetBytes("gnu"));
-			Trace("{0:x8} == {1:x8}", h1, h2);
+			Trace("'codding' {0:x8} == 'gnu' {1:x8}", h1, h2);
 			Assert.AreEqual(h1, h2);
-		}
-
-		[TestMethod]
-		public void Crypt_700_CustomEncryptFile()
-		{
-			CustomEncryptor.Encrypt(Resolve(SecretInput), CustomCompressMethod.Deflate, CustomKey, "T700_CustomEncryptFile");
-			ValidateCustomEncrypted(Resolve(SecretInput) + CustomEncryptor.EncrExtension, out long dataSize);
-			Assert.AreEqual(928, dataSize);
-		}
-
-		[TestMethod]
-		public void Crypt_710_CustomEncryptFiles()
-		{
-			string EncryptedName = MakeTemp("_custom_encrypted_file.bin");
-			CustomEncryptor.Encrypt(Resolve(SecretInput), EncryptedName, CustomCompressMethod.Deflate, CustomKey, "T710_CustomEncryptFiles");
-			ValidateCustomEncrypted(EncryptedName, out long dataSize);
-			Assert.AreEqual(928, dataSize);
-		}
-
-		[TestMethod]
-		public void Crypt_720_CustomEncryptStreams()
-		{
-			var sourceInfo = new FileInfo(Resolve(SecretInput));
-			string EncryptedName = MakeTemp("_custom_encrypted_stream.bin");
-			CustomEncryptor.Encrypt(sourceInfo.FullName, EncryptedName, CustomCompressMethod.Deflate, CustomKey, "T710_CustomEncryptStreams");
-			ValidateCustomEncrypted(EncryptedName, out long dataSize);
-			Assert.AreEqual(928, dataSize);
-			string DecryptedName = MakeTemp("_custom_plain_stream.txt");
-			using (var source = new FileStream(EncryptedName, FileMode.Open, FileAccess.Read))
-			using (var target = new FileStream(DecryptedName, FileMode.Create, FileAccess.Write))
-			{
-				CustomEncryptor.Decrypt(source, target, CustomKey);
-			}
-			var targetInfo = new FileInfo(DecryptedName);
-			string sourceText = File.ReadAllText(sourceInfo.FullName);
-			string targetText = File.ReadAllText(targetInfo.FullName);
-			Assert.AreEqual(sourceText, targetText);
 		}
 
 		readonly byte[] SimpleIV = new byte[] { 0x5c, 0x5c, 0x5c, 0x5c, 0x5c };
@@ -306,7 +240,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		const string SimplePlainText = "Tell General Café to attack at dawn!";
 
 		[TestMethod]
-		public void Crypt_800_SimpleEncryption()
+		public void T120_SimpleEncryption()
 		{
 			using var crypto = new CryptoUtils();
 			byte[] plainBuff = Encoding.UTF8.GetBytes(SimplePlainText);
@@ -326,36 +260,6 @@ namespace Orthogonal.Common.Basic.UnitTests
 			Trace("Encrypted string ..... {0}", scram64);
 		}
 
-		#region Private
-
-		void ValidateCustomEncrypted(string filename, out long dataSize)
-		{
-			Trace("\u25ba ValidateCustomEncrypted {0}", filename);
-			using var reader = new FileStream(filename, FileMode.Open, FileAccess.Read);
-			byte[] buff = new byte[4];
-			reader.Read(buff, 0, 4);
-			Assert.AreEqual("ENCR", Encoding.ASCII.GetString(buff, 0, 4));
-			reader.Read(buff, 0, 4);
-			int xmlsize = BitConverter.ToInt32(buff, 0);
-			Trace("XML length = 0x{0:x8} ({0})", xmlsize);
-			buff = new byte[xmlsize];
-			reader.Read(buff, 0, xmlsize);
-			var elem = XElement.Parse(Encoding.UTF8.GetString(buff));
-			Trace(elem.ToString());
-			int ver = (int)elem.Attribute("version");
-			Assert.AreEqual(1, ver);
-			var method = Enum.Parse(typeof(CustomCompressMethod), (string)elem.Element("compressMethod"));
-			byte[] iv = Convert.FromBase64String((string)elem.Element("iv"));
-			Trace("Compress method = {0}", method);
-			Assert.AreEqual(CustomCompressMethod.Deflate, method);
-			Trace("IV = <{0}>{1}", iv.Length, BitConverter.ToString(iv).Replace("-", ""));
-			Assert.AreEqual(16, iv.Length);
-			dataSize = reader.Length - reader.Position;
-			buff = new byte[dataSize];
-			reader.Read(buff, 0, buff.Length);
-			Trace("Read 0x{0:x8} ({0}) encrypted buffer bytes", buff.Length);
-		}
-
 		void Calc64(Crc64 crc, string s, ulong expected)
 		{
 			byte[] buff = Encoding.ASCII.GetBytes(s);
@@ -372,7 +276,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 				s = BitConverter.ToString(v).Replace("-", "");
 				if (s.Length > DumpMaxlen)
 				{
-					s = string.Format("{0}...{1}", s[..(DumpMaxlen / 2)], s.Substring(s.Length - (DumpMaxlen / 2), DumpMaxlen / 2));
+					s = string.Format("{0}...{1}", s.Substring(0, (DumpMaxlen / 2)), s.Substring(s.Length - (DumpMaxlen / 2), DumpMaxlen / 2));
 				}
 				s = string.Format("<{0:0000}>{1}", v.Length, s);
 			}
@@ -387,21 +291,8 @@ namespace Orthogonal.Common.Basic.UnitTests
 			Trace("\u25a0 {0}\n  {1}", title, s);
 		}
 
-		static string ToHexChars(byte[] buffer)
-		{
-			return BitConverter.ToString(buffer).Replace("-", "");
-		}
+		static string ToHexChars(byte[] buffer) => BitConverter.ToString(buffer).Replace("-", "");
 
-		static byte[] GetBytes(string s)
-		{
-			return Encoding.UTF8.GetBytes(s);
-		}
-
-		static string MakeTemp(string filename)
-		{
-			return Path.Combine(Path.GetTempPath(), filename);
-		}
-
-		#endregion
+		static byte[] GetBytes(string s) => Encoding.UTF8.GetBytes(s);
 	}
 }

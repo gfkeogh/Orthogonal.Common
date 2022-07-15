@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.IO;
 using System.Linq;
-using System.IO;
-using System.Security.Cryptography;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Orthogonal.Common.Basic;
 
-namespace Orthogonal.Common.Basic.UnitTests
+namespace Orthogonal.Common.Basic.UnitTests48
 {
 	[TestClass]
 	public class ID3Tests : FixtureBase
@@ -14,7 +10,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		const int AudioLength = 4596;
 
 		[TestMethod]
-		public void ID3_010_Load_Audio()
+		public void T010_Load_Audio()
 		{
 			var file = ID3File.Parse(new FileInfo(Resolve(@"data\audio.mp3")));
 			Trace(file.Dump());
@@ -35,7 +31,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void ID3_020_Load_Audio_V1()
+		public void T020_Load_Audio_V1()
 		{
 			var file = ID3File.Parse(new FileInfo(Resolve(@"data\audio-v1.mp3")));
 			Trace(file.Dump());
@@ -56,7 +52,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void ID3_030_Load_V2_Audio()
+		public void T030_Load_V2_Audio()
 		{
 			var file = ID3File.Parse(new FileInfo(Resolve(@"data\v2-audio.mp3")));
 			Trace(file.Dump());
@@ -78,7 +74,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void ID3_040_Load_V2_Audio_V1()
+		public void T040_Load_V2_Audio_V1()
 		{
 			var file = ID3File.Parse(new FileInfo(Resolve(@"data\v2-audio-v1.mp3")));
 			Trace(file.Dump());
@@ -100,7 +96,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void ID3_050_Load_V1()
+		public void T050_Load_V1()
 		{
 			var file = ID3File.Parse(new FileInfo(Resolve(@"data\v1.mp3")));
 			Trace(file.Dump());
@@ -122,7 +118,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void ID3_060_Load_V2()
+		public void T060_Load_V2()
 		{
 			var file = ID3File.Parse(new FileInfo(Resolve(@"data\v2.mp3")));
 			Trace(file.Dump());
@@ -144,7 +140,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void ID3_070_Load_V2_V1()
+		public void T070_Load_V2_V1()
 		{
 			var file = ID3File.Parse(new FileInfo(Resolve(@"data\v2-v1.mp3")));
 			Trace(file.Dump());
@@ -166,7 +162,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void ID3_200_Write()
+		public void T200_Write()
 		{
 			File.Copy(Resolve(@"data\v2-audio-v1.mp3"), Resolve(@"data\_v2-audio-v1.mp3"), true);
 			var file = ID3File.Parse(new FileInfo(Resolve(@"data\_v2-audio-v1.mp3")));

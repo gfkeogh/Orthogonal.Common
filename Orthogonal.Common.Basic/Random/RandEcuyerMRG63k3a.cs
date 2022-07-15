@@ -4,9 +4,12 @@ namespace Orthogonal.Common.Basic
 {
 	/// <summary>
 	/// Pierre L'Ecuyer's 1999 MRG63k3a random number generator.
-	/// See: Good Parameter Sets for Combined Multiple Recursive Random Number Generators.
+	/// <i>The class remains in this library as a historical reference.</i>
 	/// </summary>
 	/// <remarks>
+	/// <para>
+	/// See: Good Parameter Sets for Combined Multiple Recursive Random Number Generators.
+	/// </para>
 	/// <para>
 	/// Long running tests have observed the expected minimum values Next 0 (0x0) from Core 0.000000000270468 and the 
 	/// expected maximum Next 2147483646 (0x7FFFFFFE) from Core 0.999999999924479.
@@ -16,6 +19,7 @@ namespace Orthogonal.Common.Basic
 	/// 0x0000000000000000 and 0xFFFFFFFFFFFFFFFF in a flat random distribution of 64 bit values.
 	/// </para>
 	/// </remarks>
+	[Obsolete("This legacy PRNG algorithm should replaced with a more modern and effective one")]
 	public class RandEcuyerMRG63k3a : RandCustomBase
 	{
 		const long M1 = 9223372036854769163L;

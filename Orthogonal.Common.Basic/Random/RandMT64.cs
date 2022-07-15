@@ -4,10 +4,14 @@ using System.Linq;
 namespace Orthogonal.Common.Basic
 {
 	/// <summary>
-	/// The 64-bit Mersenne Twister converted from C code and test output linked from
-	/// <a href="http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/emt64.html">Mersenne Twister 64bit version</a>.
+	/// 64-bit implementation of the <a href="https://en.wikipedia.org/wiki/Mersenne_Twister" target="_blank">Mersenne Twister</a>
+	/// random number generator algorithm by Makoto Matsumoto and Takuji Nishimura.
 	/// </summary>
 	/// <remarks>
+	/// <para>
+	/// The output sequence has been verified against the
+	/// <a href="http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/emt64.html">Mersenne Twister 64bit version</a> reference output.
+	/// </para>
 	/// <para>
 	/// Long running tests have observed the expected minimum values Next 0 (0x0) from Core 0.000000000176224 and the 
 	/// expected maximum Next 2147483646 (0x7FFFFFFE) from Core 0.999999999743322.
@@ -28,18 +32,26 @@ namespace Orthogonal.Common.Basic
 		ulong mti = NN + 1;
 
 		/// <summary>
-		/// Constructs a 64-bit Mersenne Twister seeded by the current time;
+		/// Constructs a 64-bit Mersenne Twister with a random seed;
 		/// </summary>
 		public RandMT64()
 		{
-			InitGenRand64((ulong)DateTime.Now.Ticks);
+			InitGenRand64(NativeNextUlong());
 		}
 
+		/// <summary>
+		/// Creates a random number generator seeded with a specified integer.
+		/// </summary>
+		/// <param name="seed">The seed number for the generator.</param>
 		public RandMT64(long seed)
 		{
 			InitGenRand64((ulong)seed);
 		}
 
+		/// <summary>
+		/// Creates a random number generator seeded with a specified integer array.
+		/// </summary>
+		/// <param name="seeds">The seed integer array for the generator.</param>
 		public RandMT64(long[] seeds)
 		{
 			InitByArray64(seeds.Select(s => (ulong)s).ToArray());

@@ -38,7 +38,8 @@ namespace Orthogonal.Common.Basic
 	/// A lightweight class that performs simple manipulation of ID3 v2.x and v1.x tagged files.
 	/// The class is not designed for complex tag manipulation, it is intended for use in utilities
 	/// that need to easily parse the tags in files and return summary information about the offsets,
-	/// lengths and contents of all important tag and data structures in the file.
+	/// lengths and contents of all important tag and data structures in the file. A more comprehensive
+	/// ID3 processing library can be found in the <a href="https://dev.azure.com/orthogonal/Orthogonal.NTagLite" target="_blank">NTagLite project</a>.
 	/// </summary>
 	public class ID3File
 	{

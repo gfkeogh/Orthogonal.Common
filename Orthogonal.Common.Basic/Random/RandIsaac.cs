@@ -4,12 +4,14 @@ using System.Linq;
 namespace Orthogonal.Common.Basic
 {
 	/// <summary>
-	/// The ISAAC algorithm by Bob Jenkins implemented in a C# class with public methods that are similar
-	/// to those in the standard <see cref="Random"/> class. For the author's description see:
-	/// <a href="http://burtleburtle.net/bob/rand/isaacafa.html">ISAAC: a fast cryptographic random number generator</a>.
-	/// The algorithm also has a <a href="https://en.wikipedia.org/wiki/ISAAC_(cipher)">Wikipedia article</a>.
+	/// The ISAAC random number generator algorithm by Bob Jenkins
 	/// </summary>
 	/// <remarks>
+	/// <para>
+	/// For the author's description see:
+	/// <a href="http://burtleburtle.net/bob/rand/isaacafa.html">ISAAC: a fast cryptographic random number generator</a>.
+	/// The algorithm also has a <a href="https://en.wikipedia.org/wiki/ISAAC_(cipher)">Wikipedia article</a>.
+	/// </para>
 	/// <para>
 	/// Long running tests have observed the expected minimum values Next 0 (0x0) and Core 0.0 and the 
 	/// expected maximum Next 2147483646 (0x7FFFFFFE) from Core 0.999999999534339.

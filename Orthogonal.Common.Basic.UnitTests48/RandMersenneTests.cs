@@ -1,8 +1,7 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System;
-using System.Linq;
+﻿using System;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Orthogonal.Common.Basic.UnitTests
+namespace Orthogonal.Common.Basic.UnitTests48
 {
 	[TestClass]
 	public class RandMersenneTests : FixtureBase
@@ -20,7 +19,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		/// See: http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/MT2002/CODES/mt19937ar.out
 		/// </summary>
 		[TestMethod]
-		public void Rand_010_Mersenne32()
+		public void T010_Mersenne32()
 		{
 			uint rand32 = 0U;
 			int i;
@@ -52,7 +51,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		/// See: http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/mt19937-64.out.txt
 		/// </summary>
 		[TestMethod]
-		public void Rand_020_Mersenne64()
+		public void T020_Mersenne64()
 		{
 			ulong rand64 = 0UL;
 			int i;
@@ -78,34 +77,6 @@ namespace Orthogonal.Common.Basic.UnitTests
 					Console.Write("\n");
 			}
 			Assert.AreEqual(showd, "0.48600142");
-		}
-
-		[TestMethod]
-		[TestCategory("Slow")]
-		public void Rand_030_Mersenne_Limits()
-		{
-			var mt = new RandMT64();
-			double min = 1.0;
-			double max = 0.0;
-			for (int i = 0; i < 50000000; i++)
-			{
-				bool changed = false;
-				double d = mt.NextDouble();
-				if (d > max)
-				{
-					changed = true;
-					max = d;
-				}
-				if (d < min)
-				{
-					changed = true;
-					min = d;
-				}
-				if (changed)
-				{
-					Trace("{0,9} {1:F20} {2:F20}", i, min, max);
-				}
-			}
 		}
 	}
 }

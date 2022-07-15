@@ -3,7 +3,9 @@
 namespace Orthogonal.Common.Basic
 {
 	/// <summary>
-	/// An enhanced version of the RandEcuyer88 class with the safeguard of a Bayes-Durham shuffle (see P.282 of NRC).
+	/// An enhanced version of the RandEcuyer88 class with the safeguard of a Bays-Durham shuffle (see P.282 of 
+	/// <a href="http://www.grad.hr/nastava/gs/prg/NumericalRecipesinC.pdf" target="_blank">NRC - PDF</a>).
+	/// <i>The class remains in this library as a historical reference.</i>
 	/// </summary>
 	/// <remarks>
 	/// <para>
@@ -15,6 +17,7 @@ namespace Orthogonal.Common.Basic
 	/// terse in old C coding style. The replacement code is shorter and more readable.
 	/// </para>
 	/// </remarks>
+	[Obsolete("This legacy PRNG algorithm should replaced with a more modern and effective one")]
 	public class RandEcuyer88S : RandCustomBase
 	{
 		const int S1Min = 1;

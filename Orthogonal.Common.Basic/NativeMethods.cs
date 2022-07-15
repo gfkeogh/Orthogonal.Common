@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Orthogonal.Common.Basic
 {
+	/// <ignore/>
 	internal static class NativeMethods
 	{
 		[SuppressUnmanagedCodeSecurity]
@@ -37,6 +38,9 @@ namespace Orthogonal.Common.Basic
 		public static extern bool CloseHandle(IntPtr hObject);
 	}
 
+	/// <summary>
+	/// Encapsulates information returned by the <see cref="NativeUtils.GetShellFileInfo"/> method.
+	/// </summary>
 	[StructLayout(LayoutKind.Sequential)]
 	public struct SHFILEINFO
 	{

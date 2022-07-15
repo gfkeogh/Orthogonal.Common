@@ -5,7 +5,8 @@ using System.Globalization;
 namespace Orthogonal.Common.Basic
 {
 	/// <summary>
-	/// A simple static class that displays nested trace output.
+	/// A simple static class that displays nested trace output. <i>This very old class has been in the
+	/// library since Framework 1.0</i>.
 	/// </summary>
 	public sealed class Trce
 	{

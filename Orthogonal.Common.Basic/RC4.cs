@@ -6,6 +6,7 @@ namespace Orthogonal.Common.Basic
 	/// <summary>
 	/// Implements a stream cipher using the <a href="http://en.wikipedia.org/wiki/RC4">RC4</a> algorithm.
 	/// </summary>
+	[Obsolete("This legacy stream cipher should replaced with a more modern and effective one")]
 	public class RC4 : StreamCipher
 	{
 		const int N = 256;

@@ -6,11 +6,11 @@ namespace Orthogonal.Common.Basic
 	/// <summary>
 	/// An abstract base class for all custom random number generating classes in this library that are compatible
 	/// with the standard <see cref="Random"/> class. Derived classes only need to override the
-	/// <see cref="SampleCore"/> method and all other methods will have correct and expected behaviour.
-	/// Other standard methods can overridden by derived classes if they can implement their functionality in
+	/// <c>SampleCore</c> method and all other methods will have correct and expected behaviour.
+	/// Other standard methods can be overridden by derived classes if they can implement their functionality in
 	/// a superior or more efficient manner.
 	/// </summary>
-    public abstract class RandCustomBase : Random, IRandom
+	public abstract class RandCustomBase : Random, IRandom
     {
 		/// <include file='RandDocs.xml' path='Docs/Member[@name="Next"]/*'/>
 		public override int Next()
@@ -80,6 +80,10 @@ namespace Orthogonal.Common.Basic
 #endif
         }
 
+		/// <summary>
+		/// Derived classes must override this method to get floating-point numbers in the range [0,1) that
+		/// are used internally in other methods.
+		/// </summary>
         protected abstract double SampleCore();
 	}
 }

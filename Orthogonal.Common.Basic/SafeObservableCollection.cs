@@ -7,11 +7,14 @@ namespace Orthogonal.Common.Basic
 {
 	#region CLASS_START
 	/// <summary>
-	/// <para>An observable collection that automatically adds and removes an <see cref="INotifyPropertyChanged"/>
-	/// event handler to each item that is added to or removed from the collection. The collection's
-	/// <see cref="ItemPropertyChanged"/> event reports <see cref="INotifyPropertyChanged"/> events raised
-	/// by any item in the collection. Event handlers are removed from items as they are removed from the collection. Items can be
-	/// removed manually, by clearing the collection or by disposing the collection.</para>
+	/// <para>
+	/// An observable collection specifically designed to contain objects that implement <see cref="INotifyPropertyChanged"/>.
+	/// </para>
+	/// <para>
+	/// As objects are added and removed from the collection, property changed handlers are automatically added and removed from the objects.
+	/// As well as raising the standard collection changed event, it also raises the property changed event for any object in the collection
+	/// that is changed. The collection effectively aggregates property changed handling for all of its items.
+	/// </para>
 	/// </summary>
 	/// <typeparam name="T">A class type that implements <see cref="INotifyPropertyChanged"/>.</typeparam>
 	public class SafeObservableCollection<T> : ObservableCollection<T>, IDisposable where T : INotifyPropertyChanged

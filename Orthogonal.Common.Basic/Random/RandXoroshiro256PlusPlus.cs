@@ -4,12 +4,14 @@ namespace Orthogonal.Common.Basic
 {
 	/// <summary>
 	/// An implementation of the xoroshiro256++ PRNG which stores state in 4 x 64-bit numbers.
-	/// For more information see <a href="https://prng.di.unimi.it/">xoshiro / xoroshiro generators and the PRNG shootout</a>.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// Long running tests have observed the minimum values Next 0 (0x0) for Core 0.000000000135991 and the 
-	/// maximum Next 2147483646 (0x7FFFFFFE) from Core 0.999999999635438.
+	/// For more information see <a href="https://prng.di.unimi.it/">xoshiro / xoroshiro generators and the PRNG shootout</a>.
+	/// </para>
+	/// <para>
+	/// Long running tests have observed the minimum values Next 0 (0x0) for Core 0.000000000085086 and the 
+	/// maximum Next 2147483646 (0x7FFFFFFE) from Core 0.999999999706094.
 	/// </para>
 	/// <para>
 	/// A Core 0.0 is unlikely to be seen because there is a vanishing chance of seeing the limit values of

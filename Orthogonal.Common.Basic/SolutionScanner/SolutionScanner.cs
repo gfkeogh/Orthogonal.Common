@@ -11,7 +11,7 @@ namespace Orthogonal.Common.Basic
 {
 	/// <summary>
 	/// Scans a folder for C# project files and generates a set of classes that can be used to create
-	/// repors and cross-references of solutions, projects and references.
+	/// reports and cross-references of solutions, projects and references.
 	/// </summary>
 	public sealed class SolutionScanner
 	{

@@ -1,10 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>netstandard2.0;net471;net45</TargetFrameworks>
+		<TargetFrameworks>netstandard2.0;net45</TargetFrameworks>
 		<ApplicationIcon>App.ico</ApplicationIcon>
-		<Version>3.0.15</Version>
-		<InformationalVersion>2022-07-03 16:12 GMT+10</InformationalVersion>
+		<Version>3.1.0</Version>
 		<Authors>Greg Keogh</Authors>
 		<Company>Orthogonal Programming</Company>
 		<Product>Orthogonal Public Library</Product>
@@ -24,7 +23,6 @@
 		<AssemblyOriginatorKeyFile>..\Orthogonal.Common.snk</AssemblyOriginatorKeyFile>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<PackageIcon>Nuget-OrthoBasic.png</PackageIcon>
-		<PackageIconUrl>https://orthoprog.blob.core.windows.net/reference/img/Nuget-OrthoBasic48.png</PackageIconUrl>
 	</PropertyGroup>
 
 	<PropertyGroup>
@@ -35,10 +33,11 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<EmbeddedResource Include="App.ico" />
+    <AssemblyMetadata Include="BuildTime" Value="2022-07-16 09:28 GMT+10" />
 	</ItemGroup>
 
 	<ItemGroup>
+    <EmbeddedResource Include="App.ico" />
 		<None Remove="App.ico" />
 		<None Include="Nuget-OrthoBasic.png">
 			<Pack>True</Pack>

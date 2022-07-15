@@ -3,8 +3,8 @@
 namespace Orthogonal.Common.Basic
 {
 	/// <summary>
-	/// Implementation of the Verhoeff decimal check digit algorithm.
-	/// See <a href="https://en.wikipedia.org/wiki/Verhoeff_algorithm" target="_blank">Verhoeff algorithm</a>.
+	/// Implementation of the
+	/// <a href="https://en.wikipedia.org/wiki/Verhoeff_algorithm" target="_blank">Verhoeff decimal check digit algorithm</a>.
 	/// </summary>
 	/// <remarks>
 	/// Note that unlike the Damm algorithm, leading zeroes <b>do</b> affect the Verhoeff check digit.
@@ -46,6 +46,13 @@ namespace Orthogonal.Common.Basic
 		/// </summary>
 		/// <param name="number">The input string of numeric characters.</param>
 		/// <returns>A check digit in the range 0-9.</returns>
+		/// <example>
+		/// <code language="cs">
+		/// int c = Verhoeff.CalculateCheckSum("12345");
+		/// Console.WriteLine($"Check digit is {c}");
+		/// // Check digit is 1
+		/// </code>
+		/// </example>
 		public static int CalculateCheckSum(string number)
 		{
 			int c = 0;
@@ -56,12 +63,19 @@ namespace Orthogonal.Common.Basic
 			}
 			return inv[c];
 		}
+
 		/// <summary>
 		/// Generates a Verhoeff checksum digit suffixed string.
 		/// </summary>
 		/// <param name="number">The input string of numeric characters.</param>
 		/// <returns>The input value suffixed with the checksum digit character.</returns>
-
+		/// <example>
+		/// <code language="cs">
+		/// string s = Verhoeff.GenerateCheckSum("12345");
+		/// Console.WriteLine($"Checked string is '{s}'");
+		/// // Checked string is '123451'
+		/// </code>
+		/// </example>
 		public static string GenerateCheckSum(string number)
 		{
 			return $"{number}{CalculateCheckSum(number)}";
@@ -72,6 +86,16 @@ namespace Orthogonal.Common.Basic
 		/// </summary>
 		/// <param name="number">The input string of numeric characters.</param>
 		/// <returns>True if the argument value has a valid checksum digit suffix character.</returns>
+		/// <example>
+		/// <code language="cs">
+		/// bool ok = Verhoeff.ValidateCheckSum("123451");
+		/// Console.WriteLine($"123451 checks {ok}");
+		/// ok = Verhoeff.ValidateCheckSum("12345");
+		/// Console.WriteLine($"12345 checks {ok}");
+		/// // 123451 checks True
+		/// // 12345 checks False
+		/// </code>
+		/// </example>
 		public static bool ValidateCheckSum(string number)
 		{
 			int c = 0;

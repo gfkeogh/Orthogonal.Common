@@ -11,7 +11,10 @@ namespace Orthogonal.Common.Basic
 	public static class NativeUtils
 	{
 		/// <summary>
-		/// Gets a pseudo-sequential Guid.
+		/// Generates a <a href="https://en.wikipedia.org/wiki/Universally_unique_identifier#Version_1_(date-time_and_MAC_address)" target="_blank">Type-1</a>
+		/// Guid. On Windows, rapidly generated sets of Type-1 Guids contain sequences of bytes that follow incrementing numerical patterns.
+		/// The Guids are therefore not sparsely distributed in 128-bit space. The correlated nature of Type-1 Guids can make them useful
+		/// in certain applications, such as database keys.
 		/// </summary>
 		public static Guid NextSequentialGuid()
 		{
@@ -72,11 +75,13 @@ namespace Orthogonal.Common.Basic
 			return new ShellFileInfo(small, large, typeName);
 		}
 
-		public const int SHGFI_ICON = 0x000000100;
-		public const int SHGFI_TYPENAME = 0x000000400;
-		public const int SHGFI_LARGEICON = 0x000000000;
-		public const int SHGFI_SMALLICON = 0x000000001;
-		public const int SHGFI_USEFILEATTRIBUTES = 0x000000010;
+		// See Win32 API function SHGetFileInfo https://docs.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shgetfileinfow"
+
+		const int SHGFI_ICON = 0x000000100;
+		const int SHGFI_TYPENAME = 0x000000400;
+		const int SHGFI_LARGEICON = 0x000000000;
+		const int SHGFI_SMALLICON = 0x000000001;
+		const int SHGFI_USEFILEATTRIBUTES = 0x000000010;
 
 	}
 
@@ -114,16 +119,8 @@ namespace Orthogonal.Common.Basic
 
 		public void Dispose()
 		{
-			if (SmallIcon != null)
-			{
-				SmallIcon.Dispose();
-				SmallIcon = null;
-			}
-			if (LargeIcon != null)
-			{
-				LargeIcon.Dispose();
-				LargeIcon = null;
-			}
+			SmallIcon?.Dispose();
+			LargeIcon?.Dispose();
 		}
 	}
 }

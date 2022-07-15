@@ -6,6 +6,7 @@ namespace Orthogonal.Common.Basic
 	/// Pierre L'Ecuyer's 1988 random number generator that combines two 32-bit MLCGs
 	/// for a period of approximately 10<sup>18</sup>. This is the plain original 1988 algorithm
 	/// without any safeguards or adjustments like those found in the <see cref="RandEcuyer88S"/> class.
+	/// <i>The class remains in this library as a historical reference.</i>
 	/// </summary>
 	/// <remarks>
 	/// <para>
@@ -32,6 +33,7 @@ namespace Orthogonal.Common.Basic
 	/// maximum Next 2147483645 (0x7FFFFFFD) from Core 0.999999999534339.
 	/// </para>
 	/// </remarks>
+	[Obsolete("This legacy PRNG algorithm should replaced with a more modern and effective one")]
 	public sealed class RandEcuyer88 : RandCustomBase
 	{
 		const int S1Min = 1;

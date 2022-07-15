@@ -53,13 +53,13 @@ namespace Orthogonal.Common.Basic
 		/// time then roughly doubles for each digit added to the length of the number. So by 27 digits the time is
 		/// around 12 seconds, by 30 digits it's around 80 seconds, by 34 digits it's around 830 seconds and thereafter
 		/// the algorithm becomes impractical to use. These timings were made using the worst case scenario where there
-		/// were two large factors. Randomly entered 40 digit numbers can normally be factored in seconds, so long as
+		/// were two large similar size factors. Randomly entered 40 digit numbers can normally be factored in seconds, so long as
 		/// there aren't many very large factors which make the algorithm struggle. This behaviour of the Pollard Rho
 		/// algorithm is expected and is explained in many articles.
 		/// </para>
 		/// <para>
 		/// The following extract is from the end of test run that took just over an hour to complete:
-		/// <code>
+		/// <code title="Factor Results">
 		/// 832300000 5681967607180583256837584269544797833514
 		/// 832400000 896252119279863117827247259667254144209
 		/// 832500000 9015194283788784414057474364339407009366
@@ -95,7 +95,7 @@ namespace Orthogonal.Common.Basic
 		/// unchanged as a trivial factor. A sequential search through the first 1000 primes
 		/// will return the first found factor. Finally the Pollard Rho algorithm is used to
 		/// search for a factor. Each time the Rho algorithm <i>fails</i> the internal quadratic
-		/// z^2+c iteration will increment the c value by 2 from an intial value of 1 and restart.
+		/// z<sup>2</sup>+c iteration will increment the c value by 2 from an intial value of 1 and restart.
 		/// </remarks>
 		/// <param name="n">The number to factor.</param>
 		/// <param name="unfactored">The unfactored quotient resulting from dividing the input
@@ -170,14 +170,18 @@ namespace Orthogonal.Common.Basic
 		}
 
 		/// <summary>
-		/// Borrowed from http://rosettacode.org/wiki/Miller-Rabin_primality_test#C.23 for some experiments.
+		/// Borrowed from <a href="http://rosettacode.org/wiki/Miller-Rabin_primality_test#C.23" target="_blank">rosettacode.org</a> for some experiments.
 		/// For more information see <a href="http://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test">Miller-Rabin primality test</a>.
 		/// </summary>
 		/// <param name="n">The number to test for probable primality using the Miller-Rabin algorithm.</param>
 		/// <param name="smallPrimeWitnessCount">The number of sequential small primes to use as witnesses.</param>
 		/// <param name="randomWitnessCount">The number of random numbers to use as witnesses.</param>
 		/// <returns>True if the value is prime with a certainty according to the number of witnesses.</returns>
-		/// 
+		/// <remarks>
+		/// The choices of witness numbers has not been optimised. There are research results available that indicate
+		/// which witness numbers are optimal for different test ranges. This method just walks through sequential small
+		/// primes and completely random ones, which is amateurish, but still quite effective.
+		/// </remarks>
 		public static bool IsMillerRabinPrime(BigInteger n, int smallPrimeWitnessCount, int randomWitnessCount)
 		{
 			if (n < 2)

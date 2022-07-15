@@ -7,20 +7,39 @@ namespace Orthogonal.Common.Basic
 	/// Managed implementation of the CRC-32 checksum algorithm used by
 	/// <a href="http://en.wikipedia.org/wiki/Cyclic_redundancy_check">ANSI Standard x3.66 (1979)</a>.
 	/// </summary>
+	/// <remarks>
+	/// CRC32 hash of <c>The quick brown fox jumps over the lazy dog</c> produces the correct value <c>0x414FA339</c>
+	/// according to website <a href="https://www.febooti.com/products/filetweak/members/hash-and-crc/test-vectors/" target="_blank">Test Vectors</a>.
+	/// </remarks>
 	public class Crc32
 	{
-		#region Public Members
-
+		/// <summary>
+		/// Resets the internal CRC calculation state.
+		/// </summary>
 		public void Reset()
 		{
 			Value = 0;
 		}
 
+		/// <summary>
+		/// Updates the CRC calculation state with new data.
+		/// Multiple calls to this method can progressively build a checksum.
+		/// A call to <see cref="Reset"/> should precede calls this this method.
+		/// </summary>
+		/// <param name="buffer">An array of byte data to add to the CRC calculation.</param>
 		public void Update(byte[] buffer)
 		{
 			Update(buffer, 0, buffer.Length);
 		}
 
+		/// <summary>
+		/// Updates the CRC calculation state with new data.
+		/// Multiple calls to this method can progressively build a checksum.
+		/// A call to <see cref="Reset"/> should precede calls this this method.
+		/// </summary>
+		/// <param name="buffer">An array of byte data to add to the CRC calculation.</param>
+		/// <param name="offset">Offset into the <paramref name="buffer"/> to starting taking data.</param>
+		/// <param name="count">The count of bytes to take from the <paramref name="buffer"/>.</param>
 		public void Update(byte[] buffer, int offset, int count)
 		{
 			Value ^= CrcSeed;
@@ -32,6 +51,12 @@ namespace Orthogonal.Common.Basic
 			Value ^= CrcSeed;
 		}
 
+		/// <summary>
+		/// Calculates the CRC32 checksum for a specified buffer of data.
+		/// <see cref="Reset"/> is internally called before the checksum calculation.
+		/// </summary>
+		/// <param name="buffer">An array of byte data to generate the CRC32 checksum.</param>
+		/// <returns>An unsigned 32-bit integer checksum.</returns>
 		[CLSCompliant(false)]
 		public uint ComputeChecksum(byte[] buffer)
 		{
@@ -40,6 +65,12 @@ namespace Orthogonal.Common.Basic
 			return Value;
 		}
 
+		/// <summary>
+		/// Calculates the CRC32 checksum for data provided in a <see cref="Stream"/>.
+		/// <see cref="Reset"/> is internally called before the checksum calculation.
+		/// </summary>
+		/// <param name="input">The binary Stream to provide the data to generate the CRC32 checksum.</param>
+		/// <returns>An unsigned 32-bit integer checksum.</returns>
 		[CLSCompliant(false)]
 		public uint ComputeChecksum(Stream input)
 		{
@@ -57,14 +88,14 @@ namespace Orthogonal.Common.Basic
 			return Value;
 		}
 
+		/// <summary>
+		/// The current CRC32 checksum value.
+		/// </summary>
 		[CLSCompliant(false)]
 		public uint Value { get; set; } = 0;
 
-		#endregion
-
-		#region Private Members
-
 		const uint CrcSeed = uint.MaxValue;
+
 		static readonly uint[] crcTable =
 		{
 			0x00000000, 0x77073096, 0xee0e612c, 0x990951ba, 0x076dc419, 0x706af48f, 0xe963a535, 0x9e6495a3,
@@ -100,7 +131,5 @@ namespace Orthogonal.Common.Basic
 			0xbdbdf21c, 0xcabac28a, 0x53b39330, 0x24b4a3a6, 0xbad03605, 0xcdd70693, 0x54de5729, 0x23d967bf,
 			0xb3667a2e, 0xc4614ab8, 0x5d681b02, 0x2a6f2b94, 0xb40bbe37, 0xc30c8ea1, 0x5a05df1b, 0x2d02ef8d
 		};
-
-		#endregion
 	}
 }

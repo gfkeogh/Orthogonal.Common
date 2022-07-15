@@ -4,8 +4,8 @@ using System.Linq;
 namespace Orthogonal.Common.Basic
 {
 	/// <summary>
-	/// Managed code implementation of the Mersenne Twister random number generator algorithm by
-	/// Makoto Matsumoto and Takuji Nishimura.
+	/// 32-bit implementation of the <a href="https://en.wikipedia.org/wiki/Mersenne_Twister" target="_blank">Mersenne Twister</a>
+	/// random number generator algorithm by Makoto Matsumoto and Takuji Nishimura.
 	/// </summary>
 	/// <remarks>
 	/// <para>
@@ -25,7 +25,7 @@ namespace Orthogonal.Common.Basic
 		static readonly uint[] mag01 = { 0x0U, MATRIX_A };
 
 		/// <summary>
-		/// Creates a random number generator seeded with the current time milliseconds.
+		/// Creates a random number generator with a random seed.
 		/// </summary>
 		public RandMT()
 		{
@@ -42,7 +42,7 @@ namespace Orthogonal.Common.Basic
 		}
 
 		/// <summary>
-		/// Creates a rand number generator seeded with a specified integer array.
+		/// Creates a random number generator seeded with a specified integer array.
 		/// </summary>
 		/// <param name="seeds">The seed integer array for the generator.</param>
 		public RandMT(int[] seeds)
@@ -69,7 +69,10 @@ namespace Orthogonal.Common.Basic
 		}
 
 		/// <summary>
-		/// Can someone explain how this works?
+		/// <i>This method was in the original C code. It is probably a cryptic way of combining two 32-bit numbers
+		/// into a 64-bit number which then has 53 bits converted into a floating-point number so that all possible
+		/// values can be produced. A shift-and-multiply is an easier way to do that. This method remains in the
+		/// class as a reference.</i>
 		/// </summary>
 		public double NextDouble53()
 		{
@@ -147,6 +150,8 @@ namespace Orthogonal.Common.Basic
 
 		/// <summary>
 		/// Generates a random unsigned integer in the interval [0,0xFFFFFFFF].
+		/// <i>This methods was a public function in the original C code, so it remains here as a reference.
+		/// It is not part of the standard Random class interface.</i>
 		/// </summary>
 		/// <remarks>This is the core method that is used to generate other random numbers in
 		/// different normalized ranges.</remarks>

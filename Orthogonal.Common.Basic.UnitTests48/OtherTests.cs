@@ -1,15 +1,14 @@
 ﻿using System;
 using System.Linq;
-using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Orthogonal.Common.Basic.UnitTests
+namespace Orthogonal.Common.Basic.UnitTests48
 {
 	[TestClass]
 	public class OtherTests : FixtureBase
 	{
 		[TestMethod]
-		public void SimpleParsing()
+		public void T010_SimpleParsing()
 		{
 			SimpleParse result = SimpleParse.Parse("This is first", "TheSecond", "/a", "/+b", "b1", "/c", "c1", "c2", "c3", "/b", "/?", "/c", "C4", "C5");
 			Assert.IsFalse(result.IsEmpty);
@@ -50,7 +49,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void Damm_Checksums()
+		public void T020_Damm_Checksums()
 		{
 			Assert.AreEqual(4, Damm.CalculateCheckSum("572"));
 			Assert.AreEqual("5724", Damm.GenerateCheckSum("572"));
@@ -81,7 +80,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void Verhoeff_Checksums()
+		public void T030_Verhoeff_Checksums()
 		{
 			Trace($"(blank) -> " + Verhoeff.GenerateCheckSum(""));
 			Trace($"0 -> " + Verhoeff.GenerateCheckSum("0"));
@@ -109,9 +108,8 @@ namespace Orthogonal.Common.Basic.UnitTests
 			}
 		}
 
-#if !NETCOREAPP
 		[TestMethod]
-		public void Native_Tests()
+		public void T040_Native_Tests()
 		{
 			var names = new string[]
 			{
@@ -140,11 +138,10 @@ namespace Orthogonal.Common.Basic.UnitTests
 				Trace($"{n,10} -> {s}");
 			}
 		}
-#endif
 
 		[TestMethod]
-		[Ignore]
-		public void Solution_Scanner()
+		[Ignore("Adjust the san folder before running this test")]
+		public void T050_Solution_Scanner()
 		{
 			var scanner = new SolutionScanner();
 			var sols = scanner.Scan(@"K:\dev\Command");
@@ -156,6 +153,36 @@ namespace Orthogonal.Common.Basic.UnitTests
 					Trace($"| {proj.Name} {proj.Product} {proj.Description}");
 				}
 			}
+		}
+
+		[TestMethod]
+		public void T060_Nice_Buffer()
+		{
+			for (int i = 12; i <= 20; i++)
+			{
+				var buff = new byte[i];
+				Trace(buff.Sample(4));
+			}
+			for (int i = 66; i <= 76; i++)
+			{
+				var buff = new byte[i];
+				Trace(buff.Sample());
+			}
+		}
+
+		[TestMethod]
+		public void T070_Nice_Bits()
+		{
+			Assert.AreEqual("00000000-00000000-00000000-00000000", 0.Bits());
+			Assert.AreEqual("10000000-00000000-00000000-00000000", int.MinValue.Bits());
+			Assert.AreEqual("01111111-11111111-11111111-11111111", int.MaxValue.Bits());
+			Assert.AreEqual("00000000-00000000-00000000-00000000", uint.MinValue.Bits());
+			Assert.AreEqual("11111111-11111111-11111111-11111111", uint.MaxValue.Bits());
+			Assert.AreEqual("00000000-00000000-00000000-00000000-00000000-00000000-00000000-00000000", 0L.Bits());
+			Assert.AreEqual("10000000-00000000-00000000-00000000-00000000-00000000-00000000-00000000", long.MinValue.Bits());
+			Assert.AreEqual("01111111-11111111-11111111-11111111-11111111-11111111-11111111-11111111", long.MaxValue.Bits());
+			Assert.AreEqual("00000000-00000000-00000000-00000000-00000000-00000000-00000000-00000000", ulong.MinValue.Bits());
+			Assert.AreEqual("11111111-11111111-11111111-11111111-11111111-11111111-11111111-11111111", ulong.MaxValue.Bits());
 		}
 	}
 }

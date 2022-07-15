@@ -9,7 +9,8 @@ using System.Xml.Linq;
 namespace Orthogonal.Common.Basic
 {
 	/// <summary>
-	/// A static utility class that processes Visual Studio installer project files.
+	/// A static utility class that processes Visual Studio installer project (*.vdproj) files.
+	/// It can convert a vdproj file to an XML element for the convienence of analysis tools.
 	/// </summary>
 	[Description("This is an experimental class")]
 	public static class VDProjectParser

@@ -6,14 +6,15 @@ using System.Numerics;
 using System.Security.Cryptography;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Orthogonal.Common.Basic.UnitTests
+namespace Orthogonal.Common.Basic.UnitTests48
 {
 	[TestClass]
 	public class MathTests : FixtureBase
 	{
 		[TestMethod]
 		[TestCategory("Slow")]
-		public void Math_008_BigIntegerFactor()
+		[Ignore]
+		public void T010_BigIntegerFactor()
 		{
 			var rand = new Random();
 			var watch = new Stopwatch();
@@ -39,7 +40,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void Math_010_IsProbablePrime()
+		public void T020_IsProbablePrime()
 		{
 			Assert.IsTrue(MathUtils.IsMillerRabinPrime(2, 1, 0));
 			Assert.IsTrue(MathUtils.IsMillerRabinPrime(2, 0, 1));
@@ -81,7 +82,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 			}
 		}
 		[TestMethod]
-		public void Math_020_PollardRho()
+		public void T030_PollardRho()
 		{
 			var callback = new Action<RhoCallbackReason,int,BigInteger>((r, i, n) =>
 			{
@@ -103,7 +104,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void Math_040_MakePrimes()
+		public void T040_MakePrimes()
 		{
 			const int PrimeDigits = 50;
 			const int PrimeCount = 20;

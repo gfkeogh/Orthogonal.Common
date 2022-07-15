@@ -4,21 +4,20 @@ using System.Linq;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Orthogonal.Common.Basic.UnitTests
+namespace Orthogonal.Common.Basic.UnitTests48
 {
 	public enum CipherType
 	{
 		Vigenere,
 		RC4,
-		Spritz,
-		VMPCR
+		Spritz
 	}
 
 	[TestClass]
 	public class StreamCipherTests : FixtureBase
 	{
 		[TestMethod]
-		public void StreamCipher_010_RC4_Vectors()
+		public void T010_RC4_Vectors()
 		{
 			TestRc4Vector("Key", "Plaintext", "BBF316E8D940AF0AD3");
 			TestRc4Vector("Wiki", "pedia", "1021BF0420");
@@ -26,18 +25,11 @@ namespace Orthogonal.Common.Basic.UnitTests
 		}
 
 		[TestMethod]
-		public void StreamCipher_020_VMPCR_Vectors()
-		{
-			TestVmpcrVector(new byte[] { 11, 22, 33, 144, 155, 166, 233, 244, 255 }, new byte[] { 255, 250, 200, 150, 100, 50, 5, 1 });
-		}
-
-		[TestMethod]
-		public void StreamCipher_030_Roundtrip_File()
+		public void T020_Roundtrip_File()
 		{
 			RoundTrip(CipherType.Vigenere);
 			RoundTrip(CipherType.RC4);
 			RoundTrip(CipherType.Spritz);
-			RoundTrip(CipherType.VMPCR);
 		}
 
 		#region Private Helpers
@@ -50,12 +42,6 @@ namespace Orthogonal.Common.Basic.UnitTests
 			string hex = ToHex(cipher);
 			Trace("{0} + {1} -->\n  {2}\n  {3}", key, plaintext, hex, expected);
 			Assert.AreEqual(hex, expected);
-		}
-
-		void TestVmpcrVector(byte[] key, byte[] iv)
-		{
-			var vmpr = new VMPCR(key, iv);
-			vmpr.Dump();
 		}
 
 		void RoundTrip(CipherType type)
@@ -83,9 +69,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 		{
 			if (type == CipherType.Vigenere)
 			{
-#pragma warning disable CS0618 // Type or member is obsolete
 				return new Vigenere(key);
-#pragma warning restore CS0618 // Type or member is obsolete
 			}
 			else if (type == CipherType.RC4)
 			{
@@ -97,7 +81,7 @@ namespace Orthogonal.Common.Basic.UnitTests
 			}
 			else
 			{
-				return new VMPCR(key, new byte[] { 255, 250, 200, 150, 100, 100, 5, 1 });
+				throw new NotSupportedException($"Cipher type {type}");
 			}
 		}
 
