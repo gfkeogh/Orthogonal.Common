@@ -13,10 +13,9 @@
 		<PackageProjectUrl></PackageProjectUrl>
 		<PackageTags>orthogonal</PackageTags>
 		<PackageReleaseNotes>
-      The SolutionScanner class truncates versions correctly.
-			All PRNGs have been standardised to implement an interface, stress tested and fully documented.
-      A cut-and-paste bug in the Ecuyer88 PRNG is fixed (could have been there for 15 years).
-      Two modern and respected Xoroshiro PRNG algorithms have been added.
+      A huge overhaul to improve documentation and add samples.
+      The Qantum random classes are removed because the service is now behind a paywall.
+      Many old obsolete members are removed.
     </PackageReleaseNotes>
 		<PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
 		<SignAssembly>true</SignAssembly>
