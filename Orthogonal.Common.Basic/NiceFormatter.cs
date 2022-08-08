@@ -2,25 +2,15 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Orthogonal.Common.Basic
 {
 	/// <summary>
 	/// A static class of extension methods that convert a variety of types into "nicely" formatted strings.
+	/// Integers can be formatted as bit strings. A byte array can be formatted with the middle truncated.
+	/// Tab separated lines or arrays of objects can be formatted as tables made out of box characters.
 	/// </summary>
-	/// <example>
-	/// <para>
-	/// Some of the most useful extension methods can "tablize" a set of objects into a mock table composed of box characters.
-	/// A typical set of output lines would have the following format.
-	/// </para>
-	/// <code title="Sample 'Nice' Format">
-	/// ┌─────────────┬─────┬─────────────────┐
-	/// │ Name        │ Id  │ Description     │
-	/// │ Atticus     │ 1   │ The first item  │
-	/// │ Demetrius   │ 2   │ The second item │
-	/// └─────────────┴─────┴─────────────────┘
-	/// </code>
-	/// </example>
 	public static class NiceFormatter
 	{
 		/// <summary>
@@ -31,16 +21,18 @@ namespace Orthogonal.Common.Basic
 		/// <param name="source">An enumerable set of objects which must be the same Type.</param>
 		/// <param name="maxColLen">Optional maximum length of text in each mock column.</param>
 		/// <param name="maxRows">Optional maximum number of mock rows to process.</param>
-		/// <returns>An enumerable set of text lines that display as a mock table using box ASCII characters.</returns>
+		/// <returns>An enumerable set of text lines that display as a mock table using box ASCII characters.
+		/// Control characters in the displayed values are replaced with a small box U+25AB.</returns>
 		/// <example>
 		/// <code language="cs">
 		/// var list = Process.GetProcesses().Take(5).Select(p => new { p.ProcessName, p.Id, p.WorkingSet64, p.BasePriority });
-		/// string[] lines = NiceFormatter.TablizeObjects(list).ToArray();
+		/// string[] lines = NiceFormatter.Tablize(list).ToArray();
 		/// foreach (var line in lines) Console.WriteLine(line);
 		/// </code>
 		/// <code title="Output Lines">
 		/// ┌─────────────┬─────┬──────────────┬──────────────┐
 		/// │ ProcessName │ Id  │ WorkingSet64 │ BasePriority │
+		/// ├─────────────┼─────┼──────────────┼──────────────┤
 		/// │ Idle        │ 0   │ 8192         │ 0            │
 		/// │ System      │ 4   │ 3895296      │ 8            │
 		/// │ Registry    │ 124 │ 70713344     │ 8            │
@@ -66,7 +58,7 @@ namespace Orthogonal.Common.Basic
 				var props = t.GetProperties();
 				string[] colNames = props.Select(p => p.Name).ToArray();
 				string headline = string.Join("\t", colNames);
-				var joinlines = source.Select(s => props.Select(p => TablizeObj(p.GetValue(s)))).Select(x => string.Join("\t", x));
+				var joinlines = source.Select(s => props.Select(p => TablizeObj(p.GetValue(s), maxColLen))).Select(x => string.Join("\t", x));
 				var lines = new string[] { headline }.Concat(joinlines);
 				foreach (var line in TablizeTsv(lines, maxColLen, maxRows)) yield return line;
 			}
@@ -79,7 +71,8 @@ namespace Orthogonal.Common.Basic
 		/// <param name="tabJoinedLines">An enumerable set of lines in TSV convention format.</param>
 		/// <param name="maxColLen">Optional maximum length of text in each mock column.</param>
 		/// <param name="maxRows">Optional maximum number of mock rows to process.</param>
-		/// <returns>An enumerable set of text lines that display as a mock table using box ASCII characters.</returns>
+		/// <returns>An enumerable set of text lines that display as a mock table using box ASCII characters.
+		/// Control characters in the displayed values are replaced with a small box U+25AB.</returns>
 		/// <example>
 		/// <code language="cs">
 		/// string[] tsv = new string[]
@@ -90,12 +83,13 @@ namespace Orthogonal.Common.Basic
 		/// 	"Earth\t149.6\t12756\t1.0",
 		/// 	"Mars\t227.9\t6794\t0.38"
 		/// };
-		/// lines = NiceFormatter.TablizeTsvLines(tsv).ToArray();
+		/// lines = NiceFormatter.TablizeTsv(tsv).ToArray();
 		/// foreach (var line in lines) Console.WriteLine(line);
 		/// </code>
 		/// <code title="Output Lines">
 		/// ┌─────────┬───────┬──────────┬─────────┐
 		/// │ Planet  │ Orbit │ Diameter │ Gravity │
+		/// ├─────────┼───────┼──────────┼─────────┤
 		/// │ Mercury │ 57.9  │ 4878     │ 0.38    │
 		/// │ Venus   │ 108.2 │ 12104    │ 0.9     │
 		/// │ Earth   │ 149.6 │ 12756    │ 1.0     │
@@ -127,21 +121,27 @@ namespace Orthogonal.Common.Basic
 					}
 				}
 
-				// Top mock border
+				// Top table+heading border
 				string[] colseps = lens.Select(l => Math.Min(l, maxColLen ?? int.MaxValue)).Select(l => new string('─', l + 2)).ToArray();
-				string topline = string.Join("┬", colseps);
-				yield return "┌" + topline + "┐";
+				string headline = string.Join("┬", colseps);
+				yield return "┌" + headline + "┐";
 
 				// Mock rows
-				foreach (string line in tabJoinedLines.Take(maxRows ?? int.MaxValue))
+				foreach (var tup in tabJoinedLines.Select((r, i) => new { i, r }).Take(maxRows ?? int.MaxValue))
 				{
-					string[] tokens = line.Split('\t');
-					string[] parts = tokens.Select((t, i) => Trunc(t.PadRight(lens[i]), maxColLen)).ToArray();
+					string[] tokens = tup.r.Split('\t');
+					string[] parts = tokens.Select((t, i) => Trunc(Esc(t).PadRight(lens[i]), maxColLen)).ToArray();
 					string pretty = "│ " + string.Join(" │ ", parts) + " │";
 					yield return pretty;
+					if (tup.i == 0)
+					{
+						// Lower heading border
+						headline = string.Join("┼", colseps);
+						yield return "├" + headline + "┤";
+					}
 				}
 
-				// Bottom mock border
+				// Bottom table border
 				string endline = string.Join("┴", colseps);
 				yield return "└" + endline + "┘";
 			}
@@ -158,10 +158,11 @@ namespace Orthogonal.Common.Basic
 		/// <example>
 		/// <code>
 		/// // Buffer summary with 8 bytes leading and trailing displayed
-		/// var buff = new byte[28];
-		/// string summary = buff.BufferSample(8);
+		/// var buff = new byte[1000];
+		/// string summary = buff.Sample(8);
 		/// Console.WriteLine(summary);
-		/// // &lt;20&gt;0000000000000000…◄12►…0000000000000000
+		/// // Produces&#x2026;
+		/// // &lt;1000&gt;0000000000000000…◄984►…0000000000000000
 		/// </code>
 		/// </example>
 		public static string Sample(this byte[] buffer, int sampleLength = 32)
@@ -185,6 +186,14 @@ namespace Orthogonal.Common.Basic
 		/// </summary>
 		/// <param name="value">The value to convert to a bit string.</param>
 		/// <returns>A string representing 32 bits.</returns>
+		/// <example>
+		/// <code>
+		/// int i = -123456789;
+		/// Console.WriteLine(i.Bits());
+		/// // Produces&#x2026;
+		/// // 11111000-10100100-00110010-11101011
+		/// </code>
+		/// </example>
 		public static string Bits(this int value) => Bits((uint)value);
 
 		/// <summary>
@@ -192,6 +201,14 @@ namespace Orthogonal.Common.Basic
 		/// </summary>
 		/// <param name="value">The value to convert to a bit string.</param>
 		/// <returns>A string representing 32 bits.</returns>
+		/// <example>
+		/// <code>
+		/// uint i = 123456789;
+		/// Console.WriteLine(i.Bits());
+		/// // Produces&#x2026;
+		/// // 00000111-01011011-11001101-00010101
+		/// </code>
+		/// </example>
 		[CLSCompliant(false)]
 		public static string Bits(this uint value)
 		{
@@ -207,6 +224,14 @@ namespace Orthogonal.Common.Basic
 		/// </summary>
 		/// <param name="value">The value to convert to a bit string.</param>
 		/// <returns>A string representing 64 bits.</returns>
+		/// <example>
+		/// <code>
+		/// long n = -123456789012345;
+		/// Console.WriteLine(n.Bits());
+		/// // Produces&#x2026;
+		/// // 11111111-11111111-10001111-10110111-01111001-11110010-00100000-10000111
+		/// </code>
+		/// </example>
 		public static string Bits(this long value) => Bits((ulong)value);
 
 		/// <summary>
@@ -214,6 +239,14 @@ namespace Orthogonal.Common.Basic
 		/// </summary>
 		/// <param name="value">The value to convert to a bit string.</param>
 		/// <returns>A string representing 64 bits.</returns>
+		/// <example>
+		/// <code>
+		/// ulong u = 123456789012345;
+		/// Console.WriteLine(u.Bits());
+		/// // Produces&#x2026;
+		/// // 00000000-00000000-01110000-01001000-10000110-00001101-11011111-01111001
+		/// </code>
+		/// </example>
 		[CLSCompliant(false)]
 		public static string Bits(this ulong value)
 		{
@@ -231,18 +264,34 @@ namespace Orthogonal.Common.Basic
 		/// <summary>
 		/// Converts any object into a string format that is suitable for display in a mock table cell.
 		/// </summary>
-		static string TablizeObj(object value)
+		static string TablizeObj(object value, int? maxColLen)
 		{
 			if (value == null) return null;
-			if (value is Array arr && arr.Rank == 1)
+			string s = value.ToString();
+			if (value is byte[] buff)
 			{
-				object[] vals = Enumerable.Range(0, arr.Length).Select(i => arr.GetValue(i)).ToArray();
-				return string.Join(",", vals.Select(v => Esc(v?.ToString())));
+				s = BitConverter.ToString(buff).Replace("-", "");
 			}
-			return Esc(value.ToString());
+			else if (value is Array arr)
+			{
+				if (arr.Rank == 1)
+				{
+					object[] vals = Enumerable.Range(0, arr.Length).Select(i => arr.GetValue(i)).ToArray();
+					s = string.Join(",", vals.Select(v => Esc(v?.ToString())));
+				}
+				else
+				{
+					s = $"«Rank{arr.Rank}»";
+				}
+			}
+			if (s.Length > maxColLen)
+			{
+				s = s.Substring(0, maxColLen.Value);
+			}
+			return s.Replace("\t", "\u25ab");
 		}
 
-		static string Esc(string s) => s?.Replace("\r", "\\r").Replace("\n", "\\n").Replace("\t", "\\t");
+		static string Esc(string s) => Regex.Replace(s, "[\x00-\x1f]", "\u25ab");
 
 		static string Trunc(string s, int? maxlen) => s?.Length > maxlen ? s.Substring(0, maxlen.Value) : s;
 	}

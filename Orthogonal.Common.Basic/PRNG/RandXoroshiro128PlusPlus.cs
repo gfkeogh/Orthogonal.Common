@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.PRNG
 {
 	/// <summary>
 	/// An implementation of the xoroshiro128++ PRNG which stores state in 4 x 32-bit numbers.

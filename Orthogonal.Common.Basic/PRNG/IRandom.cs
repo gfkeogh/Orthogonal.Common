@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.PRNG
 {
 	/// <summary>
 	/// An interface that defines the minimum functionality implemented by all library classes

@@ -3,7 +3,7 @@
 	<PropertyGroup>
 		<TargetFrameworks>netstandard2.0;net45</TargetFrameworks>
 		<ApplicationIcon>App.ico</ApplicationIcon>
-		<Version>3.1.1</Version>
+		<Version>3.1.2</Version>
 		<Authors>Greg Keogh</Authors>
 		<Company>Orthogonal Programming</Company>
 		<Product>Orthogonal Public Library</Product>
@@ -13,7 +13,10 @@
 		<PackageProjectUrl></PackageProjectUrl>
 		<PackageTags>orthogonal</PackageTags>
 		<PackageReleaseNotes>
-      A useless fossil dependency on Http was removed, so the library correctly has no dependencies. No code changes.
+      A large restructure of classes puts many of them into sub-namespaces to clarify how they are logically related in feature groups.
+      The ID3 tag processing classes are greatly improved to parse text and picture frame properties. Documentation improved.
+      There are breaking changes, but it doesn't matter because this package mainly consists of reference code and is not involved
+      in any known projects or dependencies.
     </PackageReleaseNotes>
 		<PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
 		<SignAssembly>true</SignAssembly>

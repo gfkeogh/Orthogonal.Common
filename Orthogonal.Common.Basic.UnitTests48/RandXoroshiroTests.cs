@@ -1,5 +1,6 @@
 ﻿using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Orthogonal.Common.Basic.PRNG;
 
 namespace Orthogonal.Common.Basic.UnitTests48
 {

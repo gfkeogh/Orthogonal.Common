@@ -316,12 +316,20 @@ namespace Orthogonal.Common.Basic
 		/// <summary>
 		/// A simple naive factoring method that uses division by the sequence 2,3,6n±1 up to the square root
 		/// </summary>
-		/// <remarks>This code was created as an experiment in early 2021 while playing around with
+		/// <remarks>
+		/// <para>This code was created as an experiment in early 2021 while playing around with
 		/// Carmichael numbers and Fermat's Little Theorem. I was so shocked by the high-speed performance
-		/// of the BigInteger class that I decided it was worth saving this code as a reference.</remarks>
+		/// of the BigInteger class that I decided it was worth saving this code as a reference.
+		/// </para>
+		/// <para>
+		/// As the <a href="https://gfkeogh.blogspot.com/2021/04/biginteger-factoring.html" target="_blank">Blog Post</a> explains,
+		/// the naïve factoring loop works surprisingly fast up until about 10<sup>18</sup> after which it hits the exponential wall
+		/// and quickly becomes impractical.
+		/// </para>
+		/// </remarks>
 		/// <param name="n">The number to factor.</param>
 		/// <returns>An enumerable sequence of factors.</returns>
-		public static IEnumerable<BigInteger> Factor(BigInteger n)
+		public static IEnumerable<BigInteger> FactorNaive(BigInteger n)
 		{
 			double sqr = Math.Sqrt((double)n);
 			foreach (long div in Divseq())

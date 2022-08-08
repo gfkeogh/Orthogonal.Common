@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Orthogonal.Common.Basic.SolutionScan;
 
 namespace Orthogonal.Common.Basic.UnitTests48
 {
@@ -143,7 +144,7 @@ namespace Orthogonal.Common.Basic.UnitTests48
 		[Ignore("Adjust the san folder before running this test")]
 		public void T050_Solution_Scanner()
 		{
-			var scanner = new SolutionScanner();
+			var scanner = new Scanner();
 			var sols = scanner.Scan(@"K:\dev\Command");
 			foreach (var sol in sols)
 			{

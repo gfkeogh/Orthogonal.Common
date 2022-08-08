@@ -1,6 +1,6 @@
 using System;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.PRNG
 {
 	/// <summary>
 	/// Piere L'Ecuyer's 1999 LFSR113 generator that combines 4 component 32-bit LFSRs.

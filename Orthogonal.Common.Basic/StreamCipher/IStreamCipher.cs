@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.StreamCipher
 {
 	/// <summary>
 	/// An interface to define the basic common functionality of a stream cipher.

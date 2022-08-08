@@ -48,7 +48,11 @@
         <para>
           This Azure utility library originally collected code that was experimental, a learning exercise or a proof-of-concept.
           The code hasn't been updated or used for many years, so in April 2022 the projects were deleted from the master branch
-          and the project folders were moved to an archive drive.
+          and the project folders were moved to an archive drive. Descriptions of some of the old classes can be found in the
+          archived footer section of the <externalLink>
+            <linkText>DevOps Repository</linkText>
+            <linkUri>https://dev.azure.com/orthogonal/Orthogonal.Common/</linkUri>
+          </externalLink> Wiki page.
         </para>
       </content>
     </section>

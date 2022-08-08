@@ -25,7 +25,7 @@ namespace Orthogonal.Common.Basic.UnitTests48
 				int n2 = rand.Next();
 				long n = ((long)n1 << 21) ^ n2;
 				watch.Restart();
-				var factors = MathUtils.Factor(n).ToArray();
+				var factors = MathUtils.FactorNaive(n).ToArray();
 				double secs = watch.Elapsed.TotalSeconds;
 				if (factors.Length == 1)
 				{

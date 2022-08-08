@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Orthogonal.Common.Basic.StreamCipher;
 
 namespace Orthogonal.Common.Basic.UnitTests48
 {

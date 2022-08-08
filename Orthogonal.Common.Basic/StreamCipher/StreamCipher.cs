@@ -2,7 +2,7 @@
 using System.IO;
 using System.Linq;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.StreamCipher
 {
 	/// <summary>
 	/// An abstract base class for stream cipher implementations.

@@ -1,9 +1,9 @@
 ﻿using System;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.SolutionScan
 {
 	/// <summary>
-	/// Project and package reference data returned by the <see cref="SolutionScanner"/> class.
+	/// Project and package reference data returned by the <see cref="Scanner"/> class.
 	/// </summary>
 	public sealed class Reference : IComparable<Reference>, IEquatable<Reference>
 	{

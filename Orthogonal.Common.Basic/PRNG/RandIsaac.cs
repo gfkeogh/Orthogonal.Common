@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.PRNG
 {
 	/// <summary>
 	/// The ISAAC random number generator algorithm by Bob Jenkins

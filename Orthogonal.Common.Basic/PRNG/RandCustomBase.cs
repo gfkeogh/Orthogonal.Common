@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.PRNG
 {
 	/// <summary>
 	/// An abstract base class for all custom random number generating classes in this library that are compatible
@@ -10,7 +10,7 @@ namespace Orthogonal.Common.Basic
 	/// Other standard methods can be overridden by derived classes if they can implement their functionality in
 	/// a superior or more efficient manner.
 	/// </summary>
-	public abstract class RandCustomBase : Random, IRandom
+	public abstract class RandCustomBase : System.Random, IRandom
     {
 		/// <include file='RandDocs.xml' path='Docs/Member[@name="Next"]/*'/>
 		public override int Next()

@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.PRNG
 {
 	/// <summary>
 	/// Pierre L'Ecuyer's 1999 MRG63k3a random number generator.

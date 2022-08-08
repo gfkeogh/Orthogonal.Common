@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.PRNG
 {
 	/// <summary>
 	/// Pierre L'Ecuyer's 1988 random number generator that combines two 32-bit MLCGs
@@ -14,7 +14,7 @@ namespace Orthogonal.Common.Basic
 	/// technique of combining LGCs with different periods to create a maximal combined generator. Unfortunately,
 	/// the internal state is a (large) subset of all possible positive Int32 values, so it generates uniform
 	/// random numbers that cannot generate all possible 32-bit integer values through the standard
-	/// <see cref="Random.Next()"/> method. See the following notes. The class should not be used in practise
+	/// <see cref="System.Random.Next()"/> method. See the following notes. The class should not be used in practise
 	/// because modern efficient and better behaved replacements are available.
 	/// </para>
 	/// <para>
@@ -22,7 +22,7 @@ namespace Orthogonal.Common.Basic
 	/// possible postitive Int32. This means that when the state is converted to a double and multiplied by Int32.MaxValue
 	/// then some Int32 values cannot be produced. Experiments show for example that 25264513 and 50529026 will not be produced,
 	/// and somewaht confusingly, neither is expected top Next() value 2147483646 0x7FFFFFFE (max int 2147483647 0x7FFFFFFF is impossible by design).
-	/// The range of Int32 produced by <see cref="Random.Next(int)"/> will therefore be from 0 to 2147483645 0x7FFFFFFD
+	/// The range of Int32 produced by <see cref="System.Random.Next(int)"/> will therefore be from 0 to 2147483645 0x7FFFFFFD
 	/// inclusive with some unproducable numbers evenly distributed through the range.
 	/// </para>
 	/// <para>

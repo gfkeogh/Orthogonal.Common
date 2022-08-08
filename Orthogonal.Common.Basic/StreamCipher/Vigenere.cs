@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.StreamCipher
 {
 	/// <summary>
 	/// Implements a stream cipher using the Vigenère algorithm. Also known as a rotating Caesar cipher

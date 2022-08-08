@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.PRNG
 {
 	/// <summary>
 	/// An enhanced version of the RandEcuyer88 class with the safeguard of a Bays-Durham shuffle (see P.282 of 

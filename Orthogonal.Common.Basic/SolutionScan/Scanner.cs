@@ -7,13 +7,13 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.SolutionScan
 {
 	/// <summary>
 	/// Scans a folder for C# project files and generates a set of classes that can be used to create
 	/// reports and cross-references of solutions, projects and references.
 	/// </summary>
-	public sealed class SolutionScanner
+	public sealed class Scanner
 	{
 		DirectoryInfo dir;
 		string[] _excludes;
@@ -27,7 +27,7 @@ namespace Orthogonal.Common.Basic
 		/// <summary>
 		/// Constructs a solution scanner.
 		/// </summary>
-		public SolutionScanner()
+		public Scanner()
 		{
 		}
 

@@ -3,6 +3,7 @@ using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Orthogonal.Common.Basic.PRNG;
 
 namespace Orthogonal.Common.Basic.UnitTests48
 {

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Linq;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.StreamCipher
 {
 	/// <summary>
 	/// Implements a stream cipher using the <a href="http://en.wikipedia.org/wiki/RC4#Spritz">Spritz</a> algorithm.

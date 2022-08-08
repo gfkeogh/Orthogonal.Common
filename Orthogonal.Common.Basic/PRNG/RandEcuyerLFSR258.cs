@@ -1,6 +1,6 @@
 using System;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.PRNG
 {
 	/// <summary>
 	/// Piere L'Ecuyer's 1999 LFSR258 generator that combines 5 component 64-bit LFSRs.

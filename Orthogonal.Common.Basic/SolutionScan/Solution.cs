@@ -1,10 +1,10 @@
 ﻿using System.Collections.Generic;
 using System.IO;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.SolutionScan
 {
 	/// <summary>
-	/// Solution data returned by the <see cref="SolutionScanner"/> class.
+	/// Solution data returned by the <see cref="Scanner"/> class.
 	/// </summary>
 	public sealed class Solution
 	{
