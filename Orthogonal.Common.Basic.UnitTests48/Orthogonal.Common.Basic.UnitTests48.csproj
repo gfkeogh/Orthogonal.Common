@@ -81,18 +81,14 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="CryptoTests.cs" />
     <Compile Include="FixtureBase.cs" />
     <Compile Include="ID3Tests.cs" />
     <Compile Include="MathTests.cs" />
     <Compile Include="OtherTests.cs" />
-    <Compile Include="RandEcuyerTests.cs" />
     <Compile Include="RandLimitHistory.cs" />
-    <Compile Include="RandSpeedTests.cs" />
     <Compile Include="RandMersenneTests.cs" />
     <Compile Include="RandLimitHistoryTests.cs" />
     <Compile Include="RandXoroshiroTests.cs" />
-    <Compile Include="StreamCipherTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

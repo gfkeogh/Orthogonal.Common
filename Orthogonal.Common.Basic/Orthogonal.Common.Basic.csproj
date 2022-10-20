@@ -3,7 +3,7 @@
 	<PropertyGroup>
 		<TargetFrameworks>netstandard2.0;net45</TargetFrameworks>
 		<ApplicationIcon>App.ico</ApplicationIcon>
-		<Version>3.1.2</Version>
+		<Version>3.1.3</Version>
 		<Authors>Greg Keogh</Authors>
 		<Company>Orthogonal Programming</Company>
 		<Product>Orthogonal Public Library</Product>
@@ -12,12 +12,7 @@
 		<PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
 		<PackageProjectUrl></PackageProjectUrl>
 		<PackageTags>orthogonal</PackageTags>
-		<PackageReleaseNotes>
-      A large restructure of classes puts many of them into sub-namespaces to clarify how they are logically related in feature groups.
-      The ID3 tag processing classes are greatly improved to parse text and picture frame properties. Documentation improved.
-      There are breaking changes, but it doesn't matter because this package mainly consists of reference code and is not involved
-      in any known projects or dependencies.
-    </PackageReleaseNotes>
+		<PackageReleaseNotes>Many old, obscure and unused classes are deleted. CRC classes are now provided in the System.IO.Hashing package.</PackageReleaseNotes>
 		<PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
 		<SignAssembly>true</SignAssembly>
 		<AssemblyOriginatorKeyFile>..\Orthogonal.Common.snk</AssemblyOriginatorKeyFile>
@@ -34,7 +29,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-    <AssemblyMetadata Include="BuildTime" Value="2022-07-23 15:40 GMT+10" />
+    <AssemblyMetadata Include="BuildTime" Value="2022-10-20 22:20 GMT+11" />
 	</ItemGroup>
 
   <ItemGroup>
