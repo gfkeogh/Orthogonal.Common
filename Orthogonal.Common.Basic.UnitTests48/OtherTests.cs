@@ -172,6 +172,23 @@ namespace Orthogonal.Common.Basic.UnitTests48
 		}
 
 		[TestMethod]
+		public void T070_Nice_String()
+		{
+			for (int i = 1; i <= 26; i++)
+			{
+				string value = new string(Enumerable.Range(0, i).Select(x => (char)(x + 65)).ToArray());
+				Trace(value.Sample(4));
+			}
+			const string Lorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. In sed augue quis diam lobortis laoreet id a enim. Phasellus vitae vulputate ex. Morbi elementum, erat non pulvinar molestie, est dolor semper massa, quis dapibus quam lacus ut metus. Proin convallis, tortor imperdiet iaculis hendrerit, lacus lacus hendrerit neque.";
+			for (int i = 75; i <= 100; i++)
+			{
+				string value = Lorem.Substring(0, i);
+				string sample = value.Sample();
+				Trace($"{sample.Length:D3} | {sample}");
+			}
+		}
+
+		[TestMethod]
 		public void T070_Nice_Bits()
 		{
 			Assert.AreEqual("00000000-00000000-00000000-00000000", 0.Bits());

@@ -157,14 +157,15 @@ namespace Orthogonal.Common.Basic
 		/// <returns>A string representation sample of a buffer.</returns>
 		/// <example>
 		/// <code>
-		/// // Buffer summary with 8 bytes leading and trailing displayed
+		/// // Buffer sample with 8 bytes leading and trailing bytes displayed
 		/// var buff = new byte[1000];
-		/// string summary = buff.Sample(8);
-		/// Console.WriteLine(summary);
+		/// string sample = buff.Sample(8);
+		/// Console.WriteLine(sample);
 		/// // Produces&#x2026;
 		/// // &lt;1000&gt;0000000000000000…◄984►…0000000000000000
 		/// </code>
 		/// </example>
+		/// /// <exception cref="ArgumentOutOfRangeException">Thrown if <paramref name="sampleLength"/> is less than one.</exception>
 		public static string Sample(this byte[] buffer, int sampleLength = 32)
 		{
 			if (sampleLength < 1) throw new ArgumentOutOfRangeException(nameof(sampleLength), "Length must be greater than zero");
@@ -180,6 +181,43 @@ namespace Orthogonal.Common.Basic
 			string s3 = BitConverter.ToString(buffer.Skip(buffer.Length - sampleLength).ToArray()).Replace("-", "");
 			return $"<{buffer.Length}>{s1}{s2}{s3}";
 		}
+
+		/// <summary>
+		/// Converts a string into a nicely formatted string whre leading and trailing characters of a maximum length
+		/// are displayed, but excess middle charactes are replaced with a count placeholder. It therefore displays a
+		/// <i>sample</i> of a string of arbitrary length. The middle truncation is skipped if it is less than 8 characters long.
+		/// </summary>
+		/// <param name="value">The value to nicely format as a sample.</param>
+		/// <param name="sampleLength">The length of the leading and trailing charcters to be shown as a sample of the string.
+		/// Default is 40.</param>
+		/// <returns>A nicely formatted sample of the input string.</returns>
+		/// <example>
+		/// <code>
+		/// // String sample with 10 leading and trailing characters displayed
+		/// const string Lorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit.";
+		/// string sample = Lorem.Sample(20);
+		/// Console.WriteLine(sample);
+		/// // Produces&#x2026;
+		/// // Lorem ipsum dolor si…◄16►…tur adipiscing elit.
+		/// </code>
+		/// </example>
+		/// <exception cref="ArgumentOutOfRangeException">Thrown if <paramref name="sampleLength"/> is less than one.</exception>
+		public static string Sample(this string value, int sampleLength = 40)
+		{
+			if (sampleLength < 1) throw new ArgumentOutOfRangeException(nameof(sampleLength), "Length must be greater than zero");
+			if (value == null) return null;
+			int gaplen = value.Length - (2 * sampleLength);
+			if (gaplen < 8)
+			{
+				// There will never be a truncated middle less than 8 bytes long
+				return value;
+			}
+			string s1 = value.Substring(0, sampleLength);
+			string s2 = $"\u2026\u25c4{gaplen}\u25ba\u2026";
+			string s3 = value.Substring(value.Length - sampleLength); //BitConverter.ToString(buffer.Skip(buffer.Length - sampleLength).ToArray()).Replace("-", "");
+			return $"{s1}{s2}{s3}";
+		}
+
 
 		/// <summary>
 		/// Converts an Int32 into a string of bits separated into byte groups.

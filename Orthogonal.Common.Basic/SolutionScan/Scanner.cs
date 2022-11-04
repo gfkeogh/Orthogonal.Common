@@ -139,7 +139,7 @@ namespace Orthogonal.Common.Basic.SolutionScan
 				proj.AssemblyName = asmname;
 			}
 
-			string[] allrefs = doc.Root.Descendants(ns + "Reference").Select(r => (string)r.Attribute("Include")).ToArray();
+			string[] allrefs = doc.Root.Descendants(ns + "Reference").Select(r => (string)r.Attribute("Include")).Where(r => r != null).ToArray();
 			if (allrefs.Any(r => allrefs.Contains("WindowsBase") && allrefs.Contains("PresentationCore") && allrefs.Contains("PresentationFramework")))
 			{
 				proj.HasWPF = true;
@@ -175,7 +175,7 @@ namespace Orthogonal.Common.Basic.SolutionScan
 
 			XElement[] elems = doc.Root.Elements(ns + "PropertyGroup").Where(pg => (string)pg.Attribute("Condition") == null).SelectMany(r => r.Elements()).OrderBy(e => e.Name.LocalName).ToArray();
 			var pgmap = elems.Distinct(ecomp).ToDictionary(e => e.Name.LocalName, e => (string)e);
-			proj.OutputType = pgmap["OutputType"];
+			proj.OutputType = pgmap.TryGetValue("OutputType", out string ot) ? ot : null;
 
 			var packs1 = doc.Root.Elements(ns + "ItemGroup")
 				.SelectMany(e => e.Elements(ns + "Reference"))
