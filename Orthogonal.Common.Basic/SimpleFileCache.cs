@@ -12,6 +12,8 @@ namespace Orthogonal.Common.Basic
 	/// to find a professional implementation of a caching algorithm. As a challenge, you could
 	/// derive a suitable class from the abstract <c>System.Runtime.Caching.ObjectCache</c> class
 	/// (although there are a lot of methods to override, so it could be hard work).
+	/// Note also that this class uses XML serialization, which can crash if the object being
+	/// processed is a graph of objects that contains circular references.
 	/// </remarks>
 	public static class SimpleFileCache
 	{

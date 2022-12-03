@@ -29,6 +29,8 @@
     <DocumentationSources>
       <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\net45\Orthogonal.Common.Basic.dll" />
       <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\net45\Orthogonal.Common.Basic.xml" />
+      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\netstandard2.0\Orthogonal.Common.Basic.dll" />
+      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\netstandard2.0\Orthogonal.Common.Basic.xml" />
     </DocumentationSources>
     <MaximumGroupParts>2</MaximumGroupParts>
     <NamespaceGrouping>False</NamespaceGrouping>
@@ -61,11 +63,12 @@
     </CopyrightHref>
     <NamespaceSummaries>
       <NamespaceSummaryItem name="Orthogonal.Common.Azure" isDocumented="False">Utility classes related to Azure storage.</NamespaceSummaryItem>
-<NamespaceSummaryItem name="Orthogonal.Common.Basic" isDocumented="True">Original library utility classes that depend only upon the standard .NET Framework 4.0 class libraries.</NamespaceSummaryItem>
-<NamespaceSummaryItem name="Orthogonal.Common.Basic.ID3" isDocumented="True">Utility classes related to ID3 tag and frame processing.</NamespaceSummaryItem>
-<NamespaceSummaryItem name="Orthogonal.Common.Basic.PRNG" isDocumented="True">Pseudo-random number generators.</NamespaceSummaryItem>
-<NamespaceSummaryItem name="Orthogonal.Common.Basic.SolutionScan" isDocumented="True">Visual Studio solution scanning utilities.</NamespaceSummaryItem>
-<NamespaceSummaryItem name="Orthogonal.Common.Basic.StreamCipher" isDocumented="True">Experimental stream cipher classes.</NamespaceSummaryItem></NamespaceSummaries>
+      <NamespaceSummaryItem name="Orthogonal.Common.Basic" isDocumented="True">Original library utility classes that depend only upon the standard .NET Framework 4.0 class libraries.</NamespaceSummaryItem>
+      <NamespaceSummaryItem name="Orthogonal.Common.Basic.ID3" isDocumented="True">Utility classes related to ID3 tag and frame processing.</NamespaceSummaryItem>
+      <NamespaceSummaryItem name="Orthogonal.Common.Basic.PRNG" isDocumented="True">Pseudo-random number generators.</NamespaceSummaryItem>
+      <NamespaceSummaryItem name="Orthogonal.Common.Basic.SolutionScan" isDocumented="True">Visual Studio solution scanning utilities.</NamespaceSummaryItem>
+      <NamespaceSummaryItem name="Orthogonal.Common.Basic.StreamCipher" isDocumented="True">Experimental stream cipher classes.</NamespaceSummaryItem>
+    </NamespaceSummaries>
     <WarnOnMissingSourceContext>False</WarnOnMissingSourceContext>
     <SaveComponentCacheCapacity>100</SaveComponentCacheCapacity>
     <PlugInConfigurations>

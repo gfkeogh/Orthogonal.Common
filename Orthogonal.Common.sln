@@ -10,7 +10,7 @@ Project("{7CF6DF6D-3B04-46F8-A40B-537D21BCA0B4}") = "Orthogonal.Common.Docgen", 
 		{63ED3560-CA7A-423B-9826-251426F11DDF} = {63ED3560-CA7A-423B-9826-251426F11DDF}
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Orthogonal.Common.Basic.UnitTests48", "Orthogonal.Common.Basic.UnitTests48\Orthogonal.Common.Basic.UnitTests48.csproj", "{64C5A12D-BC0E-497E-81C1-A9DDF8478B79}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Orthogonal.Common.Basic.UnitTests", "Orthogonal.Common.Basic.UnitTests\Orthogonal.Common.Basic.UnitTests.csproj", "{64C5A12D-BC0E-497E-81C1-A9DDF8478B79}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
