@@ -81,17 +81,17 @@ namespace Orthogonal.Common.Basic.ID3
 		/// <summary>
 		/// Gets a flag indicating if the tag is compressed (only the old v2.2 tag support compression).
 		/// </summary>
-		public bool? IsCompressed => false;
+		public bool? IsCompressed => null;
 
 		/// <summary>
 		/// Gets a flag indicating if the V2.3 or v2.4 tag has an extended header.
 		/// </summary>
-		public bool? IsExtended => (Header[5] & 0x40) == 0x40;
+		public bool? IsExtended => V2Found ? (Header[5] & 0x40) == 0x40 : (bool?)null;
 
 		/// <summary>
 		/// Gets a flag indicating if the V2.3 or v2.4 tag is experimental.
 		/// </summary>
-		public bool? IsExperimental => (Header[5] & 0x20) == 0x20;
+		public bool? IsExperimental => V2Found ? (Header[5] & 0x20) == 0x20 : (bool?)null;
 
 		/// <summary>
 		/// Gets a flag indicating if a V2.4 footer is present.
@@ -490,22 +490,35 @@ namespace Orthogonal.Common.Basic.ID3
 					//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 					if (writeV2)
 					{
+						// ┌──────────────────────────────────────────────────────────────────┐
+						// │  This V2 write logic was wrong before 3.1.6 and would write a    │
+						// │  corrupt tag if there was no previous V2 tag. Read the follow-   │
+						// │  ing code comments carefully to be sure to write a valid tag.    │
+						// └──────────────────────────────────────────────────────────────────┘
+						// Calc the total size of all frames.
+						int framesum = Frames.Sum(f => f.Header.Length + f.DataLength);
+						// Calc the totl number bytes in the whole tag, which includes
+						// padding and it's all rounded up to a 32-byte boundary.
+						int tagbytes = (ID3Metrics.V2HeaderLength + framesum + requestPadding + 32) & 0x7fffffe0;
+						// Write the V2 header which just contains static V2 tag data.
 						ms.Write(Header, 0, 6);
-						int padoff = PaddingOffset ?? 0;    // It might have never been set if there was no original tag
-						int rem = padoff % 16;
-						int padlen = requestPadding + 16 - rem;
-						int savesize = padoff + padlen - ID3Metrics.V2HeaderLength;
+						// Calc the Int32 tag header size (it excludes the tag header).
+						int savesize = tagbytes - ID3Metrics.V2HeaderLength;
+						// Calc syncsafe size bytes and write them.
 						var sizebuff = new byte[4];
 						sizebuff[3] = (byte)(savesize & 0x7f);
 						sizebuff[2] = (byte)((savesize >> 7) & 0x7f);
 						sizebuff[1] = (byte)((savesize >> 14) & 0x7f);
 						sizebuff[0] = (byte)((savesize >> 21) & 0x7f);
 						ms.Write(sizebuff, 0, 4);
+						// Write all frame header + data in a loop.
 						foreach (var frame in Frames)
 						{
 							ms.Write(frame.Header, 0, frame.Header.Length);
 							ms.Write(frame.Data, 0, frame.Data.Length);
 						}
+						// What's left is padding bytes.
+						int padlen = tagbytes - ID3Metrics.V2HeaderLength - framesum;
 						ms.Write(new byte[padlen], 0, padlen);
 					}
 					//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

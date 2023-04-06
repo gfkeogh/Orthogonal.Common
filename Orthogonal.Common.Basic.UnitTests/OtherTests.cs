@@ -109,6 +109,7 @@ namespace Orthogonal.Common.Basic.UnitTests48
 			}
 		}
 
+#if NETFRAMEWORK
 		[TestMethod]
 		public void T040_Native_Tests()
 		{
@@ -139,9 +140,9 @@ namespace Orthogonal.Common.Basic.UnitTests48
 				Trace($"{n,10} -> {s}");
 			}
 		}
-
+#endif
 		[TestMethod]
-		[Ignore("Adjust the san folder before running this test")]
+		[Ignore("Adjust the scan folder before running this test")]
 		public void T050_Solution_Scanner()
 		{
 			var scanner = new Scanner();

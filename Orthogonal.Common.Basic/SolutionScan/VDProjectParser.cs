@@ -57,7 +57,7 @@ namespace Orthogonal.Common.Basic.SolutionScan
 						else
 						{
 							// Otherwise we must be pushing a new head node onto the stack.
-							// HACK: If the name is a simple alphanum string then it's used as the node name, otherwise use a fake <node> with the strange name as a data attribute.
+							// If the name is a simple alphanum string then it's used as the node name, otherwise use a fake <node> with the strange name as a data attribute.
 							string rawname = Regex.Match(line, @"^\s*\x22(.+)\x22\s*$").Groups[1].Value;
 							XElement elem = Regex.IsMatch(rawname, @"^\w+$") ?
 								new XElement(rawname) :

@@ -196,7 +196,7 @@ namespace Orthogonal.Common.Basic.UnitTests48
 			file.UpsertTextFrame("USER", 0, 0, "eng", null, "English ASCII User");
 			file.UpsertTextFrame("USER", 0, 0, "gre", null, "Greek ΑΒΓΔ User", true);
 			file.UpsertTextFrame("TXXX", 0, 0, null, "Asc Desc", "English ASCII UserText");
-			file.UpsertTextFrame("TXXX", 0, 0, null, "Asc Desc" , "Greek ΑΒΓΔ UserText", true);
+			file.UpsertTextFrame("TXXX", 0, 0, null, "Asc Desc", "Greek ΑΒΓΔ UserText", true);
 			file.UpsertTextFrame("TXXX", 0, 0, null, "ΑΒΓΔ Desc", "Asc UserText", true);
 			file.UpsertTextFrame("COMM", 0, 0, "eng", "Asc Cmnt", "English ASCII Comment");
 			file.UpsertTextFrame("COMM", 0, 0, "gre", "Asc Cmnt", "Greek ΑΒΓΔ Comment", true);
@@ -322,15 +322,15 @@ namespace Orthogonal.Common.Basic.UnitTests48
 		[TestMethod]
 		public void T200_Write()
 		{
-			File.Copy(Resolve(@"data\v2-audio-v1.mp3"), Resolve(@"data\_v2-audio-v1.mp3"), true);
-			var file = ID3File.Parse(new FileInfo(Resolve(@"data\_v2-audio-v1.mp3")));
+			File.Copy(Resolve(@"data\v2-audio-v1.mp3"), Resolve(@"data\v2-audio-v1-write.mp3"), true);
+			var file = ID3File.Parse(new FileInfo(Resolve(@"data\v2-audio-v1-write.mp3")));
 			Trace(file.Dump());
 			var band = file.Frames.Single(f => f.Id == "TPE2");
 			Assert.IsTrue(file.V1Found);
 			Assert.IsTrue(file.V2Found);
 			file.Frames.Remove(band);
 			file.UpdateNormalized(8192, ID3UpdateTags.Preserve);
-			file = ID3File.Parse(new FileInfo(Resolve(@"data\_v2-audio-v1.mp3")));
+			file = ID3File.Parse(new FileInfo(Resolve(@"data\v2-audio-v1-write.mp3")));
 			Trace(file.Dump());
 			Assert.IsTrue(file.V1Found);
 			Assert.IsTrue(file.V2Found);
@@ -341,10 +341,10 @@ namespace Orthogonal.Common.Basic.UnitTests48
 			Assert.IsNull(file.IsCompressed);
 			Assert.AreEqual((byte)3, file.MajorVersion);
 			Assert.AreEqual((byte)0, file.MinorVersion);
-			Assert.AreEqual(8208, file.PaddingLength);
+			Assert.AreEqual(8224, file.PaddingLength);
 			Assert.AreEqual(320, file.PaddingOffset);
-			Assert.AreEqual(8518, file.V2Size);
-			Assert.AreEqual(8528, file.AudioOffset);
+			Assert.AreEqual(8534, file.V2Size);
+			Assert.AreEqual(8544, file.AudioOffset);
 			Assert.AreEqual(AudioLength, file.AudioLength);
 			Assert.AreEqual(17, file.Frames.Count());
 		}

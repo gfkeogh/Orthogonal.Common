@@ -3,7 +3,7 @@
 	<PropertyGroup>
 		<TargetFrameworks>netstandard2.0;net45</TargetFrameworks>
 		<ApplicationIcon>App.ico</ApplicationIcon>
-		<Version>3.1.5</Version>
+		<Version>3.1.6</Version>
 		<Authors>Greg Keogh</Authors>
 		<Company>Orthogonal Programming</Company>
 		<Product>Orthogonal Public Library</Product>
@@ -12,7 +12,7 @@
 		<PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
 		<PackageProjectUrl></PackageProjectUrl>
 		<PackageTags>orthogonal</PackageTags>
-		<PackageReleaseNotes>Added SimpleFileCacheJson class.</PackageReleaseNotes>
+		<PackageReleaseNotes>A terrible bug in ID3File UpdateNormalized was fixed to avoid writing a corrupt V2 tag into a file that previous didn't have one.</PackageReleaseNotes>
 		<PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
 		<SignAssembly>true</SignAssembly>
 		<AssemblyOriginatorKeyFile>..\Orthogonal.Common.snk</AssemblyOriginatorKeyFile>
@@ -29,7 +29,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-    <AssemblyMetadata Include="BuildTime" Value="2022-11-05 07:58 GMT+11" />
+    <AssemblyMetadata Include="BuildTime" Value="2023-04-06 15:49 GMT+10" />
 	</ItemGroup>
 
   <ItemGroup>

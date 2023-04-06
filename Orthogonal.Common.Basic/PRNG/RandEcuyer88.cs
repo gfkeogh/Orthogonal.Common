@@ -88,7 +88,7 @@ namespace Orthogonal.Common.Basic.PRNG
 			if (s2 < 0) s2 += S2Max;
 			int z = s1 - s2;
 			if (z < 1) z += IMM1;
-			return (z - 1) * Uniform;   // TODO Why does Ecuyer 88 return Next max 0x7FFFFFFD instead of the expected 0x7FFFFFFE ?
+			return (z - 1) * Uniform;
 		}
 	}
 }
