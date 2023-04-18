@@ -11,7 +11,7 @@ namespace Orthogonal.Common.Basic.PRNG
 	/// a superior or more efficient manner.
 	/// </summary>
 	public abstract class RandCustomBase : System.Random, IRandom
-    {
+	{
 		/// <include file='RandDocs.xml' path='Docs/Member[@name="Next"]/*'/>
 		public override int Next()
 		{
@@ -70,7 +70,7 @@ namespace Orthogonal.Common.Basic.PRNG
 		protected static ulong NativeNextUlong() => ((ulong)Guid.NewGuid().GetHashCode() << 32) | (uint)Guid.NewGuid().GetHashCode();
 
 		protected override double Sample()
-        {
+		{
 #if DEBUG
 			double d = SampleCore();
 			Debug.Assert(d >= 0.0 && d < 1.0);
@@ -78,12 +78,12 @@ namespace Orthogonal.Common.Basic.PRNG
 #else
 			return SampleCore();
 #endif
-        }
+		}
 
 		/// <summary>
 		/// Derived classes must override this method to get floating-point numbers in the range [0,1) that
 		/// are used internally in other methods.
 		/// </summary>
-        protected abstract double SampleCore();
+		protected abstract double SampleCore();
 	}
 }
