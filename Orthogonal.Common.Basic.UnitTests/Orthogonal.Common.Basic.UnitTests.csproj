@@ -3,11 +3,10 @@
   <PropertyGroup>
     <RootNamespace>Orthogonal.Common.Basic.UnitTests48</RootNamespace>
     <AssemblyName>Orthogonal.Common.Basic.UnitTests48</AssemblyName>
-    <LangVersion>8.0</LangVersion>
   </PropertyGroup>
   
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework>net7.0</TargetFramework>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <NoWarn>618</NoWarn>
   </PropertyGroup>
