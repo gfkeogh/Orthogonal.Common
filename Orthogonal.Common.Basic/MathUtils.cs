@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Security.Cryptography;
 using System.Linq;
 using System.Numerics;
+using System.Security.Cryptography;
 
 namespace Orthogonal.Common.Basic
 {

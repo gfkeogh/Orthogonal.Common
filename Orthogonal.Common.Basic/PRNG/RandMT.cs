@@ -29,7 +29,7 @@ namespace Orthogonal.Common.Basic.PRNG
 		/// </summary>
 		public RandMT()
 		{
-			InitGenrand((uint)NativeNextInt(0,int.MaxValue));
+			InitGenrand((uint)NativeNextInt(0, int.MaxValue));
 		}
 
 		/// <summary>

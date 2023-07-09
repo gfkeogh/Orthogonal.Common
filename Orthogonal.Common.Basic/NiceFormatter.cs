@@ -218,7 +218,6 @@ namespace Orthogonal.Common.Basic
 			return $"{s1}{s2}{s3}";
 		}
 
-
 		/// <summary>
 		/// Converts an Int32 into a string of bits separated into byte groups.
 		/// </summary>

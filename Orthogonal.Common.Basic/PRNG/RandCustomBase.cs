@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 
 namespace Orthogonal.Common.Basic.PRNG
 {
@@ -73,7 +72,7 @@ namespace Orthogonal.Common.Basic.PRNG
 		{
 #if DEBUG
 			double d = SampleCore();
-			Debug.Assert(d >= 0.0 && d < 1.0);
+			System.Diagnostics.Debug.Assert(d >= 0.0 && d < 1.0);
 			return d;
 #else
 			return SampleCore();

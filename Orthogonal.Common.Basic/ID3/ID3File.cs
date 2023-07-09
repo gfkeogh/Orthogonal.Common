@@ -592,7 +592,7 @@ namespace Orthogonal.Common.Basic.ID3
 				ms.WriteByte(0);
 				ms.WriteByte(trknum.Value);
 			}
-			ms.WriteByte(0xff);	// No genre yet
+			ms.WriteByte(0xff); // No genre yet
 		}
 
 		/// <summary>

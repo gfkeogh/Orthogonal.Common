@@ -12,7 +12,7 @@ namespace Orthogonal.Common.Basic
 	/// </summary>
 	public static class SimpleFileCacheJson
 	{
-		static readonly JsonSerializerOptions options = new JsonSerializerOptions() { WriteIndented = true, ReferenceHandler =  ReferenceHandler.Preserve };
+		static readonly JsonSerializerOptions options = new JsonSerializerOptions() { WriteIndented = true, ReferenceHandler = ReferenceHandler.Preserve };
 
 		/// <summary>
 		/// Puts an object into the cache.

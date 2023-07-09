@@ -33,7 +33,6 @@ namespace Orthogonal.Common.Basic.PRNG
 		int b;                                                  /* the last result */
 		int c;                      /* counter, guarantees cycle is at least 2^^40 */
 
-
 		/// <summary>
 		/// Constructs an ISAAC RNG with the default seed value of an array of 256 Int32 zeroes.
 		/// </summary>
