@@ -9,8 +9,8 @@ using System.Xml.Linq;
 namespace Orthogonal.Common.Basic.SolutionScan
 {
 	/// <summary>
-	/// A static utility class that processes Visual Studio installer project (*.vdproj) files.
-	/// It can convert a vdproj file to an XML element for the convienence of analysis tools.
+	/// A static utility class that parses a Visual Studio installer project (*.vdproj) file
+	/// and converts it to an XML element so that it can conveniently be processed by analysis tools.
 	/// </summary>
 	[Description("This is an experimental class")]
 	public static class VDProjectParser

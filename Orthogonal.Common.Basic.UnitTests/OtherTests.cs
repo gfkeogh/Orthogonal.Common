@@ -1,207 +1,231 @@
 ﻿using System;
+using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Orthogonal.Common.Basic.SolutionScan;
 
-namespace Orthogonal.Common.Basic.UnitTests48
+namespace Orthogonal.Common.Basic.UnitTests48;
+
+[TestClass]
+public class OtherTests : FixtureBase
 {
-	[TestClass]
-	public class OtherTests : FixtureBase
+	[TestMethod]
+	public void T010_SimpleParsing()
 	{
-		[TestMethod]
-		public void T010_SimpleParsing()
+		SimpleParse result = SimpleParse.Parse("This is first", "TheSecond", "/a", "/+b", "b1", "/c", "c1", "c2", "c3", "/b", "/?", "/c", "C4", "C5");
+		Assert.IsFalse(result.IsEmpty);
+		Assert.IsFalse(result.IsHelp);
+		Assert.AreEqual(2, result.PositionalCount);
+		Assert.AreEqual("This is first", result.GetPositional(0));
+		Assert.AreEqual("TheSecond", result.GetPositional(1));
+		Assert.IsNull(result.GetPositional(2));
+		Assert.AreEqual(4, result.SwitchCount);
+
+		Assert.IsTrue(result.HasSwitch("a"));
+		Assert.IsNull(result.GetSwitch("a"));
+		string[] ss = result.GetSwitchValues("a");
+		Assert.AreEqual(0, ss.Length);
+
+		Assert.IsTrue(result.HasSwitch("b"));
+		Assert.AreEqual("b1", result.GetSwitch("b"));
+		Assert.AreEqual("b1", result.GetSwitchValue("b", 0));
+		Assert.IsNull(result.GetSwitchValue("b", 1));
+		ss = result.GetSwitchValues("b");
+		Assert.AreEqual(1, ss.Length);
+
+		Assert.IsTrue(result.HasSwitch("c"));
+		ss = result.GetSwitchValues("c");
+		Assert.AreEqual(5, ss.Length);
+		Assert.AreEqual("C4", result.GetSwitchValue("c", 3));
+		Assert.AreEqual("c1", result.GetSwitch("c"));
+
+		Assert.IsFalse(result.HasSwitch("d"));
+
+		result = SimpleParse.Parse(Array.Empty<string>());
+		Assert.IsTrue(result.IsEmpty);
+		Assert.IsFalse(result.IsHelp);
+
+		result = SimpleParse.Parse("/?");
+		Assert.IsFalse(result.IsEmpty);
+		Assert.IsTrue(result.IsHelp);
+	}
+
+	[TestMethod]
+	public void T020_Damm_Checksums()
+	{
+		Assert.AreEqual(4, Damm.CalculateCheckSum("572"));
+		Assert.AreEqual("5724", Damm.GenerateCheckSum("572"));
+		Trace($"(blank) -> " + Damm.GenerateCheckSum(""));
+		Trace($"0 -> " + Damm.GenerateCheckSum("0"));
+		Trace($"01 -> " + Damm.GenerateCheckSum("01"));
+		Trace($"001 -> " + Damm.GenerateCheckSum("001"));
+		Trace($"1 -> " + Damm.GenerateCheckSum("1"));
+		Trace($"10 -> " + Damm.GenerateCheckSum("10"));
+		Trace($"100 -> " + Damm.GenerateCheckSum("100"));
+		Assert.AreEqual("0", Damm.GenerateCheckSum(""));
+		Assert.AreEqual("00", Damm.GenerateCheckSum("0"));
+		Assert.AreEqual("013", Damm.GenerateCheckSum("01"));
+		Assert.AreEqual("0013", Damm.GenerateCheckSum("001"));
+		Assert.AreEqual("13", Damm.GenerateCheckSum("1"));
+		Assert.AreEqual("101", Damm.GenerateCheckSum("10"));
+		Assert.AreEqual("1007", Damm.GenerateCheckSum("100"));
+		var rand = new Random();
+		for (int i = 0; i < 10; i++)
 		{
-			SimpleParse result = SimpleParse.Parse("This is first", "TheSecond", "/a", "/+b", "b1", "/c", "c1", "c2", "c3", "/b", "/?", "/c", "C4", "C5");
-			Assert.IsFalse(result.IsEmpty);
-			Assert.IsFalse(result.IsHelp);
-			Assert.AreEqual(2, result.PositionalCount);
-			Assert.AreEqual("This is first", result.GetPositional(0));
-			Assert.AreEqual("TheSecond", result.GetPositional(1));
-			Assert.IsNull(result.GetPositional(2));
-			Assert.AreEqual(4, result.SwitchCount);
-
-			Assert.IsTrue(result.HasSwitch("a"));
-			Assert.IsNull(result.GetSwitch("a"));
-			string[] ss = result.GetSwitchValues("a");
-			Assert.AreEqual(0, ss.Length);
-
-			Assert.IsTrue(result.HasSwitch("b"));
-			Assert.AreEqual("b1", result.GetSwitch("b"));
-			Assert.AreEqual("b1", result.GetSwitchValue("b", 0));
-			Assert.IsNull(result.GetSwitchValue("b", 1));
-			ss = result.GetSwitchValues("b");
-			Assert.AreEqual(1, ss.Length);
-
-			Assert.IsTrue(result.HasSwitch("c"));
-			ss = result.GetSwitchValues("c");
-			Assert.AreEqual(5, ss.Length);
-			Assert.AreEqual("C4", result.GetSwitchValue("c", 3));
-			Assert.AreEqual("c1", result.GetSwitch("c"));
-
-			Assert.IsFalse(result.HasSwitch("d"));
-
-			result = SimpleParse.Parse(Array.Empty<string>());
-			Assert.IsTrue(result.IsEmpty);
-			Assert.IsFalse(result.IsHelp);
-
-			result = SimpleParse.Parse("/?");
-			Assert.IsFalse(result.IsEmpty);
-			Assert.IsTrue(result.IsHelp);
+			int len = rand.Next(1, 20);
+			string number = new string(Enumerable.Range(0, len).Select(n => (rand.Next() % 10).ToString()[0]).ToArray());
+			int check = Damm.CalculateCheckSum(number);
+			string checksum = Damm.GenerateCheckSum(number);
+			Trace($"{check} {number} -> {checksum}");
+			Assert.IsTrue(Damm.ValidateCheckSum(checksum));
 		}
+	}
 
-		[TestMethod]
-		public void T020_Damm_Checksums()
+	[TestMethod]
+	public void T030_Verhoeff_Checksums()
+	{
+		Trace($"(blank) -> " + Verhoeff.GenerateCheckSum(""));
+		Trace($"0 -> " + Verhoeff.GenerateCheckSum("0"));
+		Trace($"01 -> " + Verhoeff.GenerateCheckSum("01"));
+		Trace($"001 -> " + Verhoeff.GenerateCheckSum("001"));
+		Trace($"1 -> " + Verhoeff.GenerateCheckSum("1"));
+		Trace($"10 -> " + Verhoeff.GenerateCheckSum("10"));
+		Trace($"100 -> " + Verhoeff.GenerateCheckSum("100"));
+		Assert.AreEqual("0", Verhoeff.GenerateCheckSum(""));
+		Assert.AreEqual("04", Verhoeff.GenerateCheckSum("0"));
+		Assert.AreEqual("010", Verhoeff.GenerateCheckSum("01"));
+		Assert.AreEqual("0018", Verhoeff.GenerateCheckSum("001"));
+		Assert.AreEqual("15", Verhoeff.GenerateCheckSum("1"));
+		Assert.AreEqual("109", Verhoeff.GenerateCheckSum("10"));
+		Assert.AreEqual("1003", Verhoeff.GenerateCheckSum("100"));
+		var rand = new Random();
+		for (int i = 0; i < 10; i++)
 		{
-			Assert.AreEqual(4, Damm.CalculateCheckSum("572"));
-			Assert.AreEqual("5724", Damm.GenerateCheckSum("572"));
-			Trace($"(blank) -> " + Damm.GenerateCheckSum(""));
-			Trace($"0 -> " + Damm.GenerateCheckSum("0"));
-			Trace($"01 -> " + Damm.GenerateCheckSum("01"));
-			Trace($"001 -> " + Damm.GenerateCheckSum("001"));
-			Trace($"1 -> " + Damm.GenerateCheckSum("1"));
-			Trace($"10 -> " + Damm.GenerateCheckSum("10"));
-			Trace($"100 -> " + Damm.GenerateCheckSum("100"));
-			Assert.AreEqual("0", Damm.GenerateCheckSum(""));
-			Assert.AreEqual("00", Damm.GenerateCheckSum("0"));
-			Assert.AreEqual("013", Damm.GenerateCheckSum("01"));
-			Assert.AreEqual("0013", Damm.GenerateCheckSum("001"));
-			Assert.AreEqual("13", Damm.GenerateCheckSum("1"));
-			Assert.AreEqual("101", Damm.GenerateCheckSum("10"));
-			Assert.AreEqual("1007", Damm.GenerateCheckSum("100"));
-			var rand = new Random();
-			for (int i = 0; i < 10; i++)
-			{
-				int len = rand.Next(1, 20);
-				string number = new string(Enumerable.Range(0, len).Select(n => (rand.Next() % 10).ToString()[0]).ToArray());
-				int check = Damm.CalculateCheckSum(number);
-				string checksum = Damm.GenerateCheckSum(number);
-				Trace($"{check} {number} -> {checksum}");
-				Assert.IsTrue(Damm.ValidateCheckSum(checksum));
-			}
+			int len = rand.Next(1, 30);
+			string number = new string(Enumerable.Range(0, len).Select(n => (rand.Next() % 10).ToString()[0]).ToArray());
+			int check = Verhoeff.CalculateCheckSum(number);
+			string checksum = Verhoeff.GenerateCheckSum(number);
+			Trace($"{check} {number} -> {checksum}");
+			Assert.IsTrue(Verhoeff.ValidateCheckSum(checksum));
 		}
-
-		[TestMethod]
-		public void T030_Verhoeff_Checksums()
-		{
-			Trace($"(blank) -> " + Verhoeff.GenerateCheckSum(""));
-			Trace($"0 -> " + Verhoeff.GenerateCheckSum("0"));
-			Trace($"01 -> " + Verhoeff.GenerateCheckSum("01"));
-			Trace($"001 -> " + Verhoeff.GenerateCheckSum("001"));
-			Trace($"1 -> " + Verhoeff.GenerateCheckSum("1"));
-			Trace($"10 -> " + Verhoeff.GenerateCheckSum("10"));
-			Trace($"100 -> " + Verhoeff.GenerateCheckSum("100"));
-			Assert.AreEqual("0", Verhoeff.GenerateCheckSum(""));
-			Assert.AreEqual("04", Verhoeff.GenerateCheckSum("0"));
-			Assert.AreEqual("010", Verhoeff.GenerateCheckSum("01"));
-			Assert.AreEqual("0018", Verhoeff.GenerateCheckSum("001"));
-			Assert.AreEqual("15", Verhoeff.GenerateCheckSum("1"));
-			Assert.AreEqual("109", Verhoeff.GenerateCheckSum("10"));
-			Assert.AreEqual("1003", Verhoeff.GenerateCheckSum("100"));
-			var rand = new Random();
-			for (int i = 0; i < 10; i++)
-			{
-				int len = rand.Next(1, 30);
-				string number = new string(Enumerable.Range(0, len).Select(n => (rand.Next() % 10).ToString()[0]).ToArray());
-				int check = Verhoeff.CalculateCheckSum(number);
-				string checksum = Verhoeff.GenerateCheckSum(number);
-				Trace($"{check} {number} -> {checksum}");
-				Assert.IsTrue(Verhoeff.ValidateCheckSum(checksum));
-			}
-		}
+	}
 
 #if NETFRAMEWORK
-		[TestMethod]
-		public void T040_Native_Tests()
+	[TestMethod]
+	public void T040_Native_Tests()
+	{
+		var names = new string[]
 		{
-			var names = new string[]
+			@"X:\temp\mock.exe",
+			"another.pdf",
+			"readme.txt",
+			"library.dll",
+			"unknown.blah"
+		};
+		foreach (string name in names)
+		{
+			using (var info = NativeUtils.GetShellFileInfo(name))
 			{
-				@"X:\temp\mock.exe",
-				"another.pdf",
-				"readme.txt",
-				"library.dll",
-				"unknown.blah"
-			};
-			foreach (string name in names)
-			{
-				using (var info = NativeUtils.GetShellFileInfo(name))
-				{
-					Trace(name);
-					Trace($"- TypeName = {info.TypeName}");
-					Trace($"- SmallIcon {info.SmallIcon?.Width} \xd7 {info.SmallIcon?.Height}");
-					Trace($"- LargeIcon {info.LargeIcon?.Width} \xd7 {info.LargeIcon?.Height}");
-					info.Dispose();
-				}
-			}
-			var rand = new Random();
-			for (int i = 1; i <= 15; i++)
-			{
-				long n = (long)(rand.NextDouble() * Math.Pow(10, i));
-				string s = NativeUtils.ToShellSize(n);
-				Trace($"{n,10} -> {s}");
+				Trace(name);
+				Trace($"- TypeName = {info.TypeName}");
+				Trace($"- SmallIcon {info.SmallIcon?.Width} \xd7 {info.SmallIcon?.Height}");
+				Trace($"- LargeIcon {info.LargeIcon?.Width} \xd7 {info.LargeIcon?.Height}");
+				info.Dispose();
 			}
 		}
+		var rand = new Random();
+		for (int i = 1; i <= 15; i++)
+		{
+			long n = (long)(rand.NextDouble() * Math.Pow(10, i));
+			string s = NativeUtils.ToShellSize(n);
+			Trace($"{n,10} -> {s}");
+		}
+	}
 #endif
-		[TestMethod]
-		[Ignore("Adjust the scan folder before running this test")]
-		public void T050_Solution_Scanner()
+	[TestMethod]
+	[Ignore("Adjust the scan folder before running this test")]
+	public void T050_Solution_Scanner()
+	{
+		var scanner = new Scanner();
+		var sols = scanner.Scan(@"K:\dev\Command");
+		foreach (var sol in sols)
 		{
-			var scanner = new Scanner();
-			var sols = scanner.Scan(@"K:\dev\Command");
-			foreach (var sol in sols)
+			Trace($"{sol.Filename}");
+			foreach (var proj in sol.Projects)
 			{
-				Trace($"{sol.Filename}");
-				foreach (var proj in sol.Projects)
-				{
-					Trace($"| {proj.Name} {proj.Product} {proj.Description}");
-				}
+				Trace($"| {proj.Name} {proj.Product} {proj.Description}");
 			}
 		}
+	}
 
-		[TestMethod]
-		public void T060_Nice_Buffer()
+	[TestMethod]
+	public void T060_Nice_Buffer()
+	{
+		for (int i = 12; i <= 20; i++)
 		{
-			for (int i = 12; i <= 20; i++)
-			{
-				var buff = new byte[i];
-				Trace(buff.Sample(4));
-			}
-			for (int i = 66; i <= 76; i++)
-			{
-				var buff = new byte[i];
-				Trace(buff.Sample());
-			}
+			var buff = new byte[i];
+			Trace(buff.Sample(4));
 		}
+		for (int i = 66; i <= 76; i++)
+		{
+			var buff = new byte[i];
+			Trace(buff.Sample());
+		}
+	}
 
-		[TestMethod]
-		public void T070_Nice_String()
+	[TestMethod]
+	public void T070_Nice_String()
+	{
+		for (int i = 1; i <= 26; i++)
 		{
-			for (int i = 1; i <= 26; i++)
-			{
-				string value = new string(Enumerable.Range(0, i).Select(x => (char)(x + 65)).ToArray());
-				Trace(value.Sample(4));
-			}
-			const string Lorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. In sed augue quis diam lobortis laoreet id a enim. Phasellus vitae vulputate ex. Morbi elementum, erat non pulvinar molestie, est dolor semper massa, quis dapibus quam lacus ut metus. Proin convallis, tortor imperdiet iaculis hendrerit, lacus lacus hendrerit neque.";
-			for (int i = 75; i <= 100; i++)
-			{
-				string value = Lorem.Substring(0, i);
-				string sample = value.Sample();
-				Trace($"{sample.Length:D3} | {sample}");
-			}
+			string value = new string(Enumerable.Range(0, i).Select(x => (char)(x + 65)).ToArray());
+			Trace(value.Sample(4));
 		}
+		const string Lorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. In sed augue quis diam lobortis laoreet id a enim. Phasellus vitae vulputate ex. Morbi elementum, erat non pulvinar molestie, est dolor semper massa, quis dapibus quam lacus ut metus. Proin convallis, tortor imperdiet iaculis hendrerit, lacus lacus hendrerit neque.";
+		for (int i = 75; i <= 100; i++)
+		{
+			string value = Lorem.Substring(0, i);
+			string sample = value.Sample();
+			Trace($"{sample.Length:D3} | {sample}");
+		}
+	}
 
-		[TestMethod]
-		public void T070_Nice_Bits()
+	[TestMethod]
+	public void T070_Nice_Bits()
+	{
+		Assert.AreEqual("00000000-00000000-00000000-00000000", 0.Bits());
+		Assert.AreEqual("10000000-00000000-00000000-00000000", int.MinValue.Bits());
+		Assert.AreEqual("01111111-11111111-11111111-11111111", int.MaxValue.Bits());
+		Assert.AreEqual("00000000-00000000-00000000-00000000", uint.MinValue.Bits());
+		Assert.AreEqual("11111111-11111111-11111111-11111111", uint.MaxValue.Bits());
+		Assert.AreEqual("00000000-00000000-00000000-00000000-00000000-00000000-00000000-00000000", 0L.Bits());
+		Assert.AreEqual("10000000-00000000-00000000-00000000-00000000-00000000-00000000-00000000", long.MinValue.Bits());
+		Assert.AreEqual("01111111-11111111-11111111-11111111-11111111-11111111-11111111-11111111", long.MaxValue.Bits());
+		Assert.AreEqual("00000000-00000000-00000000-00000000-00000000-00000000-00000000-00000000", ulong.MinValue.Bits());
+		Assert.AreEqual("11111111-11111111-11111111-11111111-11111111-11111111-11111111-11111111", ulong.MaxValue.Bits());
+	}
+
+	[TestMethod]
+	public void T080_Tablize()
+	{
+		string[] lines = File.ReadAllLines(@"data\random-table.tsv");
+		foreach (string line in NiceFormatter.TablizeTsv(lines, 50)) Trace(line);
+		var ds = new RandomDataDS();
+		string Reduce(string s) => string.IsNullOrEmpty(s) ? null : s;
+		foreach (string line in lines.Skip(1))
 		{
-			Assert.AreEqual("00000000-00000000-00000000-00000000", 0.Bits());
-			Assert.AreEqual("10000000-00000000-00000000-00000000", int.MinValue.Bits());
-			Assert.AreEqual("01111111-11111111-11111111-11111111", int.MaxValue.Bits());
-			Assert.AreEqual("00000000-00000000-00000000-00000000", uint.MinValue.Bits());
-			Assert.AreEqual("11111111-11111111-11111111-11111111", uint.MaxValue.Bits());
-			Assert.AreEqual("00000000-00000000-00000000-00000000-00000000-00000000-00000000-00000000", 0L.Bits());
-			Assert.AreEqual("10000000-00000000-00000000-00000000-00000000-00000000-00000000-00000000", long.MinValue.Bits());
-			Assert.AreEqual("01111111-11111111-11111111-11111111-11111111-11111111-11111111-11111111", long.MaxValue.Bits());
-			Assert.AreEqual("00000000-00000000-00000000-00000000-00000000-00000000-00000000-00000000", ulong.MinValue.Bits());
-			Assert.AreEqual("11111111-11111111-11111111-11111111-11111111-11111111-11111111-11111111", ulong.MaxValue.Bits());
+			var row = ds.Mockaroo.NewMockarooRow();
+			string[] tokens = line.Split("\t");
+			row.Id = int.Parse(tokens[0]);
+			row.FirstName = tokens[1];
+			row.LastName = tokens[2];
+			row.Email = Reduce(tokens[3]);
+			row.Company = Reduce(tokens[4]);
+			row.Animal = Reduce(tokens[5]);
+			row.Comment = Reduce(tokens[6]);
+			ds.Mockaroo.AddMockarooRow(row);
 		}
+		ds.AcceptChanges();
+		foreach (string line in NiceFormatter.TablizeAdoTable(ds.Mockaroo, 50)) Trace(line);
 	}
 }

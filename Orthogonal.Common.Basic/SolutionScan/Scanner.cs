@@ -198,11 +198,7 @@ namespace Orthogonal.Common.Basic.SolutionScan
 			// Process the Sdk <PropertyGroup> child elements.
 
 			var pgmap = doc.Root.Elements("PropertyGroup").SelectMany(r => r.Elements()).Distinct(ecomp).ToDictionary(e => e.Name.LocalName, e => (string)e);
-			string tfx = pgmap.TryGetValue("TargetFramework", out string s) ? s : null;
-			if (tfx == null)
-			{
-				tfx = pgmap.TryGetValue("TargetFrameworks", out s) ? s : null;
-			}
+			string tfx = (pgmap.TryGetValue("TargetFramework", out string s) ? s : null) ?? (pgmap.TryGetValue("TargetFrameworks", out s) ? s : null);
 			if (tfx != null)
 			{
 				proj.TargetFrameworks = tfx.Split(';');

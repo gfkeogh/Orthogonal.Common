@@ -50,7 +50,7 @@
 		protected override double SampleCore()
 		{
 			Step();
-			return ((ulong)r >> 11) * 1.11022302462515654e-16;
+			return (r >> 11) * 1.11022302462515654e-16;
 		}
 
 		void Step()

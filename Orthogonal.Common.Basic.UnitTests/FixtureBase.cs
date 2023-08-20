@@ -1,28 +1,27 @@
 ﻿using System.IO;
-using System.Text.Json;
 using System.Text.Encodings.Web;
+using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Orthogonal.Common.Basic.UnitTests48
+namespace Orthogonal.Common.Basic.UnitTests48;
+
+public class FixtureBase
 {
-	public class FixtureBase
+	protected void Trace(string message) => TestContext.WriteLine(message);
+
+	protected void Trace(string format, params object[] args) => TestContext.WriteLine(string.Format(format, args));
+
+	protected void TraceObj(object value)
 	{
-		protected void Trace(string message) => TestContext.WriteLine(message);
-
-		protected void Trace(string format, params object[] args) => TestContext.WriteLine(string.Format(format, args));
-
-		protected void TraceObj(object value)
-		{
-			string json = JsonSerializer.Serialize(value, new JsonSerializerOptions() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
-			Trace(json);
-		}
-
-		protected string Resolve(string name)
-		{
-			string loc = GetType().Assembly.Location;
-			return Path.Combine(Path.GetDirectoryName(loc), name);
-		}
-
-		public TestContext TestContext { get; set; }
+		string json = JsonSerializer.Serialize(value, new JsonSerializerOptions() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+		Trace(json);
 	}
+
+	protected string Resolve(string name)
+	{
+		string loc = GetType().Assembly.Location;
+		return Path.Combine(Path.GetDirectoryName(loc), name);
+	}
+
+	public TestContext TestContext { get; set; }
 }

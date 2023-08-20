@@ -146,7 +146,7 @@ namespace Orthogonal.Common.Basic.ID3
 		}
 
 		/// <summary>
-		/// Determiknes if text contains bad control characters.
+		/// Determines if text contains bad control characters.
 		/// </summary>
 		/// <param name="text">Text to test.</param>
 		/// <returns>True or False, or null indicating unknown due to lack of characters.</returns>

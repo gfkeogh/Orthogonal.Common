@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -13,6 +14,8 @@ namespace Orthogonal.Common.Basic
 	/// </summary>
 	public static class NiceFormatter
 	{
+		#region Tablize
+
 		/// <summary>
 		/// Converts an enumerable set of objects (of the same type) into a mock table of rows and columns formatted using ASCII
 		/// box characters. Each property in the incoming object type becomes a column of the mock table. The first row of the
@@ -62,6 +65,28 @@ namespace Orthogonal.Common.Basic
 				var lines = new string[] { headline }.Concat(joinlines);
 				foreach (var line in TablizeTsv(lines, maxColLen, maxRows)) yield return line;
 			}
+		}
+
+		/// <summary>
+		/// Converts DataTable rows into a mock display table of rows and columns formatted using ASCII
+		/// box characters. For more information see the <see cref="Tablize(IEnumerable{object}, int?, int?)"/>
+		/// and <see cref="TablizeObj(object, int?)"/> methods.
+		/// </summary>
+		/// <param name="table">The <see cref="DataTable"/> to format and display.</param>
+		/// <param name="maxColLen">Optional maximum length of text in each mock column.</param>
+		/// <param name="maxRows">Optional maximum number of mock rows to process.</param>
+		/// <returns>An enumerable set of text lines that display as a mock table using box ASCII characters.
+		/// Control characters in the displayed values are replaced with a small box U+25AB.</returns>
+		public static IEnumerable<string> TablizeAdoTable(DataTable table, int? maxColLen = null, int? maxRows = null)
+		{
+			string headline = string.Join("\t", table.Columns.Cast<DataColumn>().Select(c => c.ColumnName));
+			IEnumerable<string> rowslines = table.Rows.Cast<DataRow>()
+				.Select(r => string.Join("\t", r.ItemArray.Select(x => x?.ToString().Replace("\t", "\\t"))));
+			return TablizeTsv(
+				new string[] { headline }.Concat(rowslines),
+				maxColLen,
+				maxRows
+			);
 		}
 
 		/// <summary>
@@ -147,6 +172,10 @@ namespace Orthogonal.Common.Basic
 			}
 		}
 
+		#endregion
+
+		#region Sample
+
 		/// <summary>
 		/// Converts a buffer into a nicely formatted string where leading and trailing bytes of a maximum length are
 		/// displayed, but excess middle bytes are replaced with a count placeholder. It therefore displays a <i>sample</i>
@@ -217,6 +246,10 @@ namespace Orthogonal.Common.Basic
 			string s3 = value.Substring(value.Length - sampleLength); //BitConverter.ToString(buffer.Skip(buffer.Length - sampleLength).ToArray()).Replace("-", "");
 			return $"{s1}{s2}{s3}";
 		}
+
+		#endregion
+
+		#region Bits
 
 		/// <summary>
 		/// Converts an Int32 into a string of bits separated into byte groups.
@@ -298,6 +331,10 @@ namespace Orthogonal.Common.Basic
 			return s.ToString();
 		}
 
+		#endregion
+
+		#region Private
+
 		/// <summary>
 		/// Converts any object into a string format that is suitable for display in a mock table cell.
 		/// </summary>
@@ -332,4 +369,6 @@ namespace Orthogonal.Common.Basic
 
 		static string Trunc(string s, int? maxlen) => s?.Length > maxlen ? s.Substring(0, maxlen.Value) : s;
 	}
+
+	#endregion
 }
