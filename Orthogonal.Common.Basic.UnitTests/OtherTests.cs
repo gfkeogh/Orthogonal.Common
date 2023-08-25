@@ -2,7 +2,7 @@
 using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Orthogonal.Common.Basic.SolutionScan;
+using Orthogonal.Common.Basic.DepScan;
 
 namespace Orthogonal.Common.Basic.UnitTests48;
 
@@ -142,21 +142,6 @@ public class OtherTests : FixtureBase
 		}
 	}
 #endif
-	[TestMethod]
-	[Ignore("Adjust the scan folder before running this test")]
-	public void T050_Solution_Scanner()
-	{
-		var scanner = new Scanner();
-		var sols = scanner.Scan(@"K:\dev\Command");
-		foreach (var sol in sols)
-		{
-			Trace($"{sol.Filename}");
-			foreach (var proj in sol.Projects)
-			{
-				Trace($"| {proj.Name} {proj.Product} {proj.Description}");
-			}
-		}
-	}
 
 	[TestMethod]
 	public void T060_Nice_Buffer()

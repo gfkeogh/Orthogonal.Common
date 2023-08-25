@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
-namespace Orthogonal.Common.Basic.SolutionScan
+namespace Orthogonal.Common.Basic.DepScan
 {
 	/// <summary>
 	/// A static utility class that parses a Visual Studio installer project (*.vdproj) file

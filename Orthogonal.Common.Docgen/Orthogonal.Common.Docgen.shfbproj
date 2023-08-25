@@ -27,8 +27,6 @@
       <Argument Key="maxVersionParts" Value="" xmlns="" />
     </TransformComponentArguments>
     <DocumentationSources>
-      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\net45\Orthogonal.Common.Basic.dll" />
-      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\net45\Orthogonal.Common.Basic.xml" />
       <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\netstandard2.0\Orthogonal.Common.Basic.dll" />
       <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\netstandard2.0\Orthogonal.Common.Basic.xml" />
     </DocumentationSources>
