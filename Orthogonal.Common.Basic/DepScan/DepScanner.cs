@@ -56,14 +56,18 @@ namespace Orthogonal.Common.Basic.DepScan
 		/// is blocking. Callers may prefer to run this method on a worker thread.
 		/// </summary>
 		/// <param name="progress">An optional progress reporting callback.</param>
+		/// <param name="excludes">An optional array of strings that can be used to exlcude directories and files
+		/// from the scanning process. If any part of the fully qualified scan file name matches any of the exclude
+		/// string then the file is skipped. The comparison is case insensitive.</param>
 		/// <returns>A results class containing arrays of information about the relationships between solutions,
 		/// projects and dependent libraries.</returns>
-		public ScanResult Scan(IProgress<string>? progress = null)
+		public ScanResult Scan(string[]? excludes = null, IProgress<string>? progress = null)
 		{
 			var watch = new Stopwatch();
 			watch.Start();
 			specMap.Clear();
 			refMap.Clear();
+			Regex[] regs = excludes?.Select(e => new Regex(Regex.Escape(e), RegexOptions.IgnoreCase)).ToArray() ?? Array.Empty<Regex>();
 			var source = scanDir.EnumerateFiles("*", SearchOption.AllDirectories);
 			var po = new ParallelOptions() { CancellationToken = cts.Token, MaxDegreeOfParallelism = 1 };
 			//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -73,6 +77,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			var projset = new ConcurrentBag<ProjectData>();
 			Parallel.ForEach(source, po, (f) =>
 			{
+				if (regs.Any(r => r.IsMatch(f.FullName))) return;
 				if (string.Compare(f.Extension, ".sln", true) == 0)
 				{
 					var sol = SolutionFileToData(f);

@@ -7,6 +7,7 @@ using System.Linq;
 
 namespace Orthogonal.Common.Basic.DepScan
 {
+	[DisplayName("Visual Studio Solution Properties")]
 	public sealed class SolutionData
 	{
 		public SolutionData(FileInfo file, string? format, string? version, string? minVersion, string? vsVersion, SolProject[] projectRefs)

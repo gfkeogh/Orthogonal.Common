@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -12,7 +11,6 @@ namespace Orthogonal.Common.Basic.DepScan
 	/// A static utility class that parses a Visual Studio installer project (*.vdproj) file
 	/// and converts it to an XML element so that it can conveniently be processed by analysis tools.
 	/// </summary>
-	[Description("This is an experimental class")]
 	public static class VDProjectParser
 	{
 		/// <summary>

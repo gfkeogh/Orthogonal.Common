@@ -2,6 +2,9 @@
 
 namespace Orthogonal.Common.Basic.DepScan
 {
+	/// <summary>
+	/// Encapsulates the results of dependency scan processing.
+	/// </summary>
 	public sealed class ScanResult
 	{
 		public ScanResult(SolutionData[] solutions, ProjectData[] projects, ReferenceData[] references, TimeSpan elapsed)

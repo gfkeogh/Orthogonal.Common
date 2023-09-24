@@ -1,12 +1,12 @@
 ﻿using System;
 using System.ComponentModel;
 using System.IO;
-using System.Security.Cryptography;
 
 #nullable enable
 
 namespace Orthogonal.Common.Basic.DepScan
 {
+	[DisplayName("Visual Studio Project Properties")]
 	public sealed class ProjectData
 	{
 		public ProjectData(FileInfo file, string? sdk = null, Version? version = null, string? infoVer = null, string? outputType = null, string? company = null, string? description = null, string? authors = null, string? product = null, string? title = null, string? copyright = null, string? packReleaseNotes = null, string[]? tfms = null, byte[]? modulus = null)

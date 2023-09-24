@@ -5,6 +5,7 @@ using System.ComponentModel;
 
 namespace Orthogonal.Common.Basic.DepScan
 {
+	[DisplayName("Visual Studio Package or Reference Properties")]
 	public sealed class ReferenceData
 	{
 		public ReferenceData(string packageName, Version version, bool isProjectRef, int depth)

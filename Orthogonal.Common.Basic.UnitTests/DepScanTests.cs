@@ -23,7 +23,7 @@ public class DepScanTests : FixtureBase
 		{
 			Trace($"Scan -> {s}");
 		});
-		var result = scanner.Scan(progress);
+		var result = scanner.Scan(null, progress);
 		PrintResult(result);
 	}
 
