@@ -18,7 +18,7 @@ public class DepScanTests : FixtureBase
 	[TestMethod]
 	public void T010_Scan_Dump()
 	{
-		var scanner = new DepScanner(@"K:\dev_psa\Projects-Active\");	// <========= POINT TO A FOLDER CONTAINING VS SOLUTIONS =========
+		var scanner = new DepScanner(@"K:\dev_rcs\Carbon\");	// <========= POINT TO A FOLDER CONTAINING VS SOLUTIONS =========
 		var progress = new Progress<string>((s) =>
 		{
 			Trace($"Scan -> {s}");
@@ -29,7 +29,7 @@ public class DepScanTests : FixtureBase
 
 	static void PrintResult(ScanResult result)
 	{
-		string filename = Path.Combine(Path.GetTempPath(), "depscan-solutions.txt");
+		string filename = Path.Combine(Path.GetTempPath(), @"T:\temp\depscan-solutions.txt");
 		using (var writer = new StreamWriter(filename))
 		{
 			foreach (var sol in result.Solutions.OrderBy(s => s.File.FullName.ToUpperInvariant()))
