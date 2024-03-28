@@ -11,8 +11,8 @@ public sealed class RandLimitHistory
 	public void Init(string name)
 	{
 		Name = name;
-		CurrentLimits = new List<RandLimit>();
-		LimitHistory = new List<RandLimit>();
+		CurrentLimits = [];
+		LimitHistory = [];
 	}
 	public bool Active { get; set; }
 	public string Name { get; set; }

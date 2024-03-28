@@ -141,7 +141,7 @@ public class MathTests : FixtureBase
 		}
 	}
 
-	BigInteger BigFromBytes(byte[] buffer)
+	static BigInteger BigFromBytes(byte[] buffer)
 	{
 		return new BigInteger(buffer.Reverse().Concat(new byte[] { 0x00 }).ToArray());
 	}

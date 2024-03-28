@@ -41,14 +41,12 @@ namespace Orthogonal.Common.Basic.ID3
 		}
 		public byte[] ToData()
 		{
-			using (var ms = new MemoryStream())
+			using var ms = new MemoryStream();
+			foreach (var buff in segments)
 			{
-				foreach (var buff in segments)
-				{
-					ms.Write(buff, 0, buff.Length);
-				}
-				return ms.ToArray();
+				ms.Write(buff, 0, buff.Length);
 			}
+			return ms.ToArray();
 		}
 	}
 }

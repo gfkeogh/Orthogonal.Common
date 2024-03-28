@@ -55,10 +55,7 @@ namespace Orthogonal.Common.Basic
 					small = (Icon)Icon.FromHandle(shinfo.hIcon).Clone();
 					NativeMethods.DestroyIcon(shinfo.hIcon);
 				}
-				if (typeName == null)
-				{
-					typeName = shinfo.szTypeName;
-				}
+				typeName ??= shinfo.szTypeName;
 			}
 			if (NativeMethods.SHGetFileInfo(filename, 0, ref shinfo, (uint)Marshal.SizeOf(shinfo), SHGFI_TYPENAME | SHGFI_USEFILEATTRIBUTES | SHGFI_ICON | SHGFI_LARGEICON))
 			{
@@ -67,10 +64,7 @@ namespace Orthogonal.Common.Basic
 					large = (Icon)Icon.FromHandle(shinfo.hIcon).Clone();
 					NativeMethods.DestroyIcon(shinfo.hIcon);
 				}
-				if (typeName == null)
-				{
-					typeName = shinfo.szTypeName;
-				}
+				typeName ??= shinfo.szTypeName;
 			}
 			return new ShellFileInfo(small, large, typeName);
 		}

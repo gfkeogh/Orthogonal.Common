@@ -7,7 +7,7 @@ namespace Orthogonal.Common.Basic
 	/// <a href="https://en.wikipedia.org/wiki/Verhoeff_algorithm" target="_blank">Verhoeff decimal check digit algorithm</a>.
 	/// </summary>
 	/// <remarks>
-	/// Note that unlike the Damm algorithm, leading zeroes <b>do</b> affect the Verhoeff check digit.
+	/// Note that unlike the <see cref="Damm"/> algorithm, leading zeroes <b>do</b> affect the Verhoeff check digit.
 	/// So for example 1 -&gt; 15, 01 -&gt; 010, 001 -&gt; 0018.
 	/// This behaviour may make Verhoeff preferable to Damm in general usage.
 	/// </remarks>

@@ -26,10 +26,8 @@ namespace Orthogonal.Common.Basic
 		public static void Put<T>(string key, T value) where T : class
 		{
 			var ser = new XmlSerializer(typeof(T));
-			using (var stream = new FileStream(Path.Combine(CacheDir.FullName, key + ".xml"), FileMode.Create, FileAccess.Write))
-			{
-				ser.Serialize(stream, value);
-			}
+			using var stream = new FileStream(Path.Combine(CacheDir.FullName, key + ".xml"), FileMode.Create, FileAccess.Write);
+			ser.Serialize(stream, value);
 		}
 
 		/// <summary>
@@ -49,10 +47,8 @@ namespace Orthogonal.Common.Basic
 			if (!info.Exists) return null;
 			if (DateTime.Now.Subtract(info.LastWriteTime).TotalMinutes > expireMinutes) return null;
 			var ser = new XmlSerializer(typeof(T));
-			using (var stream = new FileStream(filename, FileMode.Open, FileAccess.Read))
-			{
-				return (T)ser.Deserialize(stream);
-			}
+			using var stream = new FileStream(filename, FileMode.Open, FileAccess.Read);
+			return (T)ser.Deserialize(stream);
 		}
 
 		static DirectoryInfo _cacheDir;

@@ -211,46 +211,44 @@ namespace Orthogonal.Common.Basic
 				d /= 2;
 				s += 1;
 			}
-			using (var rng = randomWitnessCount > 0 ? RandomNumberGenerator.Create() : null)
+			using var rng = randomWitnessCount > 0 ? RandomNumberGenerator.Create() : null;
+			byte[] bytes = new byte[n.ToByteArray().LongLength];
+			BigInteger a;
+			for (int i = 0; i < (smallPrimeWitnessCount + randomWitnessCount); i++)
 			{
-				byte[] bytes = new byte[n.ToByteArray().LongLength];
-				BigInteger a;
-				for (int i = 0; i < (smallPrimeWitnessCount + randomWitnessCount); i++)
+				if (i < smallPrimeWitnessCount)
 				{
-					if (i < smallPrimeWitnessCount)
+					a = new BigInteger(SmallPrimes[i]);
+				}
+				else
+				{
+					do
 					{
-						a = new BigInteger(SmallPrimes[i]);
+						rng.GetBytes(bytes);
+						bytes[bytes.Length - 1] &= 0x7f;
+						a = new BigInteger(bytes);
+						if (a > n) { a -= n; }
 					}
-					else
-					{
-						do
-						{
-							rng.GetBytes(bytes);
-							bytes[bytes.Length - 1] &= 0x7f;
-							a = new BigInteger(bytes);
-							if (a > n) { a -= n; }
-						}
-						while (a < 2 || a >= n - 2);
-					}
-					BigInteger x = BigInteger.ModPow(a, d, n);
-					if (x == 1 || x == n - 1)
-						continue;
-					for (int r = 1; r < s; r++)
-					{
-						x = BigInteger.ModPow(x, 2, n);
-						if (x == 1)
-						{
-							return false;
-						}
-						if (x == n - 1)
-						{
-							break;
-						}
-					}
-					if (x != n - 1)
+					while (a < 2 || a >= n - 2);
+				}
+				BigInteger x = BigInteger.ModPow(a, d, n);
+				if (x == 1 || x == n - 1)
+					continue;
+				for (int r = 1; r < s; r++)
+				{
+					x = BigInteger.ModPow(x, 2, n);
+					if (x == 1)
 					{
 						return false;
 					}
+					if (x == n - 1)
+					{
+						break;
+					}
+				}
+				if (x != n - 1)
+				{
+					return false;
 				}
 			}
 			return true;

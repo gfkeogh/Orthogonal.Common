@@ -29,7 +29,7 @@ public class ID3Tests : FixtureBase
 		Assert.IsNull(file.V2Size);
 		Assert.AreEqual(0, file.AudioOffset);
 		Assert.AreEqual(AudioLength, file.AudioLength);
-		Assert.AreEqual(0, file.Frames.Count());
+		Assert.AreEqual(0, file.Frames.Count);
 	}
 
 	[TestMethod]
@@ -50,7 +50,7 @@ public class ID3Tests : FixtureBase
 		Assert.IsNull(file.V2Size);
 		Assert.AreEqual(0, file.AudioOffset);
 		Assert.AreEqual(AudioLength, file.AudioLength);
-		Assert.AreEqual(0, file.Frames.Count());
+		Assert.AreEqual(0, file.Frames.Count);
 	}
 
 	[TestMethod]
@@ -72,7 +72,7 @@ public class ID3Tests : FixtureBase
 		Assert.AreEqual(822, file.V2Size);
 		Assert.AreEqual(832, file.AudioOffset);
 		Assert.AreEqual(AudioLength, file.AudioLength);
-		Assert.AreEqual(18, file.Frames.Count());
+		Assert.AreEqual(18, file.Frames.Count);
 	}
 
 	[TestMethod]
@@ -94,7 +94,7 @@ public class ID3Tests : FixtureBase
 		Assert.AreEqual(822, file.V2Size);
 		Assert.AreEqual(832, file.AudioOffset);
 		Assert.AreEqual(AudioLength, file.AudioLength);
-		Assert.AreEqual(18, file.Frames.Count());
+		Assert.AreEqual(18, file.Frames.Count);
 	}
 
 	const byte EncAscii = 0;
@@ -270,7 +270,7 @@ public class ID3Tests : FixtureBase
 		Assert.IsNull(file.V2Size);
 		Assert.IsNull(file.AudioOffset);
 		Assert.IsNull(file.AudioLength);
-		Assert.AreEqual(0, file.Frames.Count());
+		Assert.AreEqual(0, file.Frames.Count);
 	}
 
 	[TestMethod]
@@ -292,7 +292,7 @@ public class ID3Tests : FixtureBase
 		Assert.AreEqual(822, file.V2Size);
 		Assert.IsNull(file.AudioOffset);
 		Assert.IsNull(file.AudioLength);
-		Assert.AreEqual(18, file.Frames.Count());
+		Assert.AreEqual(18, file.Frames.Count);
 	}
 
 	[TestMethod]
@@ -314,7 +314,7 @@ public class ID3Tests : FixtureBase
 		Assert.AreEqual(822, file.V2Size);
 		Assert.IsNull(file.AudioOffset);
 		Assert.IsNull(file.AudioLength);
-		Assert.AreEqual(18, file.Frames.Count());
+		Assert.AreEqual(18, file.Frames.Count);
 	}
 
 	[TestMethod]
@@ -344,6 +344,6 @@ public class ID3Tests : FixtureBase
 		Assert.AreEqual(8534, file.V2Size);
 		Assert.AreEqual(8544, file.AudioOffset);
 		Assert.AreEqual(AudioLength, file.AudioLength);
-		Assert.AreEqual(17, file.Frames.Count());
+		Assert.AreEqual(17, file.Frames.Count);
 	}
 }

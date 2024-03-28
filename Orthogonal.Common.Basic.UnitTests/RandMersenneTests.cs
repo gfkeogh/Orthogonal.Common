@@ -24,7 +24,7 @@ public class RandMersenneTests : FixtureBase
 	{
 		uint rand32 = 0U;
 		int i;
-		int[] init = { 0x123, 0x234, 0x345, 0x456 };
+		int[] init = [0x123, 0x234, 0x345, 0x456];
 		var twister = new RandMT(init);
 		Trace("1000 outputs of RandUint32()\n");
 		for (i = 0; i < 1000; i++)
@@ -56,7 +56,7 @@ public class RandMersenneTests : FixtureBase
 	{
 		ulong rand64 = 0UL;
 		int i;
-		long[] init = { 0x12345L, 0x23456L, 0x34567L, 0x45678L };
+		long[] init = [0x12345L, 0x23456L, 0x34567L, 0x45678L];
 		var twister = new RandMT64(init);
 		Trace("1000 outputs of RandUint64()\n");
 		for (i = 0; i < 1000; i++)

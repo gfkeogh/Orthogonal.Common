@@ -34,10 +34,7 @@ namespace Orthogonal.Common.Basic.ID3
 		{
 			get
 			{
-				if (_fd == null)
-				{
-					_fd = ParseFrameData();
-				}
+				_fd ??= ParseFrameData();
 				return _fd;
 			}
 		}

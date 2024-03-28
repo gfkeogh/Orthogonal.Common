@@ -58,8 +58,8 @@ namespace Orthogonal.Common.Basic.DepScan
 		/// <param name="progress">An optional progress reporting callback.</param>
 		/// <param name="excludes">An optional array of strings that can be used to exlcude directories and files
 		/// from the scanning process. If any part of the fully qualified scan file name matches any of the exclude
-		/// string then the file is skipped. The comparison is case insensitive.</param>
-		/// <returns>A results class containing arrays of information about the relationships between solutions,
+		/// strings then the file is skipped. The comparison is case insensitive.</param>
+		/// <returns>A class containing arrays of information about the relationships between solutions,
 		/// projects and dependent libraries.</returns>
 		public ScanResult Scan(string[]? excludes = null, IProgress<string>? progress = null)
 		{
@@ -245,7 +245,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			XNamespace ns = doc.Root!.GetDefaultNamespace();
 			var props = doc.Root!.Elements(ns + "PropertyGroup")
 				.SelectMany(e => e.Elements())
-				.ToLookup(e => e.Name.LocalName, e => (string)e.Value);
+				.ToLookup(e => e.Name.LocalName, e => e.Value);
 			string? GetProp(string name) => props!.FirstOrDefault(x => x.Key == name)?.First();
 			string? tfm = GetProp("TargetFrameworkVersion");
 			var tfms = tfm == null ? null : new string[] { tfm };

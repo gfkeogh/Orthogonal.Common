@@ -7,13 +7,15 @@ namespace Orthogonal.Common.Basic.UnitTests48;
 
 public class FixtureBase
 {
+	readonly static JsonSerializerOptions JOpts = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
 	protected void Trace(string message) => TestContext.WriteLine(message);
 
 	protected void Trace(string format, params object[] args) => TestContext.WriteLine(string.Format(format, args));
 
 	protected void TraceObj(object value)
 	{
-		string json = JsonSerializer.Serialize(value, new JsonSerializerOptions() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+		string json = JsonSerializer.Serialize(value, JOpts);
 		Trace(json);
 	}
 

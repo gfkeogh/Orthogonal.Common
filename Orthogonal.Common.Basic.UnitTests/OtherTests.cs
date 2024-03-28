@@ -41,7 +41,7 @@ public class OtherTests : FixtureBase
 
 		Assert.IsFalse(result.HasSwitch("d"));
 
-		result = SimpleParse.Parse(Array.Empty<string>());
+		result = SimpleParse.Parse([]);
 		Assert.IsTrue(result.IsEmpty);
 		Assert.IsFalse(result.IsHelp);
 
@@ -73,7 +73,7 @@ public class OtherTests : FixtureBase
 		for (int i = 0; i < 10; i++)
 		{
 			int len = rand.Next(1, 20);
-			string number = new string(Enumerable.Range(0, len).Select(n => (rand.Next() % 10).ToString()[0]).ToArray());
+			string number = new(Enumerable.Range(0, len).Select(n => (rand.Next() % 10).ToString()[0]).ToArray());
 			int check = Damm.CalculateCheckSum(number);
 			string checksum = Damm.GenerateCheckSum(number);
 			Trace($"{check} {number} -> {checksum}");
@@ -102,7 +102,7 @@ public class OtherTests : FixtureBase
 		for (int i = 0; i < 10; i++)
 		{
 			int len = rand.Next(1, 30);
-			string number = new string(Enumerable.Range(0, len).Select(n => (rand.Next() % 10).ToString()[0]).ToArray());
+			string number = new(Enumerable.Range(0, len).Select(n => (rand.Next() % 10).ToString()[0]).ToArray());
 			int check = Verhoeff.CalculateCheckSum(number);
 			string checksum = Verhoeff.GenerateCheckSum(number);
 			Trace($"{check} {number} -> {checksum}");
@@ -163,13 +163,13 @@ public class OtherTests : FixtureBase
 	{
 		for (int i = 1; i <= 26; i++)
 		{
-			string value = new string(Enumerable.Range(0, i).Select(x => (char)(x + 65)).ToArray());
+			string value = new(Enumerable.Range(0, i).Select(x => (char)(x + 65)).ToArray());
 			Trace(value.Sample(4));
 		}
 		const string Lorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. In sed augue quis diam lobortis laoreet id a enim. Phasellus vitae vulputate ex. Morbi elementum, erat non pulvinar molestie, est dolor semper massa, quis dapibus quam lacus ut metus. Proin convallis, tortor imperdiet iaculis hendrerit, lacus lacus hendrerit neque.";
 		for (int i = 75; i <= 100; i++)
 		{
-			string value = Lorem.Substring(0, i);
+			string value = Lorem[..i];
 			string sample = value.Sample();
 			Trace($"{sample.Length:D3} | {sample}");
 		}
@@ -196,7 +196,7 @@ public class OtherTests : FixtureBase
 		string[] lines = File.ReadAllLines(@"data\random-table.tsv");
 		foreach (string line in NiceFormatter.TablizeTsv(lines, 50)) Trace(line);
 		var ds = new RandomDataDS();
-		string Reduce(string s) => string.IsNullOrEmpty(s) ? null : s;
+		static string Reduce(string s) => string.IsNullOrEmpty(s) ? null : s;
 		foreach (string line in lines.Skip(1))
 		{
 			var row = ds.Mockaroo.NewMockarooRow();

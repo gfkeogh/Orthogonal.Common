@@ -118,7 +118,7 @@ namespace Orthogonal.Common.Basic.ID3
 			get
 			{
 				int end = AudioOffset ?? FileLength - (V1Found ? ID3Metrics.V1TagLength : 0);
-				return V2Found ? end - PaddingOffset : (int?)null;
+				return V2Found ? end - PaddingOffset : null;
 			}
 		}
 
@@ -345,117 +345,115 @@ namespace Orthogonal.Common.Basic.ID3
 		/// any advanced features or formatting that is too complicated for this utility class to parse.</exception>
 		public static ID3File Parse(FileInfo file)
 		{
-			using (var fs = new FileStream(file.FullName, FileMode.Open, FileAccess.Read))
+			using var fs = new FileStream(file.FullName, FileMode.Open, FileAccess.Read);
+			var f = new ID3File
 			{
-				var f = new ID3File
+				FullName = file.FullName,
+				FileLength = (int)file.Length,
+				CreatedTime = file.CreationTimeUtc,
+				ModifiedTime = file.LastWriteTimeUtc
+			};
+			//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+			// Look for a V1 tag first as we need
+			// to know this later. The contents
+			// of the V1 tag are not parsed.
+			//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+			if (file.Length >= ID3Metrics.V1TagLength)
+			{
+				fs.Seek(-ID3Metrics.V1TagLength, SeekOrigin.End);
+				var v1buff = Read(fs, ID3Metrics.V1TagLength);
+				string v1id = Encoding.ASCII.GetString(v1buff, 0, 3);
+				if (v1id == "TAG")
 				{
-					FullName = file.FullName,
-					FileLength = (int)file.Length,
-					CreatedTime = file.CreationTimeUtc,
-					ModifiedTime = file.LastWriteTimeUtc
-				};
-				//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-				// Look for a V1 tag first as we need
-				// to know this later. The contents
-				// of the V1 tag are not parsed.
-				//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-				if (file.Length >= ID3Metrics.V1TagLength)
-				{
-					fs.Seek(-ID3Metrics.V1TagLength, SeekOrigin.End);
-					var v1buff = Read(fs, ID3Metrics.V1TagLength);
-					string v1id = Encoding.ASCII.GetString(v1buff, 0, 3);
-					if (v1id == "TAG")
-					{
-						f.V1Found = true;
-					}
-					fs.Seek(0, SeekOrigin.Begin);
+					f.V1Found = true;
 				}
-				//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-				// Look for a V2 header and frames
-				//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-				byte[] tempheader = new byte[10];
-				int count = Read(fs, tempheader);
-				string tempid = Encoding.ASCII.GetString(tempheader, 0, 3);
-				if (count == 10 && tempid == "ID3")
-				{
-					f.Header = tempheader;
-					f.V2Found = true;
-					if (f.MajorVersion < 3 || f.MajorVersion > 4)
-					{
-						throw new NotSupportedException($"ID3 version 2.{f.MajorVersion}.{f.MinorVersion}");
-					}
-					if (f.IsUnsynch == true)
-					{
-						throw new NotSupportedException($"ID3 version 2.{f.MajorVersion}.{f.MinorVersion} unsynchronisation");
-					}
-					if (f.IsExtended == true)
-					{
-						// Read and ignore the extended header
-						var xheadbuff = Read(fs, 4);
-						int xheadsize = (xheadbuff[0] << 24) | (xheadbuff[1] << 16) | (xheadbuff[3] << 8) | xheadbuff[4];
-						Read(fs, xheadsize);
-					}
-					//~~~~~~~~~~~~~~~~~~~~~~~~~
-					// Loop thorugh the frames
-					//~~~~~~~~~~~~~~~~~~~~~~~~~
-					int stopOffset = f.V2Size.Value + f.Header.Length;
-					while (fs.Position < stopOffset)
-					{
-						var frame = new ID3Frame(f.MajorVersion.Value)
-						{
-							Offset = (int)fs.Position
-						};
-						Read(fs, frame.Header);
-						if (!Regex.IsMatch(frame.Id, "^[A-Z0-9]+$"))
-						{
-							// This early break condition to detect reading past the
-							// last frame is questionable. There may be unusual conditions
-							// that cause an overrun of the loop and a possible crash.
-							break;
-						}
-						// The raw frame data (following the header) is read now.
-						// The data is not interpreted, it's regarded as a blob
-						// until other features try to parse it.
-						frame.Data = new byte[frame.DataLength];
-						Read(fs, frame.Data);
-						f.Frames.Add(frame);
-					}
-					// The search for audio data begins after the tag
-					// (after the header, frames and any padding).
-					fs.Position = ID3Metrics.V2HeaderLength + f.V2Size.Value;
-				}
-				else
-				{
-					// There is no V2 tag so the search for audio data begins at the start of the file.
-					fs.Seek(0, SeekOrigin.Begin);
-				}
-				//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-				// Look for the first byte aligned 11 consecutive 
-				// 1 bits ($FFE_) which probably indicate the
-				// audio synch header has been found. It may be a
-				// fake one, but a more aggressive search is not
-				// of much value at the moment.
-				//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-				while (fs.Position < (file.Length - 1 - (f.V1Found ? ID3Metrics.V1TagLength : 0)))
-				{
-					byte b1 = (byte)fs.ReadByte();
-					if (b1 == 0xff)
-					{
-						byte b2 = (byte)fs.ReadByte();
-						if ((b2 & 0xe0) == 0xe0)
-						{
-							f.AudioOffset = (int)(fs.Position - 2);
-							f.AudioLength = (int)file.Length - f.AudioOffset.Value - (f.V1Found ? ID3Metrics.V1TagLength : 0);
-							int startlen = Math.Min(64, f.AudioLength.Value);
-							f.AudioBufferStart = new byte[startlen];
-							fs.Seek(-2, SeekOrigin.Current);
-							fs.Read(f.AudioBufferStart, 0, startlen);
-							break;
-						}
-					}
-				}
-				return f;
+				fs.Seek(0, SeekOrigin.Begin);
 			}
+			//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+			// Look for a V2 header and frames
+			//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+			byte[] tempheader = new byte[10];
+			int count = Read(fs, tempheader);
+			string tempid = Encoding.ASCII.GetString(tempheader, 0, 3);
+			if (count == 10 && tempid == "ID3")
+			{
+				f.Header = tempheader;
+				f.V2Found = true;
+				if (f.MajorVersion < 3 || f.MajorVersion > 4)
+				{
+					throw new NotSupportedException($"ID3 version 2.{f.MajorVersion}.{f.MinorVersion}");
+				}
+				if (f.IsUnsynch == true)
+				{
+					throw new NotSupportedException($"ID3 version 2.{f.MajorVersion}.{f.MinorVersion} unsynchronisation");
+				}
+				if (f.IsExtended == true)
+				{
+					// Read and ignore the extended header
+					var xheadbuff = Read(fs, 4);
+					int xheadsize = (xheadbuff[0] << 24) | (xheadbuff[1] << 16) | (xheadbuff[3] << 8) | xheadbuff[4];
+					Read(fs, xheadsize);
+				}
+				//~~~~~~~~~~~~~~~~~~~~~~~~~
+				// Loop thorugh the frames
+				//~~~~~~~~~~~~~~~~~~~~~~~~~
+				int stopOffset = f.V2Size.Value + f.Header.Length;
+				while (fs.Position < stopOffset)
+				{
+					var frame = new ID3Frame(f.MajorVersion.Value)
+					{
+						Offset = (int)fs.Position
+					};
+					Read(fs, frame.Header);
+					if (!Regex.IsMatch(frame.Id, "^[A-Z0-9]+$"))
+					{
+						// This early break condition to detect reading past the
+						// last frame is questionable. There may be unusual conditions
+						// that cause an overrun of the loop and a possible crash.
+						break;
+					}
+					// The raw frame data (following the header) is read now.
+					// The data is not interpreted, it's regarded as a blob
+					// until other features try to parse it.
+					frame.Data = new byte[frame.DataLength];
+					Read(fs, frame.Data);
+					f.Frames.Add(frame);
+				}
+				// The search for audio data begins after the tag
+				// (after the header, frames and any padding).
+				fs.Position = ID3Metrics.V2HeaderLength + f.V2Size.Value;
+			}
+			else
+			{
+				// There is no V2 tag so the search for audio data begins at the start of the file.
+				fs.Seek(0, SeekOrigin.Begin);
+			}
+			//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+			// Look for the first byte aligned 11 consecutive 
+			// 1 bits ($FFE_) which probably indicate the
+			// audio synch header has been found. It may be a
+			// fake one, but a more aggressive search is not
+			// of much value at the moment.
+			//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+			while (fs.Position < (file.Length - 1 - (f.V1Found ? ID3Metrics.V1TagLength : 0)))
+			{
+				byte b1 = (byte)fs.ReadByte();
+				if (b1 == 0xff)
+				{
+					byte b2 = (byte)fs.ReadByte();
+					if ((b2 & 0xe0) == 0xe0)
+					{
+						f.AudioOffset = (int)(fs.Position - 2);
+						f.AudioLength = (int)file.Length - f.AudioOffset.Value - (f.V1Found ? ID3Metrics.V1TagLength : 0);
+						int startlen = Math.Min(64, f.AudioLength.Value);
+						f.AudioBufferStart = new byte[startlen];
+						fs.Seek(-2, SeekOrigin.Current);
+						fs.Read(f.AudioBufferStart, 0, startlen);
+						break;
+					}
+				}
+			}
+			return f;
 		}
 
 		/// <summary>
@@ -479,79 +477,77 @@ namespace Orthogonal.Common.Basic.ID3
 			{
 				throw new InvalidOperationException("File modified timestamp has changed");
 			}
-			using (var ms = new MemoryStream(FileLength))
+			using var ms = new MemoryStream(FileLength);
+			using (var fs = new FileStream(FullName, FileMode.Open, FileAccess.Read))
 			{
-				using (var fs = new FileStream(FullName, FileMode.Open, FileAccess.Read))
+				//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+				// Write the optional V2 header, frames and a
+				// padding length that rounds the following data
+				// up to a quad-word boundary.
+				//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+				if (writeV2)
 				{
-					//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-					// Write the optional V2 header, frames and a
-					// padding length that rounds the following data
-					// up to a quad-word boundary.
-					//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-					if (writeV2)
+					// ┌──────────────────────────────────────────────────────────────────┐
+					// │  This V2 write logic was wrong before 3.1.6 and would write a    │
+					// │  corrupt tag if there was no previous V2 tag. Read the follow-   │
+					// │  ing code comments carefully to be sure to write a valid tag.    │
+					// └──────────────────────────────────────────────────────────────────┘
+					// Calc the total size of all frames.
+					int framesum = Frames.Sum(f => f.Header.Length + f.DataLength);
+					// Calc the totl number bytes in the whole tag, which includes
+					// padding and it's all rounded up to a 32-byte boundary.
+					int tagbytes = (ID3Metrics.V2HeaderLength + framesum + requestPadding + 32) & 0x7fffffe0;
+					// Write the V2 header which just contains static V2 tag data.
+					ms.Write(Header, 0, 6);
+					// Calc the Int32 tag header size (it excludes the tag header).
+					int savesize = tagbytes - ID3Metrics.V2HeaderLength;
+					// Calc syncsafe size bytes and write them.
+					var sizebuff = new byte[4];
+					sizebuff[3] = (byte)(savesize & 0x7f);
+					sizebuff[2] = (byte)((savesize >> 7) & 0x7f);
+					sizebuff[1] = (byte)((savesize >> 14) & 0x7f);
+					sizebuff[0] = (byte)((savesize >> 21) & 0x7f);
+					ms.Write(sizebuff, 0, 4);
+					// Write all frame header + data in a loop.
+					foreach (var frame in Frames)
 					{
-						// ┌──────────────────────────────────────────────────────────────────┐
-						// │  This V2 write logic was wrong before 3.1.6 and would write a    │
-						// │  corrupt tag if there was no previous V2 tag. Read the follow-   │
-						// │  ing code comments carefully to be sure to write a valid tag.    │
-						// └──────────────────────────────────────────────────────────────────┘
-						// Calc the total size of all frames.
-						int framesum = Frames.Sum(f => f.Header.Length + f.DataLength);
-						// Calc the totl number bytes in the whole tag, which includes
-						// padding and it's all rounded up to a 32-byte boundary.
-						int tagbytes = (ID3Metrics.V2HeaderLength + framesum + requestPadding + 32) & 0x7fffffe0;
-						// Write the V2 header which just contains static V2 tag data.
-						ms.Write(Header, 0, 6);
-						// Calc the Int32 tag header size (it excludes the tag header).
-						int savesize = tagbytes - ID3Metrics.V2HeaderLength;
-						// Calc syncsafe size bytes and write them.
-						var sizebuff = new byte[4];
-						sizebuff[3] = (byte)(savesize & 0x7f);
-						sizebuff[2] = (byte)((savesize >> 7) & 0x7f);
-						sizebuff[1] = (byte)((savesize >> 14) & 0x7f);
-						sizebuff[0] = (byte)((savesize >> 21) & 0x7f);
-						ms.Write(sizebuff, 0, 4);
-						// Write all frame header + data in a loop.
-						foreach (var frame in Frames)
-						{
-							ms.Write(frame.Header, 0, frame.Header.Length);
-							ms.Write(frame.Data, 0, frame.Data.Length);
-						}
-						// What's left is padding bytes.
-						int padlen = tagbytes - ID3Metrics.V2HeaderLength - framesum;
-						ms.Write(new byte[padlen], 0, padlen);
+						ms.Write(frame.Header, 0, frame.Header.Length);
+						ms.Write(frame.Data, 0, frame.Data.Length);
 					}
-					//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-					// Write the optional audio data
-					//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-					if (AudioOffset.HasValue)
+					// What's left is padding bytes.
+					int padlen = tagbytes - ID3Metrics.V2HeaderLength - framesum;
+					ms.Write(new byte[padlen], 0, padlen);
+				}
+				//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+				// Write the optional audio data
+				//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+				if (AudioOffset.HasValue)
+				{
+					fs.Position = AudioOffset.Value;
+					const int BuffLen = 4096;
+					var buff = new byte[BuffLen];
+					int full = AudioLength.Value / BuffLen;
+					int part = AudioLength.Value % BuffLen;
+					for (int i = 0; i < full; i++)
 					{
-						fs.Position = AudioOffset.Value;
-						const int BuffLen = 4096;
-						var buff = new byte[BuffLen];
-						int full = AudioLength.Value / BuffLen;
-						int part = AudioLength.Value % BuffLen;
-						for (int i = 0; i < full; i++)
-						{
-							fs.Read(buff, 0, BuffLen);
-							ms.Write(buff, 0, BuffLen);
-						}
-						if (part > 0)
-						{
-							fs.Read(buff, 0, part);
-							ms.Write(buff, 0, part);
-						}
+						fs.Read(buff, 0, BuffLen);
+						ms.Write(buff, 0, BuffLen);
 					}
-					//~~~~~~~~~~~~~~~~~~~~~~~~~~~
-					// Write the optional V1 tag
-					//~~~~~~~~~~~~~~~~~~~~~~~~~~~
-					if (writeV1)
+					if (part > 0)
 					{
-						WriteV1(ms);
+						fs.Read(buff, 0, part);
+						ms.Write(buff, 0, part);
 					}
 				}
-				File.WriteAllBytes(FullName, ms.ToArray());
+				//~~~~~~~~~~~~~~~~~~~~~~~~~~~
+				// Write the optional V1 tag
+				//~~~~~~~~~~~~~~~~~~~~~~~~~~~
+				if (writeV1)
+				{
+					WriteV1(ms);
+				}
 			}
+			File.WriteAllBytes(FullName, ms.ToArray());
 		}
 
 		void WriteV1(MemoryStream ms)

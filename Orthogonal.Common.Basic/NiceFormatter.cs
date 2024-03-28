@@ -194,7 +194,7 @@ namespace Orthogonal.Common.Basic
 		/// // &lt;1000&gt;0000000000000000…◄984►…0000000000000000
 		/// </code>
 		/// </example>
-		/// /// <exception cref="ArgumentOutOfRangeException">Thrown if <paramref name="sampleLength"/> is less than one.</exception>
+		/// <exception cref="ArgumentOutOfRangeException">Thrown if <paramref name="sampleLength"/> is less than one.</exception>
 		public static string Sample(this byte[] buffer, int sampleLength = 32)
 		{
 			if (sampleLength < 1) throw new ArgumentOutOfRangeException(nameof(sampleLength), "Length must be greater than zero");

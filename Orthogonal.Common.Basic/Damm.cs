@@ -9,7 +9,7 @@ namespace Orthogonal.Common.Basic
 	/// <remarks>
 	/// Note that unlike the Verhoeff algorithm, leading zeroes <b>do not</b> affect the Damm check digit.
 	/// So for example 1 -&gt; 13, 01 -&gt; 013, 001 -&gt; 0013.
-	/// This behaviour may make Verhoeff preferable to Damm in general usage.
+	/// This behaviour may make <see cref="Verhoeff"/> preferable to Damm in general usage.
 	/// </remarks>
 	public static class Damm
 	{

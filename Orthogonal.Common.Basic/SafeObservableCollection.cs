@@ -93,11 +93,8 @@ namespace Orthogonal.Common.Basic
 
 		T AddWrap(T item, string _)
 		{
-			if (_handler == null)
-			{
-				//Console.WriteLine("@@ new handler");
-				_handler = new PropertyChangedEventHandler(TrapItem_PropertyChanged);
-			}
+			//Console.WriteLine("@@ new handler");
+			_handler ??= new PropertyChangedEventHandler(TrapItem_PropertyChanged);
 			//Console.WriteLine("@@ AddWrap {0} {1}", reason, item);
 			item.PropertyChanged += _handler;
 			return item;

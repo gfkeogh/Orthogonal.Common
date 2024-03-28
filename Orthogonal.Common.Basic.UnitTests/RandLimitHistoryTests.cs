@@ -29,7 +29,7 @@ public class RandLimitHistoryTests : FixtureBase
 		Parallel.ForEach(RandAll, (r) => RunLimitHistory(r, LimitsCountSingle));
 	}
 
-	void RunLimitHistory(IRandom rand, long count)
+	static void RunLimitHistory(IRandom rand, long count)
 	{
 		var jser = new JsonSerializerOptions() { WriteIndented = true };
 		string name = rand.GetType().Name;
@@ -83,8 +83,8 @@ public class RandLimitHistoryTests : FixtureBase
 		Save();
 	}
 
-	IRandom[] RandAll => new IRandom[]
-	{
+	static IRandom[] RandAll =>
+	[
 		new RandEcuyer88(),
 		new RandEcuyer88S(),
 		new RandEcuyerLFSR113(),
@@ -92,5 +92,5 @@ public class RandLimitHistoryTests : FixtureBase
 		new RandEcuyerMRG63k3a(),
 		new RandIsaac(),
 		new RandMT()
-	};
+	];
 }

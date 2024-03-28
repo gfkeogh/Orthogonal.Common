@@ -47,7 +47,7 @@ namespace Orthogonal.Common.Basic.PRNG
 
 		public RandEcuyerMRG63k3a()
 		{
-			long Seed64(long max)
+			static long Seed64(long max)
 			{
 				long? s = null;
 				while (s == null)

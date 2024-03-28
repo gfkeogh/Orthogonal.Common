@@ -9,7 +9,7 @@ namespace Orthogonal.Common.Basic.PRNG
 	/// Other standard methods can be overridden by derived classes if they can implement their functionality in
 	/// a superior or more efficient manner.
 	/// </summary>
-	public abstract class RandCustomBase : System.Random, IRandom
+	public abstract class RandCustomBase : Random, IRandom
 	{
 		/// <include file='RandDocs.xml' path='Docs/Member[@name="Next"]/*'/>
 		public override int Next()

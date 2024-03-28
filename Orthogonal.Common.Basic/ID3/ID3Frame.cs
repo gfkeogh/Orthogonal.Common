@@ -64,7 +64,7 @@ namespace Orthogonal.Common.Basic.ID3
 		public byte? Flag1
 		{
 			get => Header[8];
-			set => Header[8] = value ?? (byte)0;
+			set => Header[8] = value ?? 0;
 		}
 
 		/// <summary>
@@ -73,7 +73,7 @@ namespace Orthogonal.Common.Basic.ID3
 		public byte? Flag2
 		{
 			get => Header[9];
-			set => Header[9] = value ?? (byte)0;
+			set => Header[9] = value ?? 0;
 		}
 
 		/// <summary>

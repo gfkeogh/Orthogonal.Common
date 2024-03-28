@@ -22,10 +22,8 @@ namespace Orthogonal.Common.Basic
 		/// <param name="value">The object of type <typeparamref name="T"/> to be stored in the cache.</param>
 		public static void Put<T>(string key, T value) where T : class
 		{
-			using (var stream = new FileStream(Path.Combine(CacheDir.FullName, key + ".json"), FileMode.Create, FileAccess.Write))
-			{
-				JsonSerializer.Serialize(stream, value, options);
-			}
+			using var stream = new FileStream(Path.Combine(CacheDir.FullName, key + ".json"), FileMode.Create, FileAccess.Write);
+			JsonSerializer.Serialize(stream, value, options);
 		}
 
 		/// <summary>
@@ -44,10 +42,8 @@ namespace Orthogonal.Common.Basic
 			var info = new FileInfo(filename);
 			if (!info.Exists) return null;
 			if (DateTime.Now.Subtract(info.LastWriteTime).TotalMinutes > expireMinutes) return null;
-			using (var stream = new FileStream(filename, FileMode.Open, FileAccess.Read))
-			{
-				return JsonSerializer.Deserialize<T>(stream, options);
-			}
+			using var stream = new FileStream(filename, FileMode.Open, FileAccess.Read);
+			return JsonSerializer.Deserialize<T>(stream, options);
 		}
 
 		static DirectoryInfo _cacheDir;
