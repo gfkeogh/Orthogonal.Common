@@ -3,8 +3,8 @@
 	<PropertyGroup>
 		<TargetFrameworks>netstandard2.0;net462</TargetFrameworks>
 		<ApplicationIcon>App.ico</ApplicationIcon>
-		<Version>3.1.10</Version>
-    <InformationalVersion>2023-10-18 09:02 GMT+11</InformationalVersion>
+		<Version>3.1.11</Version>
+    <InformationalVersion>2024-04-15 18:00 GMT+10</InformationalVersion>
 		<Authors>Greg Keogh</Authors>
 		<Company>Orthogonal Programming</Company>
 		<Product>Orthogonal Public Library</Product>
@@ -13,7 +13,7 @@
 		<PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
 		<PackageProjectUrl></PackageProjectUrl>
 		<PackageTags>orthogonal</PackageTags>
-		<PackageReleaseNotes>The Json reference was reduced from 7.0.3 to 6.0.7 because certain dependent projects were giving 'Package downgrade' compiler warnings. No code or feature changes.</PackageReleaseNotes>
+		<PackageReleaseNotes>DepScanner detects Framework project OutputType.</PackageReleaseNotes>
 		<PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
 		<SignAssembly>true</SignAssembly>
 		<AssemblyOriginatorKeyFile>..\Orthogonal.Common.snk</AssemblyOriginatorKeyFile>

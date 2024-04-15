@@ -249,7 +249,8 @@ namespace Orthogonal.Common.Basic.DepScan
 			string? GetProp(string name) => props!.FirstOrDefault(x => x.Key == name)?.First();
 			string? tfm = GetProp("TargetFrameworkVersion");
 			var tfms = tfm == null ? null : new string[] { tfm };
-			var projdata = new ProjectData(file, null, null, null, null, null, null, null, null, null, null, null, tfms);
+			string? outputType = GetProp("OutputType");
+			var projdata = new ProjectData(file, null, null, null, outputType, null, null, null, null, null, null, null, tfms);
 			var temprefs = doc.Root!.Elements(ns + "ItemGroup")
 				.SelectMany(e => e.Elements(ns + "Reference"))
 				.Select(x => Regex.Match((string?)x.Attribute("Include") ?? string.Empty, @"^(.+?), Version=(.+?),"))
