@@ -14,7 +14,7 @@
 		<PackageProjectUrl></PackageProjectUrl>
 		<PackageTags>orthogonal</PackageTags>
 		<PackageReleaseNotes>DepScanner detects Framework project OutputType.</PackageReleaseNotes>
-		<PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
+		<PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
 		<SignAssembly>true</SignAssembly>
 		<AssemblyOriginatorKeyFile>..\Orthogonal.Common.snk</AssemblyOriginatorKeyFile>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
