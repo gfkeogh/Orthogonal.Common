@@ -10,7 +10,7 @@
 
 #pragma warning disable 1591
 
-namespace Orthogonal.Common.Basic.UnitTests48 {
+namespace Orthogonal.Common.Basic.UnitTests {
     
     
     /// <summary>

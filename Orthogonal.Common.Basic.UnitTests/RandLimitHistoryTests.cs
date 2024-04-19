@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Orthogonal.Common.Basic.PRNG;
 
-namespace Orthogonal.Common.Basic.UnitTests48;
+namespace Orthogonal.Common.Basic.UnitTests;
 
 [TestClass]
 public class RandLimitHistoryTests : FixtureBase

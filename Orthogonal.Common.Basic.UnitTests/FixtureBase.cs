@@ -3,7 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Orthogonal.Common.Basic.UnitTests48;
+namespace Orthogonal.Common.Basic.UnitTests;
 
 public class FixtureBase
 {

@@ -3,8 +3,8 @@
 	<PropertyGroup>
 		<TargetFrameworks>netstandard2.0;net462</TargetFrameworks>
 		<ApplicationIcon>App.ico</ApplicationIcon>
-		<Version>3.1.11</Version>
-    <InformationalVersion>2024-04-15 18:00 GMT+10</InformationalVersion>
+		<Version>3.2.0</Version>
+    <InformationalVersion>2024-04-20 07:38 GMT+10</InformationalVersion>
 		<Authors>Greg Keogh</Authors>
 		<Company>Orthogonal Programming</Company>
 		<Product>Orthogonal Public Library</Product>
@@ -13,7 +13,7 @@
 		<PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
 		<PackageProjectUrl></PackageProjectUrl>
 		<PackageTags>orthogonal</PackageTags>
-		<PackageReleaseNotes>DepScanner detects Framework project OutputType.</PackageReleaseNotes>
+		<PackageReleaseNotes>A single simple file cache class for strings remains.</PackageReleaseNotes>
 		<PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
 		<SignAssembly>true</SignAssembly>
 		<AssemblyOriginatorKeyFile>..\Orthogonal.Common.snk</AssemblyOriginatorKeyFile>
@@ -44,12 +44,6 @@
 			<Pack>True</Pack>
 			<PackagePath></PackagePath>
 		</None>
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="System.Text.Json">
-      <Version>6.0.7</Version>
-    </PackageReference>
   </ItemGroup>
   
 	<ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">

@@ -4,7 +4,7 @@ using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Orthogonal.Common.Basic.ID3;
 
-namespace Orthogonal.Common.Basic.UnitTests48;
+namespace Orthogonal.Common.Basic.UnitTests;
 
 [TestClass]
 public class ID3Tests : FixtureBase

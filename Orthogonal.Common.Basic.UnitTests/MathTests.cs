@@ -6,7 +6,7 @@ using System.Numerics;
 using System.Security.Cryptography;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Orthogonal.Common.Basic.UnitTests48;
+namespace Orthogonal.Common.Basic.UnitTests;
 
 [TestClass]
 public class MathTests : FixtureBase

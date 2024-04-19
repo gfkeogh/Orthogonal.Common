@@ -1,11 +1,19 @@
 ﻿using System;
 using System.IO;
-using System.Xml.Serialization;
 
 namespace Orthogonal.Common.Basic
 {
 	/// <summary>
-	/// A simple utility class that uses a temp folder as a cache for XML serialized objects.
+	/// <para>
+	/// A simple utility class that uses a temp folder as a cache for strings.
+	/// </para>
+	/// <para>
+	/// NOTE: Two versions of this class used to exist, one for objects serialized as
+	/// XML and one for JSON. Having this tiny library depend on a JSON library was a
+	/// heavyweight burder and caused version clases with calling apps, so this class
+	/// remains and it simply saves and restores plain strings. It's the callers job
+	/// to perform the serialization.
+	/// </para>
 	/// </summary>
 	/// <remarks>
 	/// This is a very simplistic class, created for internal use in a few projects. You would prefer
@@ -18,37 +26,43 @@ namespace Orthogonal.Common.Basic
 	public static class SimpleFileCache
 	{
 		/// <summary>
-		/// Puts an object into the cache.
+		/// Puts a string into the cache.
 		/// </summary>
-		/// <typeparam name="T">The type of object being stored.</typeparam>
-		/// <param name="key">The unique key that identifies an object in the cache.</param>
-		/// <param name="value">The object of type <typeparamref name="T"/> to be stored in the cache.</param>
-		public static void Put<T>(string key, T value) where T : class
+		/// <param name="key">The unique key that identifies the string in the cache.</param>
+		/// <param name="value">The string to be stored in the cache. A null value causes any
+		/// existing cached item with the key to be deleted.</param>
+		public static void Put(string key, string value)
 		{
-			var ser = new XmlSerializer(typeof(T));
-			using var stream = new FileStream(Path.Combine(CacheDir.FullName, key + ".xml"), FileMode.Create, FileAccess.Write);
-			ser.Serialize(stream, value);
+			string filename = Path.Combine(CacheDir.FullName, key + ".sertext");
+			if (value == null)
+			{
+				if (File.Exists(filename))
+				{
+					File.Delete(filename);
+				}
+			}
+			else
+			{
+				File.WriteAllText(filename, value);
+			}
 		}
 
 		/// <summary>
-		/// Attempts to get an object from the cache if it is not older than a specified expiry time in minutes.
+		/// Attempts to get a string from the cache if it is not older than a specified expiry time in minutes.
 		/// </summary>
-		/// <typeparam name="T">The type of object to be retrieved from the cache.</typeparam>
-		/// <param name="key">The unique key that identifies an object in the cache.</param>
-		/// <param name="expireMinutes">The expiry minits of the cached object. If the object has been in the
+		/// <param name="key">The unique key that identifies the string in the cache.</param>
+		/// <param name="expireMinutes">The expiry minutes of the cached object. If the object has been in the
 		/// cache for longer than the specified number of minutes then it is considered <i>expired</i>
 		/// and will not be retrieved.</param>
-		/// <returns>A object of type <typeparamref name="T"/> if it exists in the cache with the specified
-		/// <paramref name="key"/> and it was not cached more than <paramref name="expireMinutes"/> minutes ago.</returns>
-		public static T Get<T>(string key, int expireMinutes) where T : class
+		/// <returns>A string if it exists in the cache with the specified <paramref name="key"/> and it was not
+		/// cached more than <paramref name="expireMinutes"/> minutes ago.</returns>
+		public static string Get(string key, int expireMinutes)
 		{
-			string filename = Path.Combine(CacheDir.FullName, key + ".xml");
+			string filename = Path.Combine(CacheDir.FullName, key + ".sertext");
 			var info = new FileInfo(filename);
 			if (!info.Exists) return null;
-			if (DateTime.Now.Subtract(info.LastWriteTime).TotalMinutes > expireMinutes) return null;
-			var ser = new XmlSerializer(typeof(T));
-			using var stream = new FileStream(filename, FileMode.Open, FileAccess.Read);
-			return (T)ser.Deserialize(stream);
+			if (DateTime.UtcNow.Subtract(info.LastWriteTimeUtc).TotalMinutes > expireMinutes) return null;
+			return File.ReadAllText(filename);
 		}
 
 		static DirectoryInfo _cacheDir;

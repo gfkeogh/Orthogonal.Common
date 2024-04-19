@@ -4,7 +4,7 @@ using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Orthogonal.Common.Basic.DepScan;
 
-namespace Orthogonal.Common.Basic.UnitTests48;
+namespace Orthogonal.Common.Basic.UnitTests;
 
 [TestClass]
 public class DepScanTests : FixtureBase
@@ -16,6 +16,7 @@ public class DepScanTests : FixtureBase
 	/// projects and references.
 	/// </summary>
 	[TestMethod]
+	[Ignore("Nancy Street specific test")]
 	public void T010_Scan_Dump()
 	{
 		var scanner = new DepScanner(@"K:\dev_rcs\Carbon\");	// <========= POINT TO A FOLDER CONTAINING VS SOLUTIONS =========

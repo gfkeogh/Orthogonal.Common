@@ -37,7 +37,7 @@ namespace Orthogonal.Common.Basic
 		/// </remarks>
 		public static SimpleParse Parse(params string[] args)
 		{
-			static bool IsSwitch(string value) => SwitchReg.IsMatch(value) || value == "/?";
+			bool IsSwitch(string value) => SwitchReg.IsMatch(value) || value == "/?";
 			var result = new SimpleParse();
 			if (args == null) return result;
 			result.Positionals = args.TakeWhile(a => !IsSwitch(a)).ToArray();
