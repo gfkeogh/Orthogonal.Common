@@ -1,5 +1,4 @@
-﻿using System;
-using System.ComponentModel;
+﻿using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -7,61 +6,27 @@ using System.Linq;
 
 namespace Orthogonal.Common.Basic.DepScan
 {
-	[DisplayName("Visual Studio Solution Properties")]
-	public sealed class SolutionData
+	public class SolutionData
 	{
-		public SolutionData(FileInfo file, string? format, string? version, string? minVersion, string? vsVersion, SolProject[] projectRefs)
+		public SolutionData(long solutionId, FileInfo file, string? format, string? version, string? minVersion, string? vsVersion, IEnumerable<long> projectIds)
 		{
+			Id = solutionId;
 			File = file;
 			Format = format;
 			Version = version;
 			MinVersion = minVersion;
 			VsVersion = vsVersion;
-			ProjectRefs = projectRefs;
+			ProjectIds = projectIds.ToArray();
 		}
 
-		[Browsable(false)]
+		public long Id { get; }
 		public FileInfo File { get; }
-
-		[Category("Data")]
 		public string? Format { get; }
-
-		[Category("Data")]
 		public string? Version { get; }
-
-		[DisplayName("Minimum Version")]
-		[Category("Data")]
 		public string? MinVersion { get; }
-
-		[DisplayName("Visual Studio Version")]
-		[Category("Data")]
 		public string? VsVersion { get; }
+		public long[] ProjectIds { get; }
 
-		[Browsable(false)]
-		public SolProject[] ProjectRefs { get; }
-
-		[Browsable(false)]
-		public int Sid { get; } = Guid.NewGuid().GetHashCode();
-
-		[Browsable(false)]
-		public int SdkCount => ProjectRefs.Count(r => r.ProjectLink?.Sdk != null);
-
-		[DisplayName("File Name")]
-		[Category("File")]
-		public string FullName => File.FullName;
-
-		[DisplayName("Created UTC")]
-		[Category("File")]
-		public DateTime CreatedUTC => File.CreationTimeUtc;
-
-		[DisplayName("Modified UTC")]
-		[Category("File")]
-		public DateTime ModifiedUTC => File.LastWriteTimeUtc;
-
-		[DisplayName("File Bytes")]
-		[Category("File")]
-		public long Length => File.Length;
-
-		public override string ToString() => $"SolutionData({Sid:X8},{File.FullName},{ProjectRefs?.Length})";
+		public override string ToString() => $"SolutionData({Id:X16},{File.FullName})";
 	}
 }

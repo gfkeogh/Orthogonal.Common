@@ -1,50 +1,42 @@
 ﻿using System;
-using System.ComponentModel;
+using System.IO;
 
 #nullable enable
 
 namespace Orthogonal.Common.Basic.DepScan
 {
-	[DisplayName("Visual Studio Package or Reference Properties")]
-	public sealed class ReferenceData
+	public class ReferenceData
 	{
-		public ReferenceData(string packageName, Version version, bool isProjectRef, int depth)
+		public ReferenceData(long id, string name, string? version, string? culture, long? publicKeyToken, string? processorArchitecture, bool isPackage)
 		{
-			PackageName = packageName;
-			Version = version;
-			IsProjectRef = isProjectRef;
-			Depth = depth;
+			Id = id;
+			Name = name;
+			Version = Version.TryParse(version ?? "", out var v) ? v : null;
+			Culture = culture;
+			PublicKeyToken = publicKeyToken;
+			ProcessorArchitecture = processorArchitecture;
+			IsPackage = isPackage;
 		}
 
-		[Browsable(false)]
-		public int Rid { get; } = Guid.NewGuid().GetHashCode();
+		public long Id { get; }
+		public string Name { get; }
+		public Version? Version { get; }
+		public string? Culture { get; }
+		public long? PublicKeyToken { get; }
+		public string? ProcessorArchitecture { get; }
+		public string? HintPath { get; set; }
+		public FileInfo? HintFile { get; set; }
+		public bool IsPackage { get; set; }
 
-		[Browsable(false)]
-		public ReferenceData[]? Children { get; set; }
+		public string DisplayName
+		{
+			get
+			{
+				if (Version == null) return Name;
+				return Version.Revision <= 0 ? $"{Name} {Version.Major}.{Version.Minor}.{Version.Build}" : $"{Name} {Version}";
+			}
+		}
 
-		[DisplayName("Has Children")]
-		[Category("Data")]
-		public bool HasChildren => Children?.Length > 0;
-
-		[DisplayName("Error Message")]
-		[Category("Data")]
-		public string? Message { get; set; }
-
-		[Category("Data")]
-		public string Key => $"{PackageName} {Version}";
-
-		[Category("Data")]
-		public string PackageName { get; }
-
-		[Category("Data")]
-		public Version Version { get; }
-
-		[Category("Data")]
-		public bool IsProjectRef { get; }
-
-		[Browsable(false)]
-		public int Depth { get; }
-
-		public override string ToString() => $"({Rid:X8},{PackageName},{Version},{IsProjectRef})";
+		public override string ToString() => $"ReferenceData({Id:X16},{Name},{Version},{HintFile?.FullName})";
 	}
 }

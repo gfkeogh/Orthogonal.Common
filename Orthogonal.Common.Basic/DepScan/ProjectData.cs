@@ -1,110 +1,57 @@
 ﻿using System;
-using System.ComponentModel;
 using System.IO;
+using System.Linq;
 
 #nullable enable
 
 namespace Orthogonal.Common.Basic.DepScan
 {
-	[DisplayName("Visual Studio Project Properties")]
-	public sealed class ProjectData
+	public enum ProjectLanguage
 	{
-		public ProjectData(FileInfo file, string? sdk = null, Version? version = null, string? infoVer = null, string? outputType = null, string? company = null, string? description = null, string? authors = null, string? product = null, string? title = null, string? copyright = null, string? packReleaseNotes = null, string[]? tfms = null, byte[]? modulus = null)
+		CSharp,
+		VisualBasic,
+		FSharp
+	}
+
+	public class ProjectData
+	{
+		public ProjectData(long projectId, Guid type, ProjectLanguage language, string name, string relativePath, FileInfo? file)
 		{
+			Id = projectId;
+			Type = type;
+			Name = name;
+			RelativePath = relativePath;
 			File = file;
-			Sdk = sdk;
-			Version = version;
-			InfoVer = infoVer;
-			OutputType = outputType;
-			Company = company;
-			Description = description;
-			Authors = authors;
-			Product = product;
-			Title = title;
-			Copyright = copyright;
-			PackReleaseNotes = packReleaseNotes;
-			Tfms = tfms;
-			Modulus = modulus;
 		}
 
-		public ProjectData(FileInfo file)
-			: this(file, null, null, null, null, null, null, null, null, null) { }
+		public long Id { get; }
+		public Guid Type { get; }
+		public ProjectLanguage Language { get; }
+		public string Name { get; }
+		public string RelativePath { get; }
+		public string? Sdk { get; set; }
+		public string? Version { get; set; }
+		public string? InformationalVersion { get; set; }
+		public string? Company { get; set; }
+		public string? OutputType { get; set; }
+		public string? Description { get; set; }
+		public string? Authors { get; set; }
+		public string? Product { get; set; }
+		public string? Title { get; set; }
+		public string? Copyright { get; set; }
+		public string? PackageReleaseNotes { get; set; }
+		public bool SignAssembly { get; set; }
+		public string? AssemblyOriginatorKeyFile { get; set; }
+		public string? AssemblyName { get; set; }
+		public byte[]? Modulus { get; set; }
+		public string? DisplayModulus => Modulus == null ? null : string.Join("", Modulus.Select(b => b.ToString("X2")));
+		public string[]? TFMs { get; set; }
+		public string[]? Configurations { get; set; }
+		public FileInfo? File { get; }
+		public long[] ReferenceIds { get; set; } = Array.Empty<long>();
+		public long[] ProjRefIds { get; set; } = Array.Empty<long>();
+		public string SortKey => File?.FullName.ToUpperInvariant() ?? Name.ToUpperInvariant();
 
-		[Browsable(false)]
-		public int Pid { get; } = Guid.NewGuid().GetHashCode();
-
-		[Browsable(false)]
-		public ReferenceData[]? Refs { get; set; }
-
-		[Browsable(false)]
-		public bool HasRefs => Refs?.Length > 0;
-
-		[Category("Data")]
-		[DisplayName("TFM(s)")]
-		public string? ShowTfms => Tfms == null ? null : string.Join(";", Tfms);
-
-		[Browsable(false)]
-		public FileInfo File { get; }
-
-		[Category("Data")]
-		[DisplayName("SDK")]
-		public string? Sdk { get; }
-
-		[Category("Data")]
-		public Version? Version { get; }
-
-		[Category("Data")]
-		[DisplayName("Build Note")]
-		public string? InfoVer { get; }
-
-		[Category("Data")]
-		[DisplayName("Output Type")]
-		public string? OutputType { get; }
-
-		[Category("Data")]
-		public string? Company { get; }
-
-		[Category("Data")]
-		public string? Description { get; }
-
-		[Category("Data")]
-		public string? Authors { get; }
-
-		[Category("Data")]
-		public string? Product { get; }
-
-		[Category("Data")]
-		public string? Title { get; }
-
-		[Category("Data")]
-		public string? Copyright { get; }
-
-		[Category("Data")]
-		[DisplayName("Package Release Notes")]
-		public string? PackReleaseNotes { get; }
-
-		[Browsable(false)]
-		public string[]? Tfms { get; }
-
-		[Browsable(false)]
-		public byte[]? Modulus { get; }
-
-		[DisplayName("File Name")]
-		[Category("File")]
-		public string? FullName => File?.FullName;
-
-		[DisplayName("Created UTC")]
-		[Category("File")]
-		public DateTime? CreatedUTC => File?.CreationTimeUtc;
-
-		[DisplayName("Modified UTC")]
-		[Category("File")]
-		public DateTime? ModifiedUTC => File?.LastWriteTimeUtc;
-
-		[DisplayName("File Bytes")]
-		[Category("File")]
-		public long? Length => File?.Length;
-
-		public override string ToString() => $"ProjectData({Pid:X8},{File.FullName},{Refs?.Length})";
+		public override string ToString() => $"ProjectData({Id:X16},{Name},{File?.FullName})";
 	}
 }

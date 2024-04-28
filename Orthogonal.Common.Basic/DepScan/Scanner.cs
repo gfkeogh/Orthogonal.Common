@@ -1,0 +1,430 @@
+﻿using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Hashing;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Xml.Linq;
+
+#nullable enable
+
+namespace Orthogonal.Common.Basic.DepScan
+{
+	/// <summary>
+	/// A utility classes for developers to scan a folder for solution (*.sln) files and parse their contents
+	/// and then scan deeper into the child projects and the grandchildren library, package and project references
+	/// to build collections that can be used to generate cress-reference reports or displays.
+	/// </summary>
+	public sealed class Scanner
+	{
+		readonly DirectoryInfo _scandir;
+		readonly IProgress<string>? _progress;
+		ConcurrentBag<SolutionData>? solutionBag;
+		ConcurrentDictionary<long, ProjectData>? projectDict;
+		ConcurrentDictionary<long, ReferenceData>? referenceDict;
+		ConcurrentDictionary<long, ProjectRefData>? projrefDict;
+		Regex[]? ignoreRegs;
+
+		/// <summary>
+		/// Constructs a solution scanner.
+		/// </summary>
+		/// <param name="ScanDir">The base folder for scan processing.</param>
+		/// <param name="progress">An optional <see cref="Progress{T}"/> implementation to receive scan progress callbacks.</param>
+		/// <exception cref="ArgumentNullException">Thrown if <paramref name="ScanDir"/> is null.</exception>
+		/// <exception cref="DirectoryNotFoundException">Thrown if the <paramref name="ScanDir"/> does not exist.</exception>
+		public Scanner(DirectoryInfo ScanDir, IProgress<string>? progress = null)
+		{
+			_scandir = ScanDir ?? throw new ArgumentNullException(nameof(ScanDir));
+			if (!_scandir.Exists) throw new DirectoryNotFoundException(_scandir.FullName);
+			_progress = progress;
+		}
+
+		/// <summary>
+		/// Starts asynchronous recursive scan processing through the directory specified in the class constructor.
+		/// </summary>
+		/// <param name="cancelToken">An optional cancellation token to cancel scan processing.</param>
+		/// <param name="ignores">An optional array of values which will cause a solution or project file to be
+		/// skipped from scanning if the full path of the file contains any of the ignore strings (case insensitive).</param>
+		/// <returns>A Task whose asyncronous result contains the results of scan processing.</returns>
+		public async Task<ScanResult> ScanAsync(CancellationToken? cancelToken, string[]? ignores = null)
+		{
+			ignoreRegs = ignores?.Select(x => new Regex(Regex.Escape(x), RegexOptions.IgnoreCase)).ToArray();
+			var start = DateTime.Now;
+			var queue = new ConcurrentQueue<FileInfo>();
+			solutionBag = new ConcurrentBag<SolutionData>();
+			projectDict = new ConcurrentDictionary<long, ProjectData>();
+			referenceDict = new ConcurrentDictionary<long, ReferenceData>();
+			projrefDict = new ConcurrentDictionary<long, ProjectRefData>();
+			Send($"Start scan {_scandir.FullName}");
+			foreach (var file in _scandir.EnumerateFiles("*.sln", SearchOption.AllDirectories))
+			{
+				if (IsIgnored(file.FullName)) continue;
+				queue.Enqueue(file);
+			}
+			Send($"Solution count = {queue.Count}");
+			if (queue.Count > 0)
+			{
+				int pullercount = Math.Min(queue.Count, Math.Min(4, Environment.ProcessorCount));
+				Send($"Puller count = {pullercount} [{Environment.ProcessorCount}]");
+				var pullers = Enumerable.Range(1, pullercount).Select(seq => QueuePuller(seq, queue, cancelToken));
+				await Task.WhenAll(pullers);
+				double secs = DateTime.Now.Subtract(start).TotalSeconds;
+			}
+			;
+			var result = new ScanResult(
+				solutionBag.OrderBy(s => s.File.FullName.ToUpperInvariant()).ToArray(),
+				projectDict.Values.OrderBy(p => p.SortKey).ToArray(),
+				referenceDict.Values.OrderBy(r => r.Name.ToUpperInvariant()).ToArray(),
+				projrefDict.Values.OrderBy(pr => pr.IncFile != null ? Path.GetFileNameWithoutExtension(pr.IncFile.Name) : pr.Name ?? pr.Include).ToArray(),
+				DateTime.Now.Subtract(start)
+			);
+			Send($"Scan complete [{result.Elapsed.TotalSeconds:F1}]");
+			return result;
+		}
+
+		/// <summary>
+		/// A consumer task that 'pulls' solution files from a thread safe queue for scanning.
+		/// This method may called from multiple overlapping threads.
+		/// </summary>
+		async Task QueuePuller(int id, ConcurrentQueue<FileInfo> queue, CancellationToken? cancelToken)
+		{
+			var token = cancelToken ?? CancellationToken.None;
+			while (queue.TryDequeue(out var file))
+			{
+				try
+				{
+					Send($"{id} Solution {file.FullName}");
+					await SolutionFileToData(id, file);
+				}
+				catch (OperationCanceledException canex)
+				{
+					Send($"{id} {canex.Message}");
+					break;
+				}
+				catch (Exception ex)
+				{
+					Send($"{id} {ex.Message}");
+				}
+			}
+		}
+
+		static readonly Guid[] CsprojTypes = new Guid[]
+		{
+			new Guid("9A19103F-16F7-4668-BE54-9A1E7A4F7556"),
+			new Guid("FAE04EC0-301F-11D3-BF4B-00C04F79EFBC")
+		};
+
+		/// <summary>
+		/// Scans down through one solution file.
+		/// </summary>
+		async Task SolutionFileToData(int id, FileInfo solfile)
+		{
+			var pidlist = new List<long>();
+			long solutionId = Hash(solfile.FullName.ToUpperInvariant());
+			string? format = null;
+			string? version = null;
+			string? minversion = null;
+			string? vsversion = null;
+			using var reader = new StreamReader(solfile.FullName);
+			string? line = await reader.ReadLineAsync();
+			while (line != null)
+			{
+				var m = Regex.Match(line, @"Format Version (.+)");
+				if (m.Success)
+				{
+					format = m.Groups[1].Value;
+				}
+				m = Regex.Match(line, @"VisualStudioVersion = (.+)");
+				if (m.Success)
+				{
+					version = m.Groups[1].Value;
+				}
+				m = Regex.Match(line, @"MinimumVisualStudioVersion = (.+)");
+				if (m.Success)
+				{
+					minversion = m.Groups[1].Value;
+				}
+				m = Regex.Match(line, @"Visual Studio Version (.+)");
+				if (m.Success)
+				{
+					vsversion = m.Groups[1].Value;
+				}
+				m = Regex.Match(line, "\\(\"{(.+)}\"\\) = \"(.+?)\", \"(.+?)\"");
+				if (m.Success)
+				{
+					var projType = Guid.Parse(m.Groups[1].Value);
+					string projName = m.Groups[2].Value;
+					string projRelPath = m.Groups[3].Value;
+					// Note that this utility only scans C# project files at the moment.
+					if (CsprojTypes.Contains(projType))
+					{
+						string projFullRelPath = Path.Combine(solfile.DirectoryName!, projRelPath);
+						var projfile = new FileInfo(projFullRelPath);
+						Send($"{id} Project {projfile.FullName}");
+						long projectId = projfile.Exists ? Hash(projfile.FullName.ToUpperInvariant()) : Guid.NewGuid().GetHashCode() /* #### 32-bit */;
+						pidlist.Add(projectId);
+						// Guard against scanning the same project more than once.
+						if (!projectDict!.ContainsKey(projectId))
+						{
+							var proj = new ProjectData(projectId, projType, ProjectLanguage.CSharp, projName, projRelPath, projfile.Exists ? projfile : null);
+							projectDict[projectId] = proj;
+							await ScanCSProject(id, proj);
+						}
+					}
+				}
+				line = await reader.ReadLineAsync();
+			}
+			var soldata = new SolutionData(solutionId, solfile, format, version, minversion, vsversion, pidlist);
+			solutionBag!.Add(soldata);
+		}
+
+		/// <summary>
+		/// Scans down through one project.
+		/// </summary>
+		async Task ScanCSProject(int id, ProjectData projdata)
+		{
+			if (projdata.File == null) return;
+			if (IsIgnored(projdata.File.FullName)) return;
+			var doc = XDocument.Load(projdata.File.FullName);
+			var sdk = (string?)doc.Root!.Attribute("Sdk");
+			if (sdk == null)
+			{
+				ParseCSFrameworkProject(id, projdata, doc);
+			}
+			else
+			{
+				projdata.Sdk = sdk;
+				ParseCSSdkProject(id, projdata, doc);
+			}
+			await Task.CompletedTask;   //####
+		}
+
+		bool IsIgnored(string value) => ignoreRegs?.Length > 0 && ignoreRegs.Any(reg => reg.IsMatch(value));
+
+		/// <summary>
+		/// Parses the contents of a .NET Framework legacy poject file.
+		/// </summary>
+		void ParseCSFrameworkProject(int _, ProjectData projdata, XDocument doc)
+		{
+			XNamespace ns = doc.Root!.GetDefaultNamespace();
+			var props = doc.Root!.Elements(ns + "PropertyGroup").SelectMany(e => e.Elements()).ToLookup(e => e.Name.LocalName, e => e.Value);
+			string? GetProp(string name) => props!.FirstOrDefault(x => x.Key == name)?.First();
+			string? tfm = GetProp("TargetFrameworkVersion");
+			projdata.TFMs = tfm == null ? null : new string[] { tfm };
+			projdata.OutputType = GetProp("OutputType");
+			projdata.AssemblyName = GetProp("AssemblyName");
+			//~~~~~~~~~~~~~~~~~~~
+			// Direct references.
+			//~~~~~~~~~~~~~~~~~~~
+			var ridlist = new List<long>();
+			var references = doc.Root!.Elements(ns + "ItemGroup").SelectMany(e => e.Elements(ns + "Reference")).ToArray();
+			foreach (XElement reference in references)
+			{
+				string asmver = (string)reference.Attribute("Include");
+				string name = SplitAsmVersion(asmver, out var version, out var culture, out var token, out var processor);
+				long rid = Hash($"{name}+{version}+{culture}+{token}+{processor}".ToUpperInvariant());
+				ridlist.Add(rid);
+				if (!referenceDict!.ContainsKey(rid))
+				{
+					var refdata = new ReferenceData(rid, name, version, culture, token, processor, false);
+					refdata.HintPath = (string?)reference.Element(ns + "HintPath");
+					if (refdata.HintPath != null && projdata.File != null)
+					{
+						string hintfull = Path.Combine(projdata.File.DirectoryName, refdata.HintPath);
+						var hintfile = new FileInfo(hintfull);
+						if (hintfile.Exists)
+						{
+							refdata.HintFile = hintfile;
+						}
+					}
+					referenceDict[rid] = refdata;
+				}
+			}
+			projdata.ReferenceIds = ridlist.ToArray();
+			//~~~~~~~~~~~~~~~~~~~~
+			// Project references.
+			//~~~~~~~~~~~~~~~~~~~~
+			var pridlist = new List<long>();
+			var projrefs = doc.Root!.Elements(ns + "ItemGroup").SelectMany(e => e.Elements(ns + "ProjectReference")).ToArray();
+			foreach (XElement projref in projrefs)
+			{
+				string inc = (string)projref.Attribute("Include");
+				string name = (string)projref.Element(ns + "Name");
+				long? prid = null;
+				FileInfo? incfile = null;
+				string? sdk = null;
+				if (projdata.File != null)
+				{
+					string incname = Path.Combine(projdata.File.DirectoryName, inc);
+					var testfile = new FileInfo(incname);
+					if (testfile.Exists)
+					{
+						incfile = testfile;
+						prid = Hash(testfile.FullName.ToUpperInvariant());
+						sdk = GetSdk(incfile);
+					}
+				}
+
+				prid ??= Hash(name.ToUpperInvariant());     // Fallback hash of the Include Name 
+				pridlist.Add(prid.Value);
+				if (!projrefDict!.ContainsKey(prid.Value))
+				{
+					var prdata = new ProjectRefData(prid.Value, name, inc);
+					prdata.IncFile = incfile;
+					prdata.Sdk = sdk;
+					projrefDict[prid.Value] = prdata;
+				}
+			}
+			projdata.ProjRefIds = pridlist.ToArray();
+		}
+
+		string? GetSdk(FileInfo file)
+		{
+			try
+			{
+				using var reader = new StreamReader(file.FullName);
+				string? line = reader.ReadLine();
+				if (line == null) return null;
+				var m = Regex.Match(line, @"Sdk=""(.+)""");
+				if (m.Success) return m.Groups[1].Value;
+			}
+			catch { }
+			return null;
+		}
+
+		/// <summary>
+		/// Parses the contents of a modern Sdk format project file.
+		/// </summary>
+		void ParseCSSdkProject(int _, ProjectData projdata, XDocument doc)
+		{
+			var root = doc.Root!;
+			var propmap = root.Elements("PropertyGroup").SelectMany(e => e.Elements()).ToLookup(p => p.Name, p => p.Value);
+			string? GetProp(string name) => propmap!.FirstOrDefault(x => x.Key == name)?.First();
+			projdata.Version = GetProp("Version");
+			projdata.InformationalVersion = GetProp("InformationalVersion");
+			projdata.Company = GetProp("Company");
+			projdata.OutputType = GetProp("OutputType");
+			projdata.Description = GetProp("Description");
+			projdata.Authors = GetProp("Authors");
+			projdata.Product = GetProp("Product");
+			projdata.Title = GetProp("Title");
+			projdata.Copyright = GetProp("Copyright");
+			projdata.AssemblyName = GetProp("AssemblyName");
+			projdata.PackageReleaseNotes = GetProp("PackageReleaseNotes");
+			projdata.SignAssembly = bool.TryParse(GetProp("SignAssembly"), out bool sign) && sign;
+			projdata.AssemblyOriginatorKeyFile = GetProp("AssemblyOriginatorKeyFile");
+			if (projdata.SignAssembly && projdata.AssemblyOriginatorKeyFile != null)
+			{
+				var signfile = new FileInfo(Path.Combine(projdata.File!.DirectoryName, projdata.AssemblyOriginatorKeyFile));
+				if (signfile.Exists)
+				{
+					var rsa = new RSACryptoServiceProvider();
+					rsa.ImportCspBlob(File.ReadAllBytes(signfile.FullName));
+					var rsaparams = rsa.ExportParameters(false);
+					projdata.Modulus = new byte[8];
+					Buffer.BlockCopy(rsaparams.Modulus!, 0, projdata.Modulus, 0, projdata.Modulus.Length);
+				}
+			}
+			var tf = GetProp("TargetFramework");
+			if (tf != null)
+			{
+				projdata.TFMs = new string[] { tf };
+			}
+			else
+			{
+				var tfs = GetProp("TargetFrameworks");
+				if (tfs != null)
+				{
+					projdata.TFMs = tfs.Split(';');
+				}
+			}
+			var configs = GetProp("Configurations");
+			if (configs != null)
+			{
+				projdata.Configurations = configs.Split(';');
+			}
+
+			//~~~~~~~~~~~~~~~~~~~~
+			// Library references.
+			//~~~~~~~~~~~~~~~~~~~~
+			var ridlist = new List<long>();
+			foreach (var pr in root.Descendants("PackageReference"))
+			{
+				string name = (string)pr.Attribute("Include");
+				string version = (string)pr.Attribute("Version");
+				long rid = Hash($"{name}+{version}".ToUpperInvariant());
+				ridlist.Add(rid);
+				if (!referenceDict!.ContainsKey(rid))
+				{
+					var refdata = new ReferenceData(rid, name, version, null, null, null, true);
+					referenceDict![rid] = refdata;
+				}
+			}
+			projdata.ReferenceIds = ridlist.ToArray();
+			//~~~~~~~~~~~~~~~~~~~~
+			// Project references.
+			//~~~~~~~~~~~~~~~~~~~~
+			var pridlist = new List<long>();
+			foreach (var pr in root.Descendants("ProjectReference"))
+			{
+				string inc = (string)pr.Attribute("Include");
+				long? prid = null;
+				FileInfo? incfile = null;
+				string? sdk = null;
+				if (projdata.File != null)
+				{
+					string incname = Path.Combine(projdata.File.DirectoryName, inc);
+					var testfile = new FileInfo(incname);
+					if (testfile.Exists)
+					{
+						incfile = testfile;
+						prid = Hash(testfile.FullName.ToUpperInvariant());
+						sdk = GetSdk(incfile);
+					}
+				}
+				prid ??= Hash(inc);     // Fallback hash of the raw Include string
+				pridlist.Add(prid.Value);
+				if (!projrefDict!.ContainsKey(prid.Value))
+				{
+					var prdata = new ProjectRefData(prid.Value, null, inc);
+					prdata.IncFile = incfile;
+					prdata.Sdk = sdk;
+					projrefDict[prid.Value] = prdata;
+				}
+			}
+			projdata.ProjRefIds = pridlist.ToArray();
+		}
+
+		/// <summary>
+		/// <para>
+		/// Parses the values out of an assembly long name string like the following sample.
+		/// </para>
+		/// <para>
+		/// <code>SecTiers.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=df37a9299e8b2f42, processorArchitecture=MSIL</code>
+		/// </para>
+		/// </summary>
+		static string SplitAsmVersion(string value, out string? version, out string? culture, out long? publicKeyToken, out string? processorArchitecture)
+		{
+			string name = value.Split(',').First();
+			string?[] vals = Regex.Matches(value, @"\w+=(.+?),").Cast<Match>().Select(r => Reduce(r.Groups[1].Value)).ToArray();
+			string? stoken = vals.ElementAtOrDefault(2);
+			long? pktoken = stoken == null ? (long?)null : Convert.ToInt64(stoken, 16);
+			version = vals.ElementAtOrDefault(0);
+			culture = vals.ElementAtOrDefault(1);
+			publicKeyToken = pktoken;
+			processorArchitecture = vals.ElementAtOrDefault(3);
+			return name;
+		}
+
+		static string? Reduce(string? value) => string.IsNullOrEmpty(value) ? null : value;
+
+		static long Hash(string s) => (long)XxHash64.HashToUInt64(Encoding.UTF8.GetBytes(s));
+
+		void Send(string message) => _progress?.Report($"{DateTime.Now:HH:mm:ss.fff} {Environment.CurrentManagedThreadId,2} {message}");
+	}
+}
