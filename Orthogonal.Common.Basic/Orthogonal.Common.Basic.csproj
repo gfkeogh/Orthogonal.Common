@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>netstandard2.0;net462</TargetFrameworks>
+		<TargetFrameworks>netstandard2.0;net472</TargetFrameworks>
 		<Version>3.2.1</Version>
     <InformationalVersion>2024-04-29 08:29 GMT+10</InformationalVersion>
 		<Authors>Greg Keogh</Authors>
