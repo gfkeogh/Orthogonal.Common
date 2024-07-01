@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Hashing;
 using System.Linq;
@@ -29,6 +30,7 @@ namespace Orthogonal.Common.Basic.DepScan
 		ConcurrentDictionary<long, ReferenceData>? referenceDict;
 		ConcurrentDictionary<long, ProjectRefData>? projrefDict;
 		Regex[]? ignoreRegs;
+		Dictionary<string, XElement>? propsMap;
 
 		/// <summary>
 		/// Constructs a solution scanner.
@@ -61,6 +63,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			referenceDict = new ConcurrentDictionary<long, ReferenceData>();
 			projrefDict = new ConcurrentDictionary<long, ProjectRefData>();
 			Send($"Start scan {_scandir.FullName}");
+			propsMap = _scandir.EnumerateFiles("Directory.Build.props", SearchOption.AllDirectories).ToDictionary(f => f.FullName.ToUpperInvariant(), f => XElement.Parse(File.ReadAllText(f.FullName)));
 			foreach (var file in _scandir.EnumerateFiles("*.sln", SearchOption.AllDirectories))
 			{
 				if (IsIgnored(file.FullName)) continue;
@@ -69,13 +72,12 @@ namespace Orthogonal.Common.Basic.DepScan
 			Send($"Solution count = {queue.Count}");
 			if (queue.Count > 0)
 			{
-				int pullercount = Math.Min(queue.Count, Math.Min(4, Environment.ProcessorCount));
+				int pullercount = 1;// Math.Min(queue.Count, Math.Min(4, Environment.ProcessorCount));
 				Send($"Puller count = {pullercount} [{Environment.ProcessorCount}]");
 				var pullers = Enumerable.Range(1, pullercount).Select(seq => QueuePuller(seq, queue, cancelToken));
 				await Task.WhenAll(pullers);
 				double secs = DateTime.Now.Subtract(start).TotalSeconds;
 			}
-			;
 			var result = new ScanResult(
 				solutionBag.OrderBy(s => s.File.FullName.ToUpperInvariant()).ToArray(),
 				projectDict.Values.OrderBy(p => p.SortKey).ToArray(),
@@ -207,7 +209,7 @@ namespace Orthogonal.Common.Basic.DepScan
 		bool IsIgnored(string value) => ignoreRegs?.Length > 0 && ignoreRegs.Any(reg => reg.IsMatch(value));
 
 		/// <summary>
-		/// Parses the contents of a .NET Framework legacy poject file.
+		/// Parses the contents of a .NET Framework legacy project file.
 		/// </summary>
 		void ParseCSFrameworkProject(int _, ProjectData projdata, XDocument doc)
 		{
@@ -297,27 +299,70 @@ namespace Orthogonal.Common.Basic.DepScan
 			return null;
 		}
 
+		void LookupToData(ProjectData projdata, ILookup<string, string> lookup)
+		{
+			string? GetProp(string name) => lookup!.FirstOrDefault(x => x.Key == name)?.First();
+			projdata.Version ??= GetProp("Version");
+			projdata.InformationalVersion ??= GetProp("InformationalVersion");
+			projdata.Company ??= GetProp("Company");
+			projdata.OutputType ??= GetProp("OutputType");
+			projdata.Description ??= GetProp("Description");
+			projdata.Authors ??= GetProp("Authors");
+			projdata.Product ??= GetProp("Product");
+			projdata.Title ??= GetProp("Title");
+			projdata.Copyright ??= GetProp("Copyright");
+			projdata.AssemblyName ??= GetProp("AssemblyName");
+			projdata.PackageReleaseNotes ??= GetProp("PackageReleaseNotes");
+			projdata.SignAssembly = bool.TryParse(GetProp("SignAssembly"), out bool sign) && sign;
+			projdata.AssemblyOriginatorKeyFile ??= GetProp("AssemblyOriginatorKeyFile");
+			var tf = GetProp("TargetFramework");
+			if (tf != null)
+			{
+				projdata.TFMs ??= new string[] { tf };
+			}
+			else
+			{
+				var tfs = GetProp("TargetFrameworks");
+				if (tfs != null)
+				{
+					projdata.TFMs ??= tfs.Split(';');
+				}
+			}
+			var configs = GetProp("Configurations");
+			if (configs != null)
+			{
+				projdata.Configurations = configs.Split(';');
+			}
+		}
+
 		/// <summary>
 		/// Parses the contents of a modern Sdk format project file.
 		/// </summary>
 		void ParseCSSdkProject(int _, ProjectData projdata, XDocument doc)
 		{
+			// Enhancement in July 2024. A search must be made back up the project file's
+			// directory tree for a the first 'Directory.Build.props' file, which must be
+			// parsed to provide the defaults before the project file is parsed for the
+			// override values.
+			if (projdata.File != null)
+			{
+				XElement? props = null;
+				DirectoryInfo dir = projdata.File.Directory;
+				while (dir != null && props == null)
+				{
+					string propKey = Path.Combine(dir.FullName, "Directory.Build.props").ToUpperInvariant();
+					if (propsMap!.TryGetValue(propKey, out props))
+					{
+						var map = props.Element("PropertyGroup").Elements().ToLookup(x => x.Name.LocalName, x => x.Value);
+						LookupToData(projdata, map);
+						Trace.WriteLine(propKey);
+					}
+					dir = dir.Parent;
+				}
+			}
 			var root = doc.Root!;
-			var propmap = root.Elements("PropertyGroup").SelectMany(e => e.Elements()).ToLookup(p => p.Name, p => p.Value);
-			string? GetProp(string name) => propmap!.FirstOrDefault(x => x.Key == name)?.First();
-			projdata.Version = GetProp("Version");
-			projdata.InformationalVersion = GetProp("InformationalVersion");
-			projdata.Company = GetProp("Company");
-			projdata.OutputType = GetProp("OutputType");
-			projdata.Description = GetProp("Description");
-			projdata.Authors = GetProp("Authors");
-			projdata.Product = GetProp("Product");
-			projdata.Title = GetProp("Title");
-			projdata.Copyright = GetProp("Copyright");
-			projdata.AssemblyName = GetProp("AssemblyName");
-			projdata.PackageReleaseNotes = GetProp("PackageReleaseNotes");
-			projdata.SignAssembly = bool.TryParse(GetProp("SignAssembly"), out bool sign) && sign;
-			projdata.AssemblyOriginatorKeyFile = GetProp("AssemblyOriginatorKeyFile");
+			var propmap = root.Elements("PropertyGroup").SelectMany(e => e.Elements()).ToLookup(p => p.Name.LocalName, p => p.Value);
+			LookupToData(projdata, propmap);
 			if (projdata.SignAssembly && projdata.AssemblyOriginatorKeyFile != null)
 			{
 				var signfile = new FileInfo(Path.Combine(projdata.File!.DirectoryName, projdata.AssemblyOriginatorKeyFile));
@@ -329,24 +374,6 @@ namespace Orthogonal.Common.Basic.DepScan
 					projdata.Modulus = new byte[8];
 					Buffer.BlockCopy(rsaparams.Modulus!, 0, projdata.Modulus, 0, projdata.Modulus.Length);
 				}
-			}
-			var tf = GetProp("TargetFramework");
-			if (tf != null)
-			{
-				projdata.TFMs = new string[] { tf };
-			}
-			else
-			{
-				var tfs = GetProp("TargetFrameworks");
-				if (tfs != null)
-				{
-					projdata.TFMs = tfs.Split(';');
-				}
-			}
-			var configs = GetProp("Configurations");
-			if (configs != null)
-			{
-				projdata.Configurations = configs.Split(';');
 			}
 
 			//~~~~~~~~~~~~~~~~~~~~
