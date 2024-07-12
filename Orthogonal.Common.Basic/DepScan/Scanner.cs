@@ -233,8 +233,10 @@ namespace Orthogonal.Common.Basic.DepScan
 				ridlist.Add(rid);
 				if (!referenceDict!.ContainsKey(rid))
 				{
-					var refdata = new ReferenceData(rid, name, version, culture, token, processor, false);
-					refdata.HintPath = (string?)reference.Element(ns + "HintPath");
+					var refdata = new ReferenceData(rid, name, version, culture, token, processor, false)
+					{
+						HintPath = (string?)reference.Element(ns + "HintPath")
+					};
 					if (refdata.HintPath != null && projdata.File != null)
 					{
 						string hintfull = Path.Combine(projdata.File.DirectoryName, refdata.HintPath);
@@ -248,6 +250,9 @@ namespace Orthogonal.Common.Basic.DepScan
 				}
 			}
 			projdata.ReferenceIds = ridlist.ToArray();
+			projdata.HasWPF = references.Any(r => r.Attribute("Include")?.Value.Contains("WindowsBase") == true);
+			projdata.HasWinForms = references.Any(r => r.Attribute("Include")?.Value.Contains("System.Windows.Forms") == true);
+			projdata.HasLog4net = references.Any(r => r.Attribute("Include")?.Value.Contains("log4net") == true);
 			//~~~~~~~~~~~~~~~~~~~~
 			// Project references.
 			//~~~~~~~~~~~~~~~~~~~~
@@ -276,9 +281,11 @@ namespace Orthogonal.Common.Basic.DepScan
 				pridlist.Add(prid.Value);
 				if (!projrefDict!.ContainsKey(prid.Value))
 				{
-					var prdata = new ProjectRefData(prid.Value, name, inc);
-					prdata.IncFile = incfile;
-					prdata.Sdk = sdk;
+					var prdata = new ProjectRefData(prid.Value, name, inc)
+					{
+						IncFile = incfile,
+						Sdk = sdk
+					};
 					projrefDict[prid.Value] = prdata;
 				}
 			}
@@ -302,6 +309,11 @@ namespace Orthogonal.Common.Basic.DepScan
 		void LookupToData(ProjectData projdata, ILookup<string, string> lookup)
 		{
 			string? GetProp(string name) => lookup!.FirstOrDefault(x => x.Key == name)?.First();
+			bool? GetBool(string name)
+			{
+				string? value = GetProp(name);
+				return value == null ? (bool?)null : bool.TryParse(value, out bool b) ? b : (bool?)null;
+			}
 			projdata.Version ??= GetProp("Version");
 			projdata.InformationalVersion ??= GetProp("InformationalVersion");
 			projdata.Company ??= GetProp("Company");
@@ -313,7 +325,9 @@ namespace Orthogonal.Common.Basic.DepScan
 			projdata.Copyright ??= GetProp("Copyright");
 			projdata.AssemblyName ??= GetProp("AssemblyName");
 			projdata.PackageReleaseNotes ??= GetProp("PackageReleaseNotes");
-			projdata.SignAssembly = bool.TryParse(GetProp("SignAssembly"), out bool sign) && sign;
+			projdata.SignAssembly = GetBool("SignAssembly") ?? false;
+			projdata.HasWPF = GetBool("UseWPF") ?? false;
+			projdata.HasWinForms = GetBool("UseWindowsForms") ?? false;
 			projdata.AssemblyOriginatorKeyFile ??= GetProp("AssemblyOriginatorKeyFile");
 			var tf = GetProp("TargetFramework");
 			if (tf != null)
@@ -363,7 +377,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			var root = doc.Root!;
 			var propmap = root.Elements("PropertyGroup").SelectMany(e => e.Elements()).ToLookup(p => p.Name.LocalName, p => p.Value);
 			LookupToData(projdata, propmap);
-			if (projdata.SignAssembly && projdata.AssemblyOriginatorKeyFile != null)
+			if (projdata.SignAssembly == true && projdata.AssemblyOriginatorKeyFile != null)
 			{
 				var signfile = new FileInfo(Path.Combine(projdata.File!.DirectoryName, projdata.AssemblyOriginatorKeyFile));
 				if (signfile.Exists)
@@ -380,19 +394,19 @@ namespace Orthogonal.Common.Basic.DepScan
 			// Library references.
 			//~~~~~~~~~~~~~~~~~~~~
 			var ridlist = new List<long>();
-			foreach (var pr in root.Descendants("PackageReference"))
+			var reftups = root.Descendants("PackageReference").Select(e => new { Name = (string)e.Attribute("Include"), Version = (string)e.Attribute("Version") });
+			foreach (var tup in reftups)
 			{
-				string name = (string)pr.Attribute("Include");
-				string version = (string)pr.Attribute("Version");
-				long rid = Hash($"{name}+{version}".ToUpperInvariant());
+				long rid = Hash($"{tup.Name}+{tup.Version}".ToUpperInvariant());
 				ridlist.Add(rid);
 				if (!referenceDict!.ContainsKey(rid))
 				{
-					var refdata = new ReferenceData(rid, name, version, null, null, null, true);
+					var refdata = new ReferenceData(rid, tup.Name, tup.Version, null, null, null, true);
 					referenceDict![rid] = refdata;
 				}
 			}
 			projdata.ReferenceIds = ridlist.ToArray();
+			projdata.HasLog4net = reftups.Any(t => t.Name.Contains("log4net"));
 			//~~~~~~~~~~~~~~~~~~~~
 			// Project references.
 			//~~~~~~~~~~~~~~~~~~~~
@@ -418,9 +432,11 @@ namespace Orthogonal.Common.Basic.DepScan
 				pridlist.Add(prid.Value);
 				if (!projrefDict!.ContainsKey(prid.Value))
 				{
-					var prdata = new ProjectRefData(prid.Value, null, inc);
-					prdata.IncFile = incfile;
-					prdata.Sdk = sdk;
+					var prdata = new ProjectRefData(prid.Value, null, inc)
+					{
+						IncFile = incfile,
+						Sdk = sdk
+					};
 					projrefDict[prid.Value] = prdata;
 				}
 			}

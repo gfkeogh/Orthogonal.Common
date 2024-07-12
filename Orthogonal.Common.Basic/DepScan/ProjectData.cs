@@ -19,6 +19,7 @@ namespace Orthogonal.Common.Basic.DepScan
 		{
 			Id = projectId;
 			Type = type;
+			Language = language;
 			Name = name;
 			RelativePath = relativePath;
 			File = file;
@@ -41,6 +42,9 @@ namespace Orthogonal.Common.Basic.DepScan
 		public string? Copyright { get; set; }
 		public string? PackageReleaseNotes { get; set; }
 		public bool SignAssembly { get; set; }
+		public bool HasWPF { get; set; }
+		public bool HasWinForms { get; set; }
+		public bool HasLog4net { get; set; }
 		public string? AssemblyOriginatorKeyFile { get; set; }
 		public string? AssemblyName { get; set; }
 		public byte[]? Modulus { get; set; }
