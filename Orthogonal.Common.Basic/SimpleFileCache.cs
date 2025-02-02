@@ -10,7 +10,7 @@ namespace Orthogonal.Common.Basic
 	/// <para>
 	/// NOTE: Two versions of this class used to exist, one for objects serialized as
 	/// XML and one for JSON. Having this tiny library depend on a JSON library was a
-	/// heavyweight burder and caused version clases with calling apps, so this class
+	/// heavyweight burder and caused version clashes with calling apps, so this class
 	/// remains and it simply saves and restores plain strings. It's the callers job
 	/// to perform the serialization.
 	/// </para>
@@ -20,8 +20,6 @@ namespace Orthogonal.Common.Basic
 	/// to find a professional implementation of a caching algorithm. As a challenge, you could
 	/// derive a suitable class from the abstract <c>System.Runtime.Caching.ObjectCache</c> class
 	/// (although there are a lot of methods to override, so it could be hard work).
-	/// Note also that this class uses XML serialization, which can crash if the object being
-	/// processed is a graph of objects that contains circular references.
 	/// </remarks>
 	public static class SimpleFileCache
 	{

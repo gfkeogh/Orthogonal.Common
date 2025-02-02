@@ -212,7 +212,7 @@ namespace Orthogonal.Common.Basic
 		}
 
 		/// <summary>
-		/// Converts a string into a nicely formatted string whre leading and trailing characters of a maximum length
+		/// Converts a string into a nicely formatted string where leading and trailing characters of a maximum length
 		/// are displayed, but excess middle charactes are replaced with a count placeholder. It therefore displays a
 		/// <i>sample</i> of a string of arbitrary length. The middle truncation is skipped if it is less than 8 characters long.
 		/// </summary>

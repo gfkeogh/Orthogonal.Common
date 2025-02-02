@@ -13,7 +13,7 @@ namespace Orthogonal.Common.Basic.PRNG
 	/// This class is included in the library for historical reference. In 1988 it demonstrated the innovative
 	/// technique of combining LGCs with different periods to create a maximal combined generator. Unfortunately,
 	/// the internal state is a (large) subset of all possible positive Int32 values, so it generates uniform
-	/// random numbers that cannot generate all possible 32-bit integer values through the standard
+	/// random numbers that cannot generate all possible 32-bit integer values like the standard
 	/// <see cref="System.Random.Next()"/> method. See the following notes. The class should not be used in practise
 	/// because modern efficient and better behaved replacements are available.
 	/// </para>

@@ -175,7 +175,7 @@ namespace Orthogonal.Common.Basic.DepScan
 						{
 							var proj = new ProjectData(projectId, projType, ProjectLanguage.CSharp, projName, projRelPath, projfile.Exists ? projfile : null);
 							projectDict[projectId] = proj;
-							await ScanCSProject(id, proj);
+							await ScanCSProject(id, proj, solfile);
 						}
 					}
 				}
@@ -188,7 +188,7 @@ namespace Orthogonal.Common.Basic.DepScan
 		/// <summary>
 		/// Scans down through one project.
 		/// </summary>
-		async Task ScanCSProject(int id, ProjectData projdata)
+		async Task ScanCSProject(int id, ProjectData projdata, FileInfo solfile)
 		{
 			if (projdata.File == null) return;
 			if (IsIgnored(projdata.File.FullName)) return;
@@ -196,12 +196,12 @@ namespace Orthogonal.Common.Basic.DepScan
 			var sdk = (string?)doc.Root!.Attribute("Sdk");
 			if (sdk == null)
 			{
-				ParseCSFrameworkProject(id, projdata, doc);
+				ParseCSFrameworkProject(id, projdata, doc, solfile);
 			}
 			else
 			{
 				projdata.Sdk = sdk;
-				ParseCSSdkProject(id, projdata, doc);
+				ParseCSSdkProject(id, projdata, doc, solfile);
 			}
 			await Task.CompletedTask;   //####
 		}
@@ -211,10 +211,19 @@ namespace Orthogonal.Common.Basic.DepScan
 		/// <summary>
 		/// Parses the contents of a .NET Framework legacy project file.
 		/// </summary>
-		void ParseCSFrameworkProject(int _, ProjectData projdata, XDocument doc)
+		void ParseCSFrameworkProject(int _, ProjectData projdata, XDocument doc, FileInfo solfile)
 		{
 			XNamespace ns = doc.Root!.GetDefaultNamespace();
 			var props = doc.Root!.Elements(ns + "PropertyGroup").SelectMany(e => e.Elements()).ToLookup(e => e.Name.LocalName, e => e.Value);
+			// A vast amount of legacy project information is stored in the 'AssemblyInfo.cs' file or it can be extracted
+			// from the binary output. It's ambiguous where an 'Info' file might be, it could be shared in a parent folder
+			// or even linked to some other location. Binary outputs can be in many possible unpredictable locations.
+			// So for a legacy project, there is no deterministic way to get all of the information that could easily be
+			// read from an Sdk project file. The best fallback is to search up through the solution folder tree for a
+			// file named '*info*.cs' and attempt to parse it for the information. This is a very weak fallback.
+			var infofiles = solfile.Directory!.EnumerateFiles("*info*.cs", SearchOption.AllDirectories);
+			// TODO Parse the 'Info' files and merge and extract the most useful information.
+
 			string? GetProp(string name) => props!.FirstOrDefault(x => x.Key == name)?.First();
 			string? tfm = GetProp("TargetFrameworkVersion");
 			projdata.TFMs = tfm == null ? null : new string[] { tfm };
@@ -352,7 +361,7 @@ namespace Orthogonal.Common.Basic.DepScan
 		/// <summary>
 		/// Parses the contents of a modern Sdk format project file.
 		/// </summary>
-		void ParseCSSdkProject(int _, ProjectData projdata, XDocument doc)
+		void ParseCSSdkProject(int _, ProjectData projdata, XDocument doc, FileInfo solfile)
 		{
 			// Enhancement in July 2024. A search must be made back up the project file's
 			// directory tree for a the first 'Directory.Build.props' file, which must be
