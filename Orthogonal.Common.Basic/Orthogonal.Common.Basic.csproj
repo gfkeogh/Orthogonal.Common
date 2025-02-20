@@ -4,7 +4,8 @@
 		<TargetFrameworks>netstandard2.0;net472</TargetFrameworks>
 		<Version>3.2.1</Version>
     <InformationalVersion>2024-04-29 08:29 GMT+10</InformationalVersion>
-		<Authors>Greg Keogh</Authors>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Authors>Greg Keogh</Authors>
 		<Company>Orthogonal Programming</Company>
 		<Product>Orthogonal Public Library</Product>
 		<Description>A library of miscellaneous general purpose utility classes related to cryptography, random numbers, checksums, maths, ID3 tagged files, argument parsing and other things.</Description>
