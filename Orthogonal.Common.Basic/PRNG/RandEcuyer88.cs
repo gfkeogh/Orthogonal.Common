@@ -21,7 +21,7 @@ namespace Orthogonal.Common.Basic.PRNG
 	/// The internal generated 'z' value only takes value from 0 to 2147483561 inclusive, which is 86 less than the number of
 	/// possible postitive Int32. This means that when the state is converted to a double and multiplied by Int32.MaxValue
 	/// then some Int32 values cannot be produced. Experiments show for example that 25264513 and 50529026 will not be produced,
-	/// and somewaht confusingly, neither is expected top Next() value 2147483646 0x7FFFFFFE (max int 2147483647 0x7FFFFFFF is impossible by design).
+	/// and somewhat confusingly, neither is expected top Next() value 2147483646 0x7FFFFFFE (max int 2147483647 0x7FFFFFFF is impossible by design).
 	/// The range of Int32 produced by <see cref="System.Random.Next(int)"/> will therefore be from 0 to 2147483645 0x7FFFFFFD
 	/// inclusive with some unproducable numbers evenly distributed through the range.
 	/// </para>

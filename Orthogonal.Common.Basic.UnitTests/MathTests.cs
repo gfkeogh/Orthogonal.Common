@@ -79,6 +79,7 @@ public class MathTests : FixtureBase
 		Trace("DQ .............. {0,5} {1}", MathUtils.IsMillerRabinPrime(bigDQ, 10, 0), bigDQ);
 		Trace("InverseQ ........ {0,5} {1}", MathUtils.IsMillerRabinPrime(bigInverseQ, 10, 0), bigInverseQ);
 	}
+
 	[TestMethod]
 	public void T030_PollardRho()
 	{
@@ -130,7 +131,7 @@ public class MathTests : FixtureBase
 
 	void Factdump(BigInteger n, Action<RhoCallbackReason, int, BigInteger> callback)
 	{
-		var factors = MathUtils.PollardRhoFactor(n, callback);
+		var factors = MathUtils.PollardRhoFactor(n, callback).ToArray();
 		if (factors.Length == 1)
 		{
 			Trace("\u2588 {0} = PRIME", n);

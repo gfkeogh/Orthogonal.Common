@@ -72,19 +72,17 @@ namespace Orthogonal.Common.Basic
 		/// <param name="n">The number to factor.</param>
 		/// <param name="rhoCallback">A callback delegate that calling applications can use to trace
 		/// factoring progress. Null for no callbacks.</param>
-		/// <returns>An array of factors.</returns>
-		public static BigInteger[] PollardRhoFactor(BigInteger n, Action<RhoCallbackReason, int, BigInteger> rhoCallback)
+		/// <returns>An enumerable set of factors.</returns>
+		public static IEnumerable<BigInteger> PollardRhoFactor(BigInteger n, Action<RhoCallbackReason, int, BigInteger> rhoCallback)
 		{
-			var factors = new List<BigInteger>();
 			BigInteger nx = n;
 			BigInteger unfactored = n;
 			while (unfactored != 0)
 			{
 				BigInteger factor = RhoFactor(nx, out unfactored, rhoCallback);
-				factors.Add(factor);
+				yield return factor;
 				nx = unfactored;
 			}
-			return factors.ToArray();
 		}
 
 		/// <summary>

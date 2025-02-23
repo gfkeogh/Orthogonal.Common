@@ -17,7 +17,7 @@ using System.Xml.Linq;
 namespace Orthogonal.Common.Basic.DepScan
 {
 	/// <summary>
-	/// A utility classes for developers to scan a folder for solution (*.sln) files and parse their contents
+	/// A utility class for developers to scan a folder for solution (*.sln) files and parse their contents
 	/// and then scan deeper into the child projects and the grandchildren library, package and project references
 	/// to build collections that can be used to generate cress-reference reports or displays.
 	/// </summary>
