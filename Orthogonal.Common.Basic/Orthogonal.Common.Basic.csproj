@@ -23,7 +23,7 @@
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageProjectUrl></PackageProjectUrl>
     <PackageTags>orthogonal</PackageTags>
-    <PackageReleaseNotes>The Visual Studio project dependency scanner has been completely rewritten to be simpler and more accurate.</PackageReleaseNotes>
+    <PackageReleaseNotes>The solution scanner supports slnx files.</PackageReleaseNotes>
     <PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
 		<RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.Common</RepositoryUrl>
   </PropertyGroup>
