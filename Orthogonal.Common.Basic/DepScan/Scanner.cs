@@ -17,7 +17,7 @@ using System.Xml.Linq;
 namespace Orthogonal.Common.Basic.DepScan
 {
 	/// <summary>
-	/// A utility class for developers to scan a folder for solution (*.sln) files and parse their contents
+	/// A utility class for developers to scan a folder for solution (*.sln*) files and parse their contents
 	/// and then scan deeper into the child projects and the grandchildren library, package and project references
 	/// to build collections that can be used to generate cress-reference reports or displays.
 	/// </summary>
@@ -64,7 +64,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			projrefDict = new ConcurrentDictionary<long, ProjectRefData>();
 			Send($"Start scan {_scandir.FullName}");
 			propsMap = _scandir.EnumerateFiles("Directory.Build.props", SearchOption.AllDirectories).ToDictionary(f => f.FullName.ToUpperInvariant(), f => XElement.Parse(File.ReadAllText(f.FullName)));
-			foreach (var file in _scandir.EnumerateFiles("*.sln", SearchOption.AllDirectories))
+			foreach (var file in _scandir.EnumerateFiles("*.sln*", SearchOption.AllDirectories))
 			{
 				if (IsIgnored(file.FullName)) continue;
 				queue.Enqueue(file);
@@ -122,9 +122,56 @@ namespace Orthogonal.Common.Basic.DepScan
 		};
 
 		/// <summary>
-		/// Scans down through one solution file.
+		/// Scans down through one solution file. From March 2025 there are sln and slnx files.
 		/// </summary>
 		async Task SolutionFileToData(int id, FileInfo solfile)
+		{
+			if (string.Compare(solfile.Extension, ".slnx", true) == 0)
+			{
+				await ParseNewSoluton(id, solfile);
+			}
+			else
+			{
+				await ParseOldSoluton(id, solfile);
+			}
+		}
+
+		/// <summary>
+		/// Parse an slnx new format of solution file.
+		/// </summary>
+		async Task ParseNewSoluton(int id, FileInfo solfile)
+		{
+			var pidlist = new List<long>();
+			long solutionId = Hash(solfile.FullName.ToUpperInvariant());
+			var doc = XDocument.Load(solfile.FullName);
+			foreach (var projelem in doc.Root.Descendants("Project"))
+			{
+				string projpath = (string)projelem.Attribute("Path");
+				if (!projpath.EndsWith(".csproj", StringComparison.InvariantCultureIgnoreCase)) continue;
+				Guid? projid = (Guid?)projelem.Attribute("Id");
+				Guid? projtype = (Guid?)projelem.Attribute("Type");
+				string projFullRelPath = Path.Combine(solfile.DirectoryName!, projpath);
+				var projfile = new FileInfo(projFullRelPath);
+				Send($"{id} Project {projfile.FullName}");
+				long projectId = projfile.Exists ? Hash(projfile.FullName.ToUpperInvariant()) : Guid.NewGuid().GetHashCode() /* #### 32-bit */;
+				pidlist.Add(projectId);
+				// Guard against scanning the same project more than once.
+				if (!projectDict!.ContainsKey(projectId))
+				{
+					string projName = Path.GetFileNameWithoutExtension(projfile.Name);
+					var proj = new ProjectData(projectId, projtype ?? Guid.Empty, ProjectLanguage.CSharp, projName, projpath, projfile.Exists ? projfile : null);
+					projectDict[projectId] = proj;
+					await ScanCSProject(id, proj, solfile);
+				}
+			}
+			var soldata = new SolutionData(solutionId, solfile, null, null, null, null, pidlist);
+			solutionBag!.Add(soldata);
+		}
+
+		/// <summary>
+		/// Parse the old traditional format of sln files.
+		/// </summary>
+		async Task ParseOldSoluton(int id, FileInfo solfile)
 		{
 			var pidlist = new List<long>();
 			long solutionId = Hash(solfile.FullName.ToUpperInvariant());

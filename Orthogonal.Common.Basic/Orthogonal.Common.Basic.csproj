@@ -2,8 +2,8 @@
 
 	<PropertyGroup>
 		<TargetFrameworks>netstandard2.0;net472</TargetFrameworks>
-		<Version>3.2.1</Version>
-    <InformationalVersion>2024-04-29 08:29 GMT+10</InformationalVersion>
+		<Version>3.2.2</Version>
+    <InformationalVersion>2025-03-15 14:42 GMT+11</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Authors>Greg Keogh</Authors>
 		<Company>Orthogonal Programming</Company>
