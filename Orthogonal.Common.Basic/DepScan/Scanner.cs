@@ -3,7 +3,6 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.IO.Hashing;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -522,7 +521,24 @@ namespace Orthogonal.Common.Basic.DepScan
 
 		static string? Reduce(string? value) => string.IsNullOrEmpty(value) ? null : value;
 
-		static long Hash(string s) => (long)XxHash64.HashToUInt64(Encoding.UTF8.GetBytes(s));
+		/// <summary>
+		/// This library used to accidentally have a dependency on the single external package
+		/// System.IO.Hashing, which is overkill just for a single usage inside the solution scanner.
+		/// To remove that single dependency, the hash algorithm was replaced with a simple algorithm
+		/// that seems to be quite reliable and collision resistant.
+		/// See: https://gfkeogh.blogspot.com/2016/07/windows-universal-gethashcode.html
+		/// </summary>
+		static long Hash(string value)
+		{
+			ulong hash = 14695981039346656037UL;
+			for (int i = 0; i < value.Length; i++)
+			{
+				hash ^= value[i];
+				hash = hash * 1099511628211UL;
+				hash = (2770643476691UL * hash) + 4354685564936844689UL;
+			}
+			return (long)hash;
+		}
 
 		void Send(string message) => _progress?.Report($"{DateTime.Now:HH:mm:ss.fff} {Environment.CurrentManagedThreadId,2} {message}");
 	}

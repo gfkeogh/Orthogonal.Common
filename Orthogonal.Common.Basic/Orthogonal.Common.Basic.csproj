@@ -2,8 +2,8 @@
 
 	<PropertyGroup>
 		<TargetFrameworks>netstandard2.0;net472</TargetFrameworks>
-		<Version>3.2.2</Version>
-    <InformationalVersion>2025-03-15 14:42 GMT+11</InformationalVersion>
+		<Version>3.2.3</Version>
+    <InformationalVersion>2025-04-05 13:37 GMT+11</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Authors>Greg Keogh</Authors>
 		<Company>Orthogonal Programming</Company>
@@ -23,7 +23,7 @@
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageProjectUrl></PackageProjectUrl>
     <PackageTags>orthogonal</PackageTags>
-    <PackageReleaseNotes>The solution scanner supports slnx files.</PackageReleaseNotes>
+    <PackageReleaseNotes>The library has no external package dependencies now that the single hash method now uses custom code.</PackageReleaseNotes>
     <PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
 		<RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.Common</RepositoryUrl>
   </PropertyGroup>
@@ -47,10 +47,6 @@
 	<ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
 		<Compile Remove="NativeMethods.cs" />
 		<Compile Remove="NativeUtils.cs" />
-	</ItemGroup>
-  
-	<ItemGroup>
-	  <PackageReference Include="System.IO.Hashing" Version="9.0.1" />
 	</ItemGroup>
 
 </Project>
