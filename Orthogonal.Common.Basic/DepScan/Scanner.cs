@@ -407,7 +407,7 @@ namespace Orthogonal.Common.Basic.DepScan
 		/// <summary>
 		/// Parses the contents of a modern Sdk format project file.
 		/// </summary>
-		void ParseCSSdkProject(int _, ProjectData projdata, XDocument doc, FileInfo solfile)
+		void ParseCSSdkProject(int _, ProjectData projdata, XDocument doc, FileInfo __)
 		{
 			// Enhancement in July 2024. A search must be made back up the project file's
 			// directory tree for a the first 'Directory.Build.props' file, which must be
@@ -534,7 +534,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			for (int i = 0; i < value.Length; i++)
 			{
 				hash ^= value[i];
-				hash = hash * 1099511628211UL;
+				hash *= 1099511628211UL;
 				hash = (2770643476691UL * hash) + 4354685564936844689UL;
 			}
 			return (long)hash;
