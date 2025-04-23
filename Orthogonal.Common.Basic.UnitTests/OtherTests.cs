@@ -1,8 +1,7 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Orthogonal.Common.Basic.DepScan;
 
 namespace Orthogonal.Common.Basic.UnitTests;
 
@@ -12,14 +11,14 @@ public class OtherTests : FixtureBase
 	[TestMethod]
 	public void T010_SimpleParsing()
 	{
-		SimpleParse result = SimpleParse.Parse("This is first", "TheSecond", "/a", "/+b", "b1", "/c", "c1", "c2", "c3", "/b", "/?", "/c", "C4", "C5");
+		SimpleParse result = SimpleParse.Parse("This is first", "TheSecond", "/a", "/+b", "b1", "/c", "c1", "c2", "c3", "/b", "/?", "/c", "C4", "C5", "/+s", "/-t", "/+z", "zone", "ztwo");
 		Assert.IsFalse(result.IsEmpty);
 		Assert.IsFalse(result.IsHelp);
 		Assert.AreEqual(2, result.PositionalCount);
 		Assert.AreEqual("This is first", result.GetPositional(0));
 		Assert.AreEqual("TheSecond", result.GetPositional(1));
 		Assert.IsNull(result.GetPositional(2));
-		Assert.AreEqual(4, result.SwitchCount);
+		Assert.AreEqual(7, result.SwitchCount);
 
 		Assert.IsTrue(result.HasSwitch("a"));
 		Assert.IsNull(result.GetSwitch("a"));
@@ -32,6 +31,7 @@ public class OtherTests : FixtureBase
 		Assert.IsNull(result.GetSwitchValue("b", 1));
 		ss = result.GetSwitchValues("b");
 		Assert.AreEqual(1, ss.Length);
+		Assert.AreEqual("b1", ss[0]);
 
 		Assert.IsTrue(result.HasSwitch("c"));
 		ss = result.GetSwitchValues("c");
@@ -40,6 +40,29 @@ public class OtherTests : FixtureBase
 		Assert.AreEqual("c1", result.GetSwitch("c"));
 
 		Assert.IsFalse(result.HasSwitch("d"));
+
+		Assert.IsTrue(result.HasSwitch("s"));
+		Assert.IsTrue(result.HashSwitchOn("s"));
+		Assert.IsFalse(result.HashSwitchOff("s"));
+
+		Assert.IsTrue(result.HasSwitch("t"));
+		Assert.IsTrue(result.HashSwitchOff("t"));
+		Assert.IsFalse(result.HashSwitchOn("t"));
+
+		Assert.IsTrue(result.HasSwitch("z"));
+		Assert.IsTrue(result.HashSwitchOn("z"));
+		Assert.IsFalse(result.HashSwitchOff("z"));
+		Assert.AreEqual("zone", result.GetSwitch("z"));
+		Assert.AreEqual("zone", result.GetSwitchValue("z", 0));
+		Assert.AreEqual("ztwo", result.GetSwitchValue("z", 1));
+		Assert.IsNull(result.GetSwitchValue("z", 2));
+		ss = result.GetSwitchValues("z");
+		Assert.AreEqual(2, ss.Length);
+		Assert.AreEqual("zone", ss[0]);
+		Assert.AreEqual("ztwo", ss[1]);
+
+		Assert.IsFalse(result.HashSwitchOn("xx"));
+		Assert.IsFalse(result.HashSwitchOff("xx"));
 
 		result = SimpleParse.Parse([]);
 		Assert.IsTrue(result.IsEmpty);
