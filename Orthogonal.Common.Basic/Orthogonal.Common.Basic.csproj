@@ -3,8 +3,6 @@
 	<PropertyGroup>
 		<TargetFrameworks>netstandard2.0;net472</TargetFrameworks>
 		<Version>3.2.3</Version>
-    <InformationalVersion>2025-04-05 13:37 GMT+11</InformationalVersion>
-    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Authors>Greg Keogh</Authors>
 		<Company>Orthogonal Programming</Company>
 		<Product>Orthogonal Public Library</Product>

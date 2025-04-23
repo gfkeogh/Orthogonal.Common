@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <topic id="fb0392af-fa32-4b89-9590-2223c9f0b2f2" revisionNumber="1">
   <developerConceptualDocument xmlns="http://ddue.schemas.microsoft.com/authoring/2003/5" xmlns:xlink="http://www.w3.org/1999/xlink">
 
@@ -35,24 +35,6 @@
           The code that remains in the current library is somewhat "geeky" and contains some interesting sample functionality
           related to random numbers, cryptography, checksums, maths and ID3 tagged files. It is hoped that the source code might
           be of interest to other developers who like those kinds of subjects.
-        </para>
-      </content>
-    </section>
-
-    <section>
-      <title>Orthogonal.Common.Azure</title>
-      <content>
-        <para>
-          <legacyItalic>Author's notes...</legacyItalic>
-        </para>
-        <para>
-          This Azure utility library originally collected code that was experimental, a learning exercise or a proof-of-concept.
-          The code hasn't been updated or used for many years, so in April 2022 the projects were deleted from the master branch
-          and the project folders were moved to an archive drive. Descriptions of some of the old classes can be found in the
-          archived footer section of the <externalLink>
-            <linkText>DevOps Repository</linkText>
-            <linkUri>https://dev.azure.com/orthogonal/Orthogonal.Common/</linkUri>
-          </externalLink> Wiki page.
         </para>
       </content>
     </section>

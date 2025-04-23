@@ -44,14 +44,14 @@
     <FooterText>A public domain library by &amp;lt%3ba href=&amp;quot%3bhttps://www.orthogonal.net.au/&amp;quot%3b target=&amp;quot%3b_blank&amp;quot%3b&amp;gt%3bOrthogonal Programming&amp;lt%3b/a&amp;gt%3b %28See: &amp;lt%3ba href=&amp;quot%3bhttps://dev.azure.com/Orthogonal-Programming/Common&amp;quot%3b&amp;gt%3bAzure DevOps Repository&amp;lt%3b/a&amp;gt%3b%29</FooterText>
     <FeedbackEMailLinkText>gfkeogh%40gmail.com</FeedbackEMailLinkText>
     <FeedbackEMailAddress>gfkeogh%40gmail.com</FeedbackEMailAddress>
-    <BuildAssemblerVerbosity>OnlyWarningsAndErrors</BuildAssemblerVerbosity>
+    <BuildAssemblerVerbosity>AllMessages</BuildAssemblerVerbosity>
     <HelpFileFormat>Website</HelpFileFormat>
     <IndentHtml>False</IndentHtml>
     <KeepLogFile>False</KeepLogFile>
     <DisableCodeBlockComponent>False</DisableCodeBlockComponent>
     <CppCommentsFixup>False</CppCommentsFixup>
     <CleanIntermediates>True</CleanIntermediates>
-    <HelpFileVersion>1.0.0.0</HelpFileVersion>
+    <HelpFileVersion>3.2.3</HelpFileVersion>
     <VisibleItems>ProtectedInternalAsProtected, EditorBrowsableNever, NonBrowsable</VisibleItems>
     <HeaderText>
     </HeaderText>
