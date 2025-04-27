@@ -1,8 +1,6 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Linq;
-
-#nullable enable
 
 namespace Orthogonal.Common.Basic.DepScan
 {
@@ -57,7 +55,7 @@ namespace Orthogonal.Common.Basic.DepScan
 				Trace.WriteLine($"{solution.Id:X16} {solution.File.FullName}");
 				foreach (var project in Projects.Where(p => solution.ProjectIds.Contains(p.Id)).OrderBy(p => p.File?.FullName.ToUpperInvariant()))
 				{
-					string? sdk = project.Sdk?.Split('.').Last() ?? ".NET";
+					string sdk = project.Sdk?.Split('.').Last() ?? ".NET";
 					Trace.WriteLine($"|  {project.Id:X16} {sdk,6} {project.File?.FullName}");
 					foreach (var pr in ProjectRefs.Where(x => project.ProjRefIds.Contains(x.Id)).OrderBy(pr => pr.DisplayName))
 					{
@@ -91,7 +89,7 @@ namespace Orthogonal.Common.Basic.DepScan
 		{
 			foreach (var proj in Projects.OrderBy(p => p.File?.FullName.ToUpperInvariant()))
 			{
-				string? sdk = proj.Sdk?.Split('.').Last() ?? ".NET";
+				string sdk = proj.Sdk?.Split('.').Last() ?? ".NET";
 				Trace.WriteLine($"PROJECT {proj.Id:X16} {sdk,6} {proj.File?.FullName}");
 			}
 		}

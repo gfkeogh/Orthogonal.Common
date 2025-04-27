@@ -1,8 +1,6 @@
 using System.Linq;
 using System.Text.RegularExpressions;
 
-#nullable enable
-
 namespace Orthogonal.Common.Basic
 {
 	/// <summary>
@@ -20,13 +18,13 @@ namespace Orthogonal.Common.Basic
 		/// <summary>
 		/// Gets an array of positional argument strings.
 		/// </summary>
-		public string[]? Positionals { get; private set; }
+		public string[] Positionals { get; private set; }
 
 		/// <summary>
 		/// Gets an array of <see cref="Switch"/> class instances, each containing
 		/// full information about each distinct switch argument.
 		/// </summary>
-		public Switch[]? Switches { get; private set; }
+		public Switch[] Switches { get; private set; }
 
 		/// <summary>
 		/// A static factory method that performs simple parsing of an argument array and returns
@@ -39,7 +37,7 @@ namespace Orthogonal.Common.Basic
 		/// </remarks>
 		public static SimpleParse Parse(params string[] args)
 		{
-			static bool IsSwitch(string value) => SwitchReg.IsMatch(value) || value == "/?";
+			bool IsSwitch(string value) => SwitchReg.IsMatch(value) || value == "/?";
 			var result = new SimpleParse();
 			if (args == null) return result;
 			result.Positionals = args.TakeWhile(a => !IsSwitch(a)).ToArray();
@@ -123,14 +121,14 @@ namespace Orthogonal.Common.Basic
 		/// Gets the first value of a switch argument in the format <c>/name value</c>. Null is returned if the
 		/// switch is not specified or it has no values.
 		/// </summary>
-		public string? GetSwitch(string name) => Switches.FirstOrDefault(s => s.Name == name)?.Values.FirstOrDefault();
+		public string GetSwitch(string name) => Switches.FirstOrDefault(s => s.Name == name)?.Values.FirstOrDefault();
 
 		/// <summary>
 		/// Gets a reference to a <see cref="Switch"/> class instance containing full information about a switch.
 		/// Null is returned if the switch is not found. This is the only way to get the <see cref="Switch.Parity"/>
 		/// of a switch.
 		/// </summary>
-		public Switch? GetSwitchData(string name) => Switches.FirstOrDefault(s => s.Name == name);
+		public Switch GetSwitchData(string name) => Switches.FirstOrDefault(s => s.Name == name);
 
 		/// <summary>
 		/// Gets the first value of a switch argument in the format <c>/name value</c> converted to an Int32. Null is returned if the
@@ -148,7 +146,7 @@ namespace Orthogonal.Common.Basic
 		/// Gets a switch argument value in the format <c>/name value1 value2</c> at a specified index. Null is returned if the
 		/// switch is not specified or there is no value at the specified index.
 		/// </summary>
-		public string? GetSwitchValue(string name, int index) => Switches.FirstOrDefault(s => s.Name == name)?.Values.ElementAtOrDefault(index);
+		public string GetSwitchValue(string name, int index) => Switches.FirstOrDefault(s => s.Name == name)?.Values.ElementAtOrDefault(index);
 
 		/// <summary>
 		/// Gets a switch argument value in the format <c>/name value1 value2</c> at a specified index converted to an Int32.
@@ -160,7 +158,7 @@ namespace Orthogonal.Common.Basic
 		/// Gets all switch argument values as a string array. The return value will be null if the switch is not specified.
 		/// The returned array may be zero-length if there are no values.
 		/// </summary>
-		public string[]? GetSwitchValues(string name) => Switches.FirstOrDefault(s => s.Name == name)?.Values;
+		public string[] GetSwitchValues(string name) => Switches.FirstOrDefault(s => s.Name == name)?.Values;
 	}
 
 	/// <summary>

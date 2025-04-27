@@ -11,8 +11,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
-#nullable enable
-
 namespace Orthogonal.Common.Basic.DepScan
 {
 	/// <summary>
@@ -23,13 +21,13 @@ namespace Orthogonal.Common.Basic.DepScan
 	public sealed class Scanner
 	{
 		readonly DirectoryInfo _scandir;
-		readonly IProgress<string>? _progress;
-		ConcurrentBag<SolutionData>? solutionBag;
-		ConcurrentDictionary<long, ProjectData>? projectDict;
-		ConcurrentDictionary<long, ReferenceData>? referenceDict;
-		ConcurrentDictionary<long, ProjectRefData>? projrefDict;
-		Regex[]? ignoreRegs;
-		readonly List<ILookup<string, string?>> propsList = new List<ILookup<string, string?>>();
+		readonly IProgress<string> _progress;
+		ConcurrentBag<SolutionData> solutionBag;
+		ConcurrentDictionary<long, ProjectData> projectDict;
+		ConcurrentDictionary<long, ReferenceData> referenceDict;
+		ConcurrentDictionary<long, ProjectRefData> projrefDict;
+		Regex[] ignoreRegs;
+		readonly List<ILookup<string, string>> propsList = new List<ILookup<string, string>>();
 
 		/// <summary>
 		/// Constructs a solution scanner.
@@ -38,7 +36,7 @@ namespace Orthogonal.Common.Basic.DepScan
 		/// <param name="progress">An optional <see cref="Progress{T}"/> implementation to receive scan progress callbacks.</param>
 		/// <exception cref="ArgumentNullException">Thrown if <paramref name="ScanDir"/> is null.</exception>
 		/// <exception cref="DirectoryNotFoundException">Thrown if the <paramref name="ScanDir"/> does not exist.</exception>
-		public Scanner(DirectoryInfo ScanDir, IProgress<string>? progress = null)
+		public Scanner(DirectoryInfo ScanDir, IProgress<string> progress = null)
 		{
 			_scandir = ScanDir ?? throw new ArgumentNullException(nameof(ScanDir));
 			if (!_scandir.Exists) throw new DirectoryNotFoundException(_scandir.FullName);
@@ -52,7 +50,7 @@ namespace Orthogonal.Common.Basic.DepScan
 		/// <param name="ignores">An optional array of values which will cause a solution or project file to be
 		/// skipped from scanning if the full path of the file contains any of the ignore strings (case insensitive).</param>
 		/// <returns>A Task whose asyncronous result contains the results of scan processing.</returns>
-		public async Task<ScanResult> ScanAsync(CancellationToken? cancelToken, string[]? ignores = null)
+		public async Task<ScanResult> ScanAsync(CancellationToken? cancelToken, string[] ignores = null)
 		{
 			ignoreRegs = ignores?.Select(x => new Regex(Regex.Escape(x), RegexOptions.IgnoreCase)).ToArray();
 			var start = DateTime.Now;
@@ -174,12 +172,12 @@ namespace Orthogonal.Common.Basic.DepScan
 		{
 			var pidlist = new List<long>();
 			long solutionId = Hash(solfile.FullName.ToUpperInvariant());
-			string? format = null;
-			string? version = null;
-			string? minversion = null;
-			string? vsversion = null;
+			string format = null;
+			string version = null;
+			string minversion = null;
+			string vsversion = null;
 			using var reader = new StreamReader(solfile.FullName);
-			string? line = await reader.ReadLineAsync();
+			string line = await reader.ReadLineAsync();
 			while (line != null)
 			{
 				var m = Regex.Match(line, @"Format Version (.+)");
@@ -239,7 +237,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			if (projdata.File == null) return;
 			if (IsIgnored(projdata.File.FullName)) return;
 			var doc = XDocument.Load(projdata.File.FullName);
-			var sdk = (string?)doc.Root!.Attribute("Sdk");
+			var sdk = (string)doc.Root!.Attribute("Sdk");
 			if (sdk == null)
 			{
 				ParseCSFrameworkProject(id, projdata, doc, solfile);
@@ -270,8 +268,8 @@ namespace Orthogonal.Common.Basic.DepScan
 			var infofiles = solfile.Directory!.EnumerateFiles("*info*.cs", SearchOption.AllDirectories);
 			// TODO Parse the 'Info' files and merge and extract the most useful information.
 
-			string? GetProp(string name) => props!.FirstOrDefault(x => x.Key == name)?.First();
-			string? tfm = GetProp("TargetFrameworkVersion");
+			string GetProp(string name) => props!.FirstOrDefault(x => x.Key == name)?.First();
+			string tfm = GetProp("TargetFrameworkVersion");
 			projdata.TFMs = tfm == null ? null : new string[] { tfm };
 			projdata.OutputType = GetProp("OutputType");
 			projdata.AssemblyName = GetProp("AssemblyName");
@@ -291,7 +289,7 @@ namespace Orthogonal.Common.Basic.DepScan
 				{
 					var refdata = new ReferenceData(rid, name, version, culture, token, processor, false)
 					{
-						HintPath = (string?)reference.Element(ns + "HintPath")
+						HintPath = (string)reference.Element(ns + "HintPath")
 					};
 					if (refdata.HintPath != null && projdata.File != null)
 					{
@@ -319,8 +317,8 @@ namespace Orthogonal.Common.Basic.DepScan
 				string inc = (string)projref.Attribute("Include");
 				string name = (string)projref.Element(ns + "Name");
 				long? prid = null;
-				FileInfo? incfile = null;
-				string? sdk = null;
+				FileInfo incfile = null;
+				string sdk = null;
 				if (projdata.File != null)
 				{
 					string incname = Path.Combine(projdata.File.DirectoryName, inc);
@@ -348,12 +346,12 @@ namespace Orthogonal.Common.Basic.DepScan
 			projdata.ProjRefIds = pridlist.ToArray();
 		}
 
-		string? GetSdk(FileInfo file)
+		string GetSdk(FileInfo file)
 		{
 			try
 			{
 				using var reader = new StreamReader(file.FullName);
-				string? line = reader.ReadLine();
+				string line = reader.ReadLine();
 				if (line == null) return null;
 				var m = Regex.Match(line, @"Sdk=""(.+)""");
 				if (m.Success) return m.Groups[1].Value;
@@ -362,12 +360,12 @@ namespace Orthogonal.Common.Basic.DepScan
 			return null;
 		}
 
-		void PropsLookupToData(ProjectData projdata, ILookup<string, string?> lookup)
+		void PropsLookupToData(ProjectData projdata, ILookup<string, string> lookup)
 		{
-			string? GetProp(string name) => lookup!.FirstOrDefault(x => x.Key == name)?.First();
+			string GetProp(string name) => lookup!.FirstOrDefault(x => x.Key == name)?.First();
 			bool? GetBool(string name)
 			{
-				string? value = GetProp(name);
+				string value = GetProp(name);
 				return value == null ? (bool?)null : bool.TryParse(value, out bool b) ? b : (bool?)null;
 			}
 			projdata.Version ??= GetProp("Version");
@@ -418,7 +416,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			if (projdata.File != null)
 			{
 				propsList.Clear();
-				XElement? props = null;
+				XElement props = null;
 				DirectoryInfo dir = projdata.File.Directory;
 				while (dir != null && props == null)
 				{
@@ -458,7 +456,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			var postelem = doc.Root.Elements("Target").FirstOrDefault(e => (string)e.Attribute("Name") == "PostBuild");
 			if (postelem != null)
 			{
-				projdata.PostBuildEvent = (string?)postelem.Element("Exec")?.Attribute("Command");
+				projdata.PostBuildEvent = (string)postelem.Element("Exec")?.Attribute("Command");
 			}
 			//~~~~~~~~~~~~~~~~~~~~
 			// Library references.
@@ -485,8 +483,8 @@ namespace Orthogonal.Common.Basic.DepScan
 			{
 				string inc = (string)pr.Attribute("Include");
 				long? prid = null;
-				FileInfo? incfile = null;
-				string? sdk = null;
+				FileInfo incfile = null;
+				string sdk = null;
 				if (projdata.File != null)
 				{
 					string incname = Path.Combine(projdata.File.DirectoryName, inc);
@@ -521,11 +519,11 @@ namespace Orthogonal.Common.Basic.DepScan
 		/// <code>SecTiers.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=df37a9299e8b2f42, processorArchitecture=MSIL</code>
 		/// </para>
 		/// </summary>
-		static string SplitAsmVersion(string value, out string? version, out string? culture, out long? publicKeyToken, out string? processorArchitecture)
+		static string SplitAsmVersion(string value, out string version, out string culture, out long? publicKeyToken, out string processorArchitecture)
 		{
 			string name = value.Split(',').First();
-			string?[] vals = Regex.Matches(value, @"\w+=(.+?),").Cast<Match>().Select(r => Reduce(r.Groups[1].Value)).ToArray();
-			string? stoken = vals.ElementAtOrDefault(2);
+			string[] vals = Regex.Matches(value, @"\w+=(.+?),").Cast<Match>().Select(r => Reduce(r.Groups[1].Value)).ToArray();
+			string stoken = vals.ElementAtOrDefault(2);
 			long? pktoken = stoken == null ? (long?)null : Convert.ToInt64(stoken, 16);
 			version = vals.ElementAtOrDefault(0);
 			culture = vals.ElementAtOrDefault(1);
@@ -534,7 +532,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			return name;
 		}
 
-		static string? Reduce(string? value) => string.IsNullOrEmpty(value) ? null : value;
+		static string Reduce(string value) => string.IsNullOrEmpty(value) ? null : value;
 
 		/// <summary>
 		/// This library used to accidentally have a dependency on the single external package

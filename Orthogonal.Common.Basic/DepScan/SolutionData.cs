@@ -1,14 +1,12 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-
-#nullable enable
 
 namespace Orthogonal.Common.Basic.DepScan
 {
 	public class SolutionData
 	{
-		public SolutionData(long solutionId, FileInfo file, string? format, string? version, string? minVersion, string? vsVersion, IEnumerable<long> projectIds)
+		public SolutionData(long solutionId, FileInfo file, string format, string version, string minVersion, string vsVersion, IEnumerable<long> projectIds)
 		{
 			Id = solutionId;
 			File = file;
@@ -21,10 +19,10 @@ namespace Orthogonal.Common.Basic.DepScan
 
 		public long Id { get; }
 		public FileInfo File { get; }
-		public string? Format { get; }
-		public string? Version { get; }
-		public string? MinVersion { get; }
-		public string? VsVersion { get; }
+		public string Format { get; }
+		public string Version { get; }
+		public string MinVersion { get; }
+		public string VsVersion { get; }
 		public long[] ProjectIds { get; }
 
 		public override string ToString() => $"SolutionData({Id:X16},{File.FullName})";

@@ -2,8 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 
-#nullable enable
-
 namespace Orthogonal.Common.Basic.DepScan
 {
 	public enum ProjectLanguage
@@ -15,7 +13,7 @@ namespace Orthogonal.Common.Basic.DepScan
 
 	public class ProjectData
 	{
-		public ProjectData(long projectId, Guid type, ProjectLanguage language, string name, string relativePath, FileInfo? file)
+		public ProjectData(long projectId, Guid type, ProjectLanguage language, string name, string relativePath, FileInfo file)
 		{
 			Id = projectId;
 			Type = type;
@@ -30,29 +28,29 @@ namespace Orthogonal.Common.Basic.DepScan
 		public ProjectLanguage Language { get; }
 		public string Name { get; }
 		public string RelativePath { get; }
-		public string? Sdk { get; set; }
-		public string? Version { get; set; }
-		public string? InformationalVersion { get; set; }
-		public string? Company { get; set; }
-		public string? OutputType { get; set; }
-		public string? Description { get; set; }
-		public string? Authors { get; set; }
-		public string? Product { get; set; }
-		public string? Title { get; set; }
-		public string? Copyright { get; set; }
-		public string? PackageReleaseNotes { get; set; }
+		public string Sdk { get; set; }
+		public string Version { get; set; }
+		public string InformationalVersion { get; set; }
+		public string Company { get; set; }
+		public string OutputType { get; set; }
+		public string Description { get; set; }
+		public string Authors { get; set; }
+		public string Product { get; set; }
+		public string Title { get; set; }
+		public string Copyright { get; set; }
+		public string PackageReleaseNotes { get; set; }
 		public bool SignAssembly { get; set; }
 		public bool HasWPF { get; set; }
 		public bool HasWinForms { get; set; }
 		public bool HasLog4net { get; set; }
-		public string? AssemblyOriginatorKeyFile { get; set; }
-		public string? AssemblyName { get; set; }
-		public string? PostBuildEvent { get; set; }
-		public byte[]? Modulus { get; set; }
-		public string? DisplayModulus => Modulus == null ? null : string.Join("", Modulus.Select(b => b.ToString("X2")));
-		public string[]? TFMs { get; set; }
-		public string[]? Configurations { get; set; }
-		public FileInfo? File { get; }
+		public string AssemblyOriginatorKeyFile { get; set; }
+		public string AssemblyName { get; set; }
+		public string PostBuildEvent { get; set; }
+		public byte[] Modulus { get; set; }
+		public string DisplayModulus => Modulus == null ? null : string.Join("", Modulus.Select(b => b.ToString("X2")));
+		public string[] TFMs { get; set; }
+		public string[] Configurations { get; set; }
+		public FileInfo File { get; }
 		public long[] ReferenceIds { get; set; } = Array.Empty<long>();
 		public long[] ProjRefIds { get; set; } = Array.Empty<long>();
 		public string SortKey => File?.FullName.ToUpperInvariant() ?? Name.ToUpperInvariant();
