@@ -96,7 +96,7 @@ public class OtherTests : FixtureBase
 		for (int i = 0; i < 10; i++)
 		{
 			int len = rand.Next(1, 20);
-			string number = new(Enumerable.Range(0, len).Select(n => (rand.Next() % 10).ToString()[0]).ToArray());
+			string number = new([.. Enumerable.Range(0, len).Select(n => (rand.Next() % 10).ToString()[0])]);
 			int check = Damm.CalculateCheckSum(number);
 			string checksum = Damm.GenerateCheckSum(number);
 			Trace($"{check} {number} -> {checksum}");
@@ -186,7 +186,7 @@ public class OtherTests : FixtureBase
 	{
 		for (int i = 1; i <= 26; i++)
 		{
-			string value = new(Enumerable.Range(0, i).Select(x => (char)(x + 65)).ToArray());
+			string value = new([.. Enumerable.Range(0, i).Select(x => (char)(x + 65))]);
 			Trace(value.Sample(4));
 		}
 		const string Lorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. In sed augue quis diam lobortis laoreet id a enim. Phasellus vitae vulputate ex. Morbi elementum, erat non pulvinar molestie, est dolor semper massa, quis dapibus quam lacus ut metus. Proin convallis, tortor imperdiet iaculis hendrerit, lacus lacus hendrerit neque.";
@@ -235,5 +235,17 @@ public class OtherTests : FixtureBase
 		}
 		ds.AcceptChanges();
 		foreach (string line in NiceFormatter.TablizeAdoTable(ds.Mockaroo, 50)) Trace(line);
+	}
+
+	[TestMethod]
+	public void T100_RC4()
+	{
+		// See: https://www.rfc-editor.org/rfc/rfc6229
+		byte[] buff = [.. RC4Utility.Keystream([1,2,3,4,5,6,7,8]).Take(32)];
+		Assert.AreEqual(0x97, buff[0]);
+		Assert.AreEqual(0x09, buff[31]);
+		buff = [.. RC4Utility.Keystream(FromHex("1ada31d5cf688221c109163908ebe51debb46227c6cc8b37641910833222772a")).Take(32)];
+		Assert.AreEqual(0xdd, buff[0]);
+		Assert.AreEqual(0xeb, buff[31]);
 	}
 }

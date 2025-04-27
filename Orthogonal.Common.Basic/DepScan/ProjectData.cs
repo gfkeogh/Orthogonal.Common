@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 
@@ -47,6 +47,7 @@ namespace Orthogonal.Common.Basic.DepScan
 		public bool HasLog4net { get; set; }
 		public string? AssemblyOriginatorKeyFile { get; set; }
 		public string? AssemblyName { get; set; }
+		public string? PostBuildEvent { get; set; }
 		public byte[]? Modulus { get; set; }
 		public string? DisplayModulus => Modulus == null ? null : string.Join("", Modulus.Select(b => b.ToString("X2")));
 		public string[]? TFMs { get; set; }

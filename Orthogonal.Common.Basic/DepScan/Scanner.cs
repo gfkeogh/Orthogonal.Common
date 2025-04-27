@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -29,7 +29,7 @@ namespace Orthogonal.Common.Basic.DepScan
 		ConcurrentDictionary<long, ReferenceData>? referenceDict;
 		ConcurrentDictionary<long, ProjectRefData>? projrefDict;
 		Regex[]? ignoreRegs;
-		Dictionary<string, XElement>? propsMap;
+		readonly List<ILookup<string, string?>> propsList = new List<ILookup<string, string?>>();
 
 		/// <summary>
 		/// Constructs a solution scanner.
@@ -62,7 +62,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			referenceDict = new ConcurrentDictionary<long, ReferenceData>();
 			projrefDict = new ConcurrentDictionary<long, ProjectRefData>();
 			Send($"Start scan {_scandir.FullName}");
-			propsMap = _scandir.EnumerateFiles("Directory.Build.props", SearchOption.AllDirectories).ToDictionary(f => f.FullName.ToUpperInvariant(), f => XElement.Parse(File.ReadAllText(f.FullName)));
+			//propsMap = _scandir.EnumerateFiles("Directory.Build.props", SearchOption.AllDirectories).ToDictionary(f => f.FullName.ToUpperInvariant(), f => XElement.Parse(File.ReadAllText(f.FullName)));
 			foreach (var file in _scandir.EnumerateFiles("*.sln*", SearchOption.AllDirectories))
 			{
 				if (IsIgnored(file.FullName)) continue;
@@ -275,6 +275,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			projdata.TFMs = tfm == null ? null : new string[] { tfm };
 			projdata.OutputType = GetProp("OutputType");
 			projdata.AssemblyName = GetProp("AssemblyName");
+			projdata.PostBuildEvent = GetProp("PostBuildEvent");
 			//~~~~~~~~~~~~~~~~~~~
 			// Direct references.
 			//~~~~~~~~~~~~~~~~~~~
@@ -361,7 +362,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			return null;
 		}
 
-		void LookupToData(ProjectData projdata, ILookup<string, string> lookup)
+		void PropsLookupToData(ProjectData projdata, ILookup<string, string?> lookup)
 		{
 			string? GetProp(string name) => lookup!.FirstOrDefault(x => x.Key == name)?.First();
 			bool? GetBool(string name)
@@ -409,29 +410,39 @@ namespace Orthogonal.Common.Basic.DepScan
 		/// </summary>
 		void ParseCSSdkProject(int _, ProjectData projdata, XDocument doc, FileInfo __)
 		{
+			#region Parent Props files
 			// Enhancement in July 2024. A search must be made back up the project file's
 			// directory tree for a the first 'Directory.Build.props' file, which must be
 			// parsed to provide the defaults before the project file is parsed for the
 			// override values.
 			if (projdata.File != null)
 			{
+				propsList.Clear();
 				XElement? props = null;
 				DirectoryInfo dir = projdata.File.Directory;
 				while (dir != null && props == null)
 				{
-					string propKey = Path.Combine(dir.FullName, "Directory.Build.props").ToUpperInvariant();
-					if (propsMap!.TryGetValue(propKey, out props))
+					string propfile = Path.Combine(dir.FullName, "Directory.Build.props");
+					if (File.Exists(propfile))
 					{
-						var map = props.Element("PropertyGroup").Elements().ToLookup(x => x.Name.LocalName, x => x.Value);
-						LookupToData(projdata, map);
-						Trace.WriteLine(propKey);
+						var propdoc = XDocument.Load(propfile);
+						var lookup = propdoc.Root.Element("PropertyGroup").Elements().ToLookup(x => x.Name.LocalName, x => string.IsNullOrEmpty(x.Value) ? null : x.Value);
+						//LookupToData(projdata, map);
+						propsList.Insert(0, lookup);
 					}
 					dir = dir.Parent;
 				}
+				// Any parents props files are parsed from first to last which
+				// matches the priority that overrides should happen.
+				foreach (var propset in propsList)
+				{
+					PropsLookupToData(projdata, propset);
+				}
 			}
+			#endregion
 			var root = doc.Root!;
-			var propmap = root.Elements("PropertyGroup").SelectMany(e => e.Elements()).ToLookup(p => p.Name.LocalName, p => p.Value);
-			LookupToData(projdata, propmap);
+			var propmap = root.Elements("PropertyGroup").SelectMany(e => e.Elements()).ToLookup(p => p.Name.LocalName, p => string.IsNullOrEmpty(p.Value) ? null : p.Value);
+			PropsLookupToData(projdata, propmap);
 			if (projdata.SignAssembly == true && projdata.AssemblyOriginatorKeyFile != null)
 			{
 				var signfile = new FileInfo(Path.Combine(projdata.File!.DirectoryName, projdata.AssemblyOriginatorKeyFile));
@@ -444,7 +455,11 @@ namespace Orthogonal.Common.Basic.DepScan
 					Buffer.BlockCopy(rsaparams.Modulus!, 0, projdata.Modulus, 0, projdata.Modulus.Length);
 				}
 			}
-
+			var postelem = doc.Root.Elements("Target").FirstOrDefault(e => (string)e.Attribute("Name") == "PostBuild");
+			if (postelem != null)
+			{
+				projdata.PostBuildEvent = (string?)postelem.Element("Exec")?.Attribute("Command");
+			}
 			//~~~~~~~~~~~~~~~~~~~~
 			// Library references.
 			//~~~~~~~~~~~~~~~~~~~~

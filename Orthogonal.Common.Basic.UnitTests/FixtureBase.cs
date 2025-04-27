@@ -1,4 +1,5 @@
-﻿using System.IO;
+using System;
+using System.IO;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -24,6 +25,8 @@ public class FixtureBase
 		string loc = GetType().Assembly.Location;
 		return Path.Combine(Path.GetDirectoryName(loc), name);
 	}
+
+	protected static byte[] FromHex(string s) => Convert.FromHexString(s);
 
 	public TestContext TestContext { get; set; }
 }
