@@ -43,6 +43,7 @@ namespace Orthogonal.Common.Basic.DepScan
 		public bool HasWPF { get; set; }
 		public bool HasWinForms { get; set; }
 		public bool HasLog4net { get; set; }
+		public bool HasMvvmToolkit { get; set; }
 		public string AssemblyOriginatorKeyFile { get; set; }
 		public string AssemblyName { get; set; }
 		public string PostBuildEvent { get; set; }

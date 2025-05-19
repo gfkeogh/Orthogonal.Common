@@ -304,9 +304,10 @@ namespace Orthogonal.Common.Basic.DepScan
 				}
 			}
 			projdata.ReferenceIds = ridlist.ToArray();
-			projdata.HasWPF = references.Any(r => r.Attribute("Include")?.Value.Contains("WindowsBase") == true);
-			projdata.HasWinForms = references.Any(r => r.Attribute("Include")?.Value.Contains("System.Windows.Forms") == true);
-			projdata.HasLog4net = references.Any(r => r.Attribute("Include")?.Value.Contains("log4net") == true);
+			projdata.HasWPF = references.Any(r => Regex.IsMatch(r.Attribute("Include")?.Value ?? "", "WindowsBase", RegexOptions.IgnoreCase));
+			projdata.HasWinForms = references.Any(r => Regex.IsMatch(r.Attribute("Include")?.Value ?? "", "System.Windows.Forms", RegexOptions.IgnoreCase));
+			projdata.HasLog4net = references.Any(r => Regex.IsMatch(r.Attribute("Include")?.Value ?? "", "log4net", RegexOptions.IgnoreCase));
+			projdata.HasMvvmToolkit = references.Any(r => Regex.IsMatch(r.Attribute("Include")?.Value ?? "", "CommunityToolkit.Mvvm", RegexOptions.IgnoreCase));
 			//~~~~~~~~~~~~~~~~~~~~
 			// Project references.
 			//~~~~~~~~~~~~~~~~~~~~
@@ -425,16 +426,16 @@ namespace Orthogonal.Common.Basic.DepScan
 					{
 						var propdoc = XDocument.Load(propfile);
 						var lookup = propdoc.Root.Element("PropertyGroup").Elements().ToLookup(x => x.Name.LocalName, x => string.IsNullOrEmpty(x.Value) ? null : x.Value);
-						//LookupToData(projdata, map);
-						propsList.Insert(0, lookup);
+						propsList.Add(lookup);
 					}
 					dir = dir.Parent;
 				}
-				// Any parents props files are parsed from first to last which
-				// matches the priority that overrides should happen.
-				foreach (var propset in propsList)
+				// We now have a list of all parent props files back up to the drive root.
+				// It turns out that build stops at the closest one, so we only need to
+				// parse the first one.
+				if (propsList.Count > 0)
 				{
-					PropsLookupToData(projdata, propset);
+					PropsLookupToData(projdata, propsList[0]);
 				}
 			}
 			#endregion
@@ -474,7 +475,8 @@ namespace Orthogonal.Common.Basic.DepScan
 				}
 			}
 			projdata.ReferenceIds = ridlist.ToArray();
-			projdata.HasLog4net = reftups.Any(t => t.Name.Contains("log4net"));
+			projdata.HasLog4net = reftups.Any(t => Regex.IsMatch(t.Name, "log4net", RegexOptions.IgnoreCase));
+			projdata.HasMvvmToolkit = reftups.Any(t => Regex.IsMatch(t.Name, "CommunityToolkit.Mvvm", RegexOptions.IgnoreCase));
 			//~~~~~~~~~~~~~~~~~~~~
 			// Project references.
 			//~~~~~~~~~~~~~~~~~~~~
