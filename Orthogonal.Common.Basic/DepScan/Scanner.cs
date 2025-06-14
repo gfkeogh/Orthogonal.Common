@@ -463,7 +463,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			// Library references.
 			//~~~~~~~~~~~~~~~~~~~~
 			var ridlist = new List<long>();
-			var reftups = root.Descendants("PackageReference").Select(e => new { Name = (string)e.Attribute("Include"), Version = (string)e.Attribute("Version") });
+			var reftups = root.Descendants("PackageReference").Select(e => new { Name = (string)e.Attribute("Include") ?? (string)e.Attribute("Update"), Version = (string)e.Attribute("Version") });
 			foreach (var tup in reftups)
 			{
 				long rid = Hash($"{tup.Name}+{tup.Version}".ToUpperInvariant());

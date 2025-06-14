@@ -2,7 +2,7 @@
 
 	<PropertyGroup>
 		<TargetFrameworks>netstandard2.0;net472</TargetFrameworks>
-		<Version>3.2.4</Version>
+		<Version>3.2.5</Version>
 		<Product>Orthogonal Public Library</Product>
 		<Description>A library of miscellaneous general purpose utility classes related to cryptography, random numbers, checksums, maths, ID3 tagged files, argument parsing and other things.</Description>
 		<SignAssembly>true</SignAssembly>
