@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -66,12 +66,12 @@ public class MathTests : FixtureBase
 		Assert.IsFalse(MathUtils.IsMillerRabinPrime(BigInteger.Parse("7000512345531777442390502298217801758199781202279455132536738359808511"), 10, 0));
 		using var rsa = new RSACryptoServiceProvider(384);
 		var p = rsa.ExportParameters(true);
-		var bigP = BigFromBytes(p.P);
-		var bigQ = BigFromBytes(p.Q);
-		var bigM = BigFromBytes(p.Modulus);
-		var bigDP = BigFromBytes(p.DP);
-		var bigDQ = BigFromBytes(p.DQ);
-		var bigInverseQ = BigFromBytes(p.InverseQ);
+		var bigP = BigFromBytes(p.P!);
+		var bigQ = BigFromBytes(p.Q!);
+		var bigM = BigFromBytes(p.Modulus!);
+		var bigDP = BigFromBytes(p.DP!);
+		var bigDQ = BigFromBytes(p.DQ!);
+		var bigInverseQ = BigFromBytes(p.InverseQ!);
 		Trace("P ............... {0,5} {1}", MathUtils.IsMillerRabinPrime(bigP, 10, 0), bigP);
 		Trace("Q ............... {0,5} {1}", MathUtils.IsMillerRabinPrime(bigQ, 10, 0), bigQ);
 		Trace("Modulus ......... {0,5} {1}", MathUtils.IsMillerRabinPrime(bigM, 10, 0), bigM);
@@ -114,7 +114,7 @@ public class MathTests : FixtureBase
 		while (primes.Count < PrimeCount)
 		{
 			string s = Digits[rand.Next(0, 9)] +
-				new string(Enumerable.Range(0, PrimeDigits - 2).Select(n => Digits[rand.Next(0, 10)]).ToArray()) +
+				new string([.. Enumerable.Range(0, PrimeDigits - 2).Select(n => Digits[rand.Next(0, 10)])]) +
 				Digits[rand.Next(0, 4)];
 			var bi = BigInteger.Parse(s);
 			if (MathUtils.IsMillerRabinPrime(bi, 5, 5))

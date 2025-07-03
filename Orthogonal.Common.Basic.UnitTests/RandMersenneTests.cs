@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Orthogonal.Common.Basic.PRNG;
 
@@ -35,7 +35,7 @@ public class RandMersenneTests : FixtureBase
 				Console.Write("\n");
 		}
 		Assert.AreEqual(3460025646U, rand32);
-		string showd = null;
+		string? showd = null;
 		Trace("\n1000 outputs of RandDouble2()\n");
 		for (i = 0; i < 1000; i++)
 		{
@@ -45,7 +45,7 @@ public class RandMersenneTests : FixtureBase
 			if (i % 5 == 4)
 				Console.Write("\n");
 		}
-		Assert.AreEqual(showd, "0.72157152");
+		Assert.AreEqual("0.72157152", showd);
 	}
 
 	/// <summary>
@@ -67,7 +67,7 @@ public class RandMersenneTests : FixtureBase
 				Console.Write("\n");
 		}
 		Assert.AreEqual(994412663058993407UL, rand64);
-		string showd = null;
+		string? showd = null;
 		Trace("\n1000 outputs of RandDouble2()\n");
 		for (i = 0; i < 1000; i++)
 		{
@@ -77,6 +77,6 @@ public class RandMersenneTests : FixtureBase
 			if (i % 5 == 4)
 				Console.Write("\n");
 		}
-		Assert.AreEqual(showd, "0.48600142");
+		Assert.AreEqual("0.48600142", showd);
 	}
 }

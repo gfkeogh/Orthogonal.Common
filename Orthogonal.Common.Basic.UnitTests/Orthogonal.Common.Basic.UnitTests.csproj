@@ -4,6 +4,7 @@
     <TargetFramework>net9.0</TargetFramework>
     <NoWarn>CS0618</NoWarn>
     <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
     <IsTestProject>true</IsTestProject>
     <TestingPlatformCaptureOutput>false</TestingPlatformCaptureOutput>
     <TestingPlatformShowTestsFailure>true</TestingPlatformShowTestsFailure>
@@ -51,26 +52,15 @@
   
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
-    <PackageReference Include="MSTest.TestAdapter" Version="3.9.2" />
-    <PackageReference Include="MSTest.TestFramework" Version="3.9.2" />
-    <PackageReference Include="System.Text.Json" Version="9.0.6" />
-  </ItemGroup>
-  
-  <ItemGroup>
-    <Compile Update="RandomDataDS.Designer.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>RandomDataDS.xsd</DependentUpon>
-    </Compile>
+    <PackageReference Include="MSTest.TestAdapter" Version="3.9.3">
+      <TreatAsUsed>true</TreatAsUsed>
+    </PackageReference>
+    <PackageReference Include="MSTest.TestFramework" Version="3.9.3" />
   </ItemGroup>
   
   <ItemGroup>
     <None Update="data\random-table.tsv">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="RandomDataDS.xsd">
-      <Generator>MSDataSetGenerator</Generator>
-      <LastGenOutput>RandomDataDS.Designer.cs</LastGenOutput>
     </None>
   </ItemGroup>
   

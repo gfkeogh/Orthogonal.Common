@@ -110,12 +110,12 @@ namespace Orthogonal.Common.Basic
 		/// <summary>
 		/// Gets a flag indicating if a switch argument in the format <c>/+name</c> is specified.
 		/// </summary>
-		public bool? HashSwitchOn(string name) => Switches.FirstOrDefault(s => s.Name == name)?.Parity == true;
+		public bool? HasSwitchOn(string name) => Switches.FirstOrDefault(s => s.Name == name)?.Parity == true;
 
 		/// <summary>
 		/// Gets a flag indicating if a switch argument in the format <c>/-name</c> is specified.
 		/// </summary>
-		public bool? HashSwitchOff(string name) => Switches.FirstOrDefault(s => s.Name == name)?.Parity == false;
+		public bool? HasSwitchOff(string name) => Switches.FirstOrDefault(s => s.Name == name)?.Parity == false;
 
 		/// <summary>
 		/// Gets the first value of a switch argument in the format <c>/name value</c>. Null is returned if the

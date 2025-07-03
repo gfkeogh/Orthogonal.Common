@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -39,16 +39,15 @@ public class RandLimitHistoryTests : FixtureBase
 			histdir.Create();
 		}
 		var file = new FileInfo(Path.Combine(histdir.FullName, name + ".json"));
-		RandLimitHistory hist;
+		RandLimitHistory? hist;
 		if (file.Exists)
 		{
-			hist = JsonSerializer.Deserialize<RandLimitHistory>(File.ReadAllText(file.FullName));
+			hist = JsonSerializer.Deserialize<RandLimitHistory>(File.ReadAllText(file.FullName))!;
 			hist.CurrentLimits.Clear();
 		}
 		else
 		{
-			hist = new RandLimitHistory();
-			hist.Init(name);
+			hist = new RandLimitHistory(name);
 		}
 		hist.Active = true;
 		void Save() => File.WriteAllText(file.FullName, JsonSerializer.Serialize(hist, jser));

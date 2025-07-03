@@ -23,10 +23,11 @@ public class FixtureBase
 	protected string Resolve(string name)
 	{
 		string loc = GetType().Assembly.Location;
-		return Path.Combine(Path.GetDirectoryName(loc), name);
+		return Path.Combine(Path.GetDirectoryName(loc)!, name);
 	}
 
 	protected static byte[] FromHex(string s) => Convert.FromHexString(s);
 
+#pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor.
 	public TestContext TestContext { get; set; }
 }

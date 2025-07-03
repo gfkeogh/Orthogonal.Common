@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -368,7 +368,7 @@ namespace Orthogonal.Common.Basic
 		static string Esc(string s) => Regex.Replace(s, "[\x00-\x1f]", "\u25ab");
 
 		static string Trunc(string s, int? maxlen) => s?.Length > maxlen ? s.Substring(0, maxlen.Value) : s;
-	}
 
-	#endregion
+		#endregion
+	}
 }

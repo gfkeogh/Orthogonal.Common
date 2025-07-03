@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -42,16 +43,16 @@ public class OtherTests : FixtureBase
 		Assert.IsFalse(result.HasSwitch("d"));
 
 		Assert.IsTrue(result.HasSwitch("s"));
-		Assert.IsTrue(result.HashSwitchOn("s"));
-		Assert.IsFalse(result.HashSwitchOff("s"));
+		Assert.IsTrue(result.HasSwitchOn("s"));
+		Assert.IsFalse(result.HasSwitchOff("s"));
 
 		Assert.IsTrue(result.HasSwitch("t"));
-		Assert.IsTrue(result.HashSwitchOff("t"));
-		Assert.IsFalse(result.HashSwitchOn("t"));
+		Assert.IsTrue(result.HasSwitchOff("t"));
+		Assert.IsFalse(result.HasSwitchOn("t"));
 
 		Assert.IsTrue(result.HasSwitch("z"));
-		Assert.IsTrue(result.HashSwitchOn("z"));
-		Assert.IsFalse(result.HashSwitchOff("z"));
+		Assert.IsTrue(result.HasSwitchOn("z"));
+		Assert.IsFalse(result.HasSwitchOff("z"));
 		Assert.AreEqual("zone", result.GetSwitch("z"));
 		Assert.AreEqual("zone", result.GetSwitchValue("z", 0));
 		Assert.AreEqual("ztwo", result.GetSwitchValue("z", 1));
@@ -61,8 +62,8 @@ public class OtherTests : FixtureBase
 		Assert.AreEqual("zone", ss[0]);
 		Assert.AreEqual("ztwo", ss[1]);
 
-		Assert.IsFalse(result.HashSwitchOn("xx"));
-		Assert.IsFalse(result.HashSwitchOff("xx"));
+		Assert.IsFalse(result.HasSwitchOn("xx"));
+		Assert.IsFalse(result.HasSwitchOff("xx"));
 
 		result = SimpleParse.Parse([]);
 		Assert.IsTrue(result.IsEmpty);
@@ -125,7 +126,7 @@ public class OtherTests : FixtureBase
 		for (int i = 0; i < 10; i++)
 		{
 			int len = rand.Next(1, 30);
-			string number = new(Enumerable.Range(0, len).Select(n => (rand.Next() % 10).ToString()[0]).ToArray());
+			string number = new([.. Enumerable.Range(0, len).Select(n => (rand.Next() % 10).ToString()[0])]);
 			int check = Verhoeff.CalculateCheckSum(number);
 			string checksum = Verhoeff.GenerateCheckSum(number);
 			Trace($"{check} {number} -> {checksum}");
@@ -217,35 +218,40 @@ public class OtherTests : FixtureBase
 	public void T080_Tablize()
 	{
 		string[] lines = File.ReadAllLines(@"data\random-table.tsv");
+		Trace("Nice TSV");
 		foreach (string line in NiceFormatter.TablizeTsv(lines, 50)) Trace(line);
-		var ds = new RandomDataDS();
-		static string Reduce(string s) => string.IsNullOrEmpty(s) ? null : s;
+		Trace("Nice Objects");
+		var list = new List<MockItem>();
+		static string? Reduce(string? s) => string.IsNullOrEmpty(s) ? null : s;
 		foreach (string line in lines.Skip(1))
 		{
-			var row = ds.Mockaroo.NewMockarooRow();
 			string[] tokens = line.Split("\t");
-			row.Id = int.Parse(tokens[0]);
-			row.FirstName = tokens[1];
-			row.LastName = tokens[2];
-			row.Email = Reduce(tokens[3]);
-			row.Company = Reduce(tokens[4]);
-			row.Animal = Reduce(tokens[5]);
-			row.Comment = Reduce(tokens[6]);
-			ds.Mockaroo.AddMockarooRow(row);
+			var row = new MockItem(int.Parse(tokens[0]),
+				tokens[1],
+				tokens[2],
+				Reduce(tokens[3]),
+				Reduce(tokens[4]),
+				Reduce(tokens[5]),
+				Reduce(tokens[6])
+			);
+			list.Add(row);
 		}
-		ds.AcceptChanges();
-		foreach (string line in NiceFormatter.TablizeAdoTable(ds.Mockaroo, 50)) Trace(line);
+		foreach (string line in NiceFormatter.Tablize(list, 50)) Trace(line);
 	}
 
 	[TestMethod]
 	public void T100_RC4()
 	{
 		// See: https://www.rfc-editor.org/rfc/rfc6229
-		byte[] buff = [.. RC4Utility.Keystream([1,2,3,4,5,6,7,8]).Take(32)];
+		byte[] buff = [.. RC4Utility.Keystream([1, 2, 3, 4, 5, 6, 7, 8]).Take(32)];
 		Assert.AreEqual(0x97, buff[0]);
 		Assert.AreEqual(0x09, buff[31]);
 		buff = [.. RC4Utility.Keystream(FromHex("1ada31d5cf688221c109163908ebe51debb46227c6cc8b37641910833222772a")).Take(32)];
 		Assert.AreEqual(0xdd, buff[0]);
 		Assert.AreEqual(0xeb, buff[31]);
 	}
+
+#nullable enable
+
+	public sealed record MockItem(int Id, string FirstName, string LastName, string? Email, string? Company, string? Animal, string? Comment);
 }

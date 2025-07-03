@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Orthogonal.Common.Basic.UnitTests;
@@ -6,18 +6,12 @@ namespace Orthogonal.Common.Basic.UnitTests;
 // This class is only used within Nancy Street for testing the limits of PRNG output in long-running tests.
 
 /// <ignore/>
-public sealed class RandLimitHistory
+public sealed class RandLimitHistory(string name)
 {
-	public void Init(string name)
-	{
-		Name = name;
-		CurrentLimits = [];
-		LimitHistory = [];
-	}
 	public bool Active { get; set; }
-	public string Name { get; set; }
-	public List<RandLimit> CurrentLimits { get; set; }
-	public List<RandLimit> LimitHistory { get; set; }
+	public string Name { get; } = name;
+	public List<RandLimit> CurrentLimits { get; set; } = [];
+	public List<RandLimit> LimitHistory { get; set; } = [];
 }
 
 public sealed class RandLimit
