@@ -251,6 +251,13 @@ public class OtherTests : FixtureBase
 		Assert.AreEqual(0xeb, buff[31]);
 	}
 
+	[TestMethod]
+	public void T200_HexDump()
+	{
+		byte[] data = File.ReadAllBytes(@"K:\dev_rcs\redcentre.snk");
+		foreach (string line in NiceFormatter.PrintBuffer(data, 6)) Trace(line);
+	}
+
 #nullable enable
 
 	public sealed record MockItem(int Id, string FirstName, string LastName, string? Email, string? Company, string? Animal, string? Comment);

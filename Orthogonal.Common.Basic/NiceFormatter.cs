@@ -370,5 +370,83 @@ namespace Orthogonal.Common.Basic
 		static string Trunc(string s, int? maxlen) => s?.Length > maxlen ? s.Substring(0, maxlen.Value) : s;
 
 		#endregion
+
+		/// <summary>
+		/// Prints a byte array buffer in a traditional format with lines of hex on the left and
+		/// characters on the right.
+		/// </summary>
+		/// <example>
+		/// <para>Example output using maxLines = 6.</para>
+		/// <pre>
+		/// 000000 07020000002400005253413200040000010001002BE7AF93DD66D1EEBEF66DDE │.....$..RSA2........+....f....m.│
+		/// 000020 EE6C42906BED6CA55A38E0D4AF81E0B680D19C49F0B94FD3E2F8DAC4DE6AE68C │.lB.k.l.Z8.........I..O......j..│
+		/// 000040 04E604897EDB65B418A428D3986EF0ECD222E1CEF437F3CE1FD82EAC5C23DF9C │....~.e...(..n..."...7......\#..│
+		/// :::::: (skip 12 lines)
+		/// 0001E0 41782DDE040EFD0FAA80CFAC28514CB475137E637A92FB290EE4684E7F3CAA42 │Ax-.........(QL.u.~cz..)..hN.&lt;.B│
+		/// 000200 0BEDD828EC54573E6C06061669F77D7AD12D53A81837FABDABCE98AC55E39D25 │...(.TW&gt;l...i.}z.-S..7......U..%│
+		/// 000220 465252E19E6C7B3364C5AC75F6DDA7DEC571A85DBF25876C25039FB4D6912A1A │FRR..l{3d..u.....q.].%.l%.....*.│
+		/// 000240 1B9C714BDF8D81BC62221A152C8D5A1046E62A52                         │..qK....b"..,.Z.F.*R            │
+		/// </pre>
+		/// </example>
+		/// <param name="buffer">The byte array buffer to print.</param>
+		/// <param name="maxLines">The maximum number of full formatted lines to print. If the number of lines to be printed
+		/// would exceed this value, then middle lines are truncated. If the value is less than 2 then it's set to 2.
+		/// The default value is 20 to print a maximum of 10 leading and 10 trailing lines of the data.
+		/// Note that any partial line at the end is always displayed.</param>
+		/// <param name="width">The width in bytes of one formatted line. If the value is outside the range 8 to 128 then it's
+		/// set to the default value of 32.</param>
+		/// <param name="nonprintReplace">The character to display in place of unprintable characters. The default
+		/// is a full-stop.</param>
+		/// <returns>An enumerable set of lines of the printed byte buffer.</returns>
+		public static IEnumerable<string> PrintBuffer(byte[] buffer, int maxLines = 20, int width = 32, char nonprintReplace = '.')
+		{
+			if (maxLines < 2) maxLines = 2;
+			if (width < 8 || width > 128) width = 32;
+			int full = buffer.Length / width;
+			int rem = buffer.Length % width;
+			int precount = full;
+			int skipcount = 0;
+			int postcount = 0;
+			if (full > maxLines + 4)
+			{
+				precount = maxLines / 2;
+				postcount = maxLines / 2;
+				skipcount = full - precount - postcount;
+			}
+			int offset = 0;
+			char ToChar(byte b) => b < 0x20 || b >= 0x7f ? nonprintReplace : (char)b;
+			string OneLine(int offset, int length)
+			{
+				string hex = string.Join("", buffer.Skip(offset).Take(width).Select(b => b.ToString("X2")));
+				string chars = new string(buffer.Skip(offset).Take(width).Select(b => ToChar(b)).ToArray());
+				string line = $"{offset:X6} {hex.PadRight(width * 2)} │{chars.PadRight(width, ' ')}│";
+				return line;
+			}
+			for (int i = 0; i < precount; i++)
+			{
+				string line = OneLine(offset, width);
+				offset += width;
+				yield return line;
+			}
+			if (skipcount > 0)
+			{
+				offset += (skipcount * width);
+				yield return $":::::: (skip {skipcount} lines)";
+			}
+			if (postcount > 0)
+			{
+				for (int i = 0; i < postcount; i++)
+				{
+					string line = OneLine(offset, width);
+					offset += width;
+					yield return line;
+				}
+			}
+			if (rem > 0)
+			{
+				string line = OneLine(offset, rem);
+				yield return line;
+			}
+		}
 	}
 }

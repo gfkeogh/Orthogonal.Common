@@ -8,13 +8,13 @@
 	</PropertyGroup>
 
   <PropertyGroup>
-    <IsPackable>false</IsPackable>
+    <IsPackable>true</IsPackable>
 		<PackageIcon>Nuget-OrthoBasic.png</PackageIcon>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageProjectUrl></PackageProjectUrl>
     <PackageTags>orthogonal</PackageTags>
-    <PackageReleaseNotes>The SimplParse class is enhanced.</PackageReleaseNotes>
+    <PackageReleaseNotes>Added PrintBuffer method.</PackageReleaseNotes>
     <PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
 		<RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.Common</RepositoryUrl>
   </PropertyGroup>

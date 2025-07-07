@@ -1,4 +1,9 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="Orthogonal.Common.snk" />
+  </Folder>
   <Project Path="Orthogonal.Common.Basic.UnitTests/Orthogonal.Common.Basic.UnitTests.csproj" />
   <Project Path="Orthogonal.Common.Basic/Orthogonal.Common.Basic.csproj" />
   <Project Path="Orthogonal.Common.Docgen/Orthogonal.Common.Docgen.shfbproj" Type="7cf6df6d-3b04-46f8-a40b-537d21bca0b4" Id="241fef24-1946-4fb2-9ff9-82ce25d1529c">
