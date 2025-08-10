@@ -318,7 +318,7 @@ namespace Orthogonal.Common.Basic
 		/// of the BigInteger class that I decided it was worth saving this code as a reference.
 		/// </para>
 		/// <para>
-		/// As the <a href="http://www.orthogonal.com.au/blog/20210417%20BigInteger%20Factoring.html" target="_blank">Blog Post</a> explains,
+		/// As the <a href="http://www.orthogonal.com.au/blog/20210417-biginteger-factoring.html" target="_blank">Blog Post</a> explains,
 		/// the naïve factoring loop works surprisingly fast up until about 10<sup>18</sup> after which it hits the exponential wall
 		/// and quickly becomes impractical.
 		/// </para>

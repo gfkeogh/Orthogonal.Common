@@ -541,7 +541,7 @@ namespace Orthogonal.Common.Basic.DepScan
 		/// System.IO.Hashing, which is overkill just for a single usage inside the solution scanner.
 		/// To remove that single dependency, the hash algorithm was replaced with a simple algorithm
 		/// that seems to be quite reliable and collision resistant.
-		/// See: http://www.orthogonal.com.au/blog/20160706%20Windows%20Universal%20String.GetHashCode.html
+		/// See: http://www.orthogonal.com.au/blog/20160706-windows-universal-string-gethashcode.html
 		/// </summary>
 		static long Hash(string value)
 		{
