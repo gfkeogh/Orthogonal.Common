@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <Version>3.2.5</Version>
+    <Version>3.2.6</Version>
     <ImplicitUsings>disable</ImplicitUsings>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Orthogonal Public Library</Product>

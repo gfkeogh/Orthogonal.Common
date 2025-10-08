@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -17,7 +17,7 @@ namespace Orthogonal.Common.Basic
 	/// </para>
 	/// </summary>
 	/// <typeparam name="T">A class type that implements <see cref="INotifyPropertyChanged"/>.</typeparam>
-	public class SafeObservableCollection<T> : ObservableCollection<T>, IDisposable where T : INotifyPropertyChanged
+	public class SafeObservableCollection<T> : ObservableCollection<T>, IDisposable, INotifyItemPropertyChanged where T : INotifyPropertyChanged
 	{
 		public SafeObservableCollection()
 			: base()

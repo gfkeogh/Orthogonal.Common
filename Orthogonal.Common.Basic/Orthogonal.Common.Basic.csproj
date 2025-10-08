@@ -14,7 +14,7 @@
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageProjectUrl></PackageProjectUrl>
     <PackageTags>orthogonal</PackageTags>
-    <PackageReleaseNotes>Added PrintBuffer method.</PackageReleaseNotes>
+    <PackageReleaseNotes>The safe collection class implements an interface to help clients perform reflection.</PackageReleaseNotes>
     <PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
 		<RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.Common</RepositoryUrl>
   </PropertyGroup>

@@ -61,8 +61,10 @@ namespace Orthogonal.Common.Basic.DepScan
 			projrefDict = new ConcurrentDictionary<long, ProjectRefData>();
 			Send($"Start scan {_scandir.FullName}");
 			//propsMap = _scandir.EnumerateFiles("Directory.Build.props", SearchOption.AllDirectories).ToDictionary(f => f.FullName.ToUpperInvariant(), f => XElement.Parse(File.ReadAllText(f.FullName)));
+			string[] goodSlnExts = new string[] { ".sln", ".slnx" };
 			foreach (var file in _scandir.EnumerateFiles("*.sln*", SearchOption.AllDirectories))
 			{
+				if (!goodSlnExts.Any(g => string.Compare(g, file.Extension, true) == 0)) continue;
 				if (IsIgnored(file.FullName)) continue;
 				queue.Enqueue(file);
 			}
