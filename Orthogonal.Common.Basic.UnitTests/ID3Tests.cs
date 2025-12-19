@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -29,7 +29,7 @@ public class ID3Tests : FixtureBase
 		Assert.IsNull(file.V2Size);
 		Assert.AreEqual(0, file.AudioOffset);
 		Assert.AreEqual(AudioLength, file.AudioLength);
-		Assert.AreEqual(0, file.Frames.Count);
+		Assert.IsEmpty(file.Frames);
 	}
 
 	[TestMethod]
@@ -50,7 +50,7 @@ public class ID3Tests : FixtureBase
 		Assert.IsNull(file.V2Size);
 		Assert.AreEqual(0, file.AudioOffset);
 		Assert.AreEqual(AudioLength, file.AudioLength);
-		Assert.AreEqual(0, file.Frames.Count);
+		Assert.IsEmpty(file.Frames);
 	}
 
 	[TestMethod]
@@ -61,9 +61,9 @@ public class ID3Tests : FixtureBase
 		Assert.IsFalse(file.V1Found);
 		Assert.IsTrue(file.V2Found);
 		Assert.IsNotNull(file.Header);
-		Assert.AreEqual(false, file.IsExperimental);
-		Assert.AreEqual(false, file.IsExtended);
-		Assert.AreEqual(false, file.IsUnsynch);
+		Assert.IsFalse(file.IsExperimental);
+		Assert.IsFalse(file.IsExtended);
+		Assert.IsFalse(file.IsUnsynch);
 		Assert.IsNull(file.IsCompressed);
 		Assert.AreEqual((byte)3, file.MajorVersion);
 		Assert.AreEqual((byte)0, file.MinorVersion);
@@ -72,7 +72,7 @@ public class ID3Tests : FixtureBase
 		Assert.AreEqual(822, file.V2Size);
 		Assert.AreEqual(832, file.AudioOffset);
 		Assert.AreEqual(AudioLength, file.AudioLength);
-		Assert.AreEqual(18, file.Frames.Count);
+		Assert.HasCount(18, file.Frames);
 	}
 
 	[TestMethod]
@@ -83,9 +83,9 @@ public class ID3Tests : FixtureBase
 		Assert.IsTrue(file.V1Found);
 		Assert.IsTrue(file.V2Found);
 		Assert.IsNotNull(file.Header);
-		Assert.AreEqual(false, file.IsExperimental);
-		Assert.AreEqual(false, file.IsExtended);
-		Assert.AreEqual(false, file.IsUnsynch);
+		Assert.IsFalse(file.IsExperimental);
+		Assert.IsFalse(file.IsExtended);
+		Assert.IsFalse(file.IsUnsynch);
 		Assert.IsNull(file.IsCompressed);
 		Assert.AreEqual((byte)3, file.MajorVersion);
 		Assert.AreEqual((byte)0, file.MinorVersion);
@@ -94,7 +94,7 @@ public class ID3Tests : FixtureBase
 		Assert.AreEqual(822, file.V2Size);
 		Assert.AreEqual(832, file.AudioOffset);
 		Assert.AreEqual(AudioLength, file.AudioLength);
-		Assert.AreEqual(18, file.Frames.Count);
+		Assert.HasCount(18, file.Frames);
 	}
 
 	const byte EncAscii = 0;
@@ -209,7 +209,7 @@ public class ID3Tests : FixtureBase
 		db.AddAscText("application/octet-stream\0");
 		db.AddAscText("C:\\temp\\memdump.bin\0");
 		db.AddByte(0x33);
-		db.Addbuff(Enumerable.Repeat((byte)0xee, 16).ToArray());
+		db.Addbuff([.. Enumerable.Repeat((byte)0xee, 16)]);
 		file.UpsertFrame("GEOB", 0, 0, db.ToData());
 
 		db.Clear();
@@ -236,9 +236,9 @@ public class ID3Tests : FixtureBase
 		var pics = file.Frames.Where(f => f.Id == "APIC").Select(p => p.Picture).ToArray();
 		Assert.AreEqual("image/png", pics[0].MimeType);
 		Assert.AreEqual("Front cover", pics[0].Description);
-		Assert.AreEqual(939, pics[0].PictureData.Length);
+		Assert.HasCount(939, pics[0].PictureData);
 		Assert.AreEqual("image/png", pics[1].MimeType);
-		Assert.AreEqual(939, pics[1].PictureData.Length);
+		Assert.HasCount(939, pics[1].PictureData);
 		Assert.AreEqual("Back Αγάπη cover", pics[1].Description);
 	}
 
@@ -270,7 +270,7 @@ public class ID3Tests : FixtureBase
 		Assert.IsNull(file.V2Size);
 		Assert.IsNull(file.AudioOffset);
 		Assert.IsNull(file.AudioLength);
-		Assert.AreEqual(0, file.Frames.Count);
+		Assert.IsEmpty(file.Frames);
 	}
 
 	[TestMethod]
@@ -281,9 +281,9 @@ public class ID3Tests : FixtureBase
 		Assert.IsFalse(file.V1Found);
 		Assert.IsTrue(file.V2Found);
 		Assert.IsNotNull(file.Header);
-		Assert.AreEqual(false, file.IsExperimental);
-		Assert.AreEqual(false, file.IsExtended);
-		Assert.AreEqual(false, file.IsUnsynch);
+		Assert.IsFalse(file.IsExperimental);
+		Assert.IsFalse(file.IsExtended);
+		Assert.IsFalse(file.IsUnsynch);
 		Assert.IsNull(file.IsCompressed);
 		Assert.AreEqual((byte)3, file.MajorVersion);
 		Assert.AreEqual((byte)0, file.MinorVersion);
@@ -292,7 +292,7 @@ public class ID3Tests : FixtureBase
 		Assert.AreEqual(822, file.V2Size);
 		Assert.IsNull(file.AudioOffset);
 		Assert.IsNull(file.AudioLength);
-		Assert.AreEqual(18, file.Frames.Count);
+		Assert.HasCount(18, file.Frames);
 	}
 
 	[TestMethod]
@@ -303,9 +303,9 @@ public class ID3Tests : FixtureBase
 		Assert.IsTrue(file.V1Found);
 		Assert.IsTrue(file.V2Found);
 		Assert.IsNotNull(file.Header);
-		Assert.AreEqual(false, file.IsExperimental);
-		Assert.AreEqual(false, file.IsExtended);
-		Assert.AreEqual(false, file.IsUnsynch);
+		Assert.IsFalse(file.IsExperimental);
+		Assert.IsFalse(file.IsExtended);
+		Assert.IsFalse(file.IsUnsynch);
 		Assert.IsNull(file.IsCompressed);
 		Assert.AreEqual((byte)3, file.MajorVersion);
 		Assert.AreEqual((byte)0, file.MinorVersion);
@@ -314,7 +314,7 @@ public class ID3Tests : FixtureBase
 		Assert.AreEqual(822, file.V2Size);
 		Assert.IsNull(file.AudioOffset);
 		Assert.IsNull(file.AudioLength);
-		Assert.AreEqual(18, file.Frames.Count);
+		Assert.HasCount(18, file.Frames);
 	}
 
 	[TestMethod]
@@ -333,9 +333,9 @@ public class ID3Tests : FixtureBase
 		Assert.IsTrue(file.V1Found);
 		Assert.IsTrue(file.V2Found);
 		Assert.IsNotNull(file.Header);
-		Assert.AreEqual(false, file.IsExperimental);
-		Assert.AreEqual(false, file.IsExtended);
-		Assert.AreEqual(false, file.IsUnsynch);
+		Assert.IsFalse(file.IsExperimental);
+		Assert.IsFalse(file.IsExtended);
+		Assert.IsFalse(file.IsUnsynch);
 		Assert.IsNull(file.IsCompressed);
 		Assert.AreEqual((byte)3, file.MajorVersion);
 		Assert.AreEqual((byte)0, file.MinorVersion);
@@ -344,6 +344,6 @@ public class ID3Tests : FixtureBase
 		Assert.AreEqual(8534, file.V2Size);
 		Assert.AreEqual(8544, file.AudioOffset);
 		Assert.AreEqual(AudioLength, file.AudioLength);
-		Assert.AreEqual(17, file.Frames.Count);
+		Assert.HasCount(17, file.Frames);
 	}
 }

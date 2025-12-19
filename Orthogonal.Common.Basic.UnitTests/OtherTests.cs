@@ -24,19 +24,19 @@ public class OtherTests : FixtureBase
 		Assert.IsTrue(result.HasSwitch("a"));
 		Assert.IsNull(result.GetSwitch("a"));
 		string[] ss = result.GetSwitchValues("a");
-		Assert.AreEqual(0, ss.Length);
+		Assert.IsEmpty(ss);
 
 		Assert.IsTrue(result.HasSwitch("b"));
 		Assert.AreEqual("b1", result.GetSwitch("b"));
 		Assert.AreEqual("b1", result.GetSwitchValue("b", 0));
 		Assert.IsNull(result.GetSwitchValue("b", 1));
 		ss = result.GetSwitchValues("b");
-		Assert.AreEqual(1, ss.Length);
+		Assert.HasCount(1, ss);
 		Assert.AreEqual("b1", ss[0]);
 
 		Assert.IsTrue(result.HasSwitch("c"));
 		ss = result.GetSwitchValues("c");
-		Assert.AreEqual(5, ss.Length);
+		Assert.HasCount(5, ss);
 		Assert.AreEqual("C4", result.GetSwitchValue("c", 3));
 		Assert.AreEqual("c1", result.GetSwitch("c"));
 
@@ -58,7 +58,7 @@ public class OtherTests : FixtureBase
 		Assert.AreEqual("ztwo", result.GetSwitchValue("z", 1));
 		Assert.IsNull(result.GetSwitchValue("z", 2));
 		ss = result.GetSwitchValues("z");
-		Assert.AreEqual(2, ss.Length);
+		Assert.HasCount(2, ss);
 		Assert.AreEqual("zone", ss[0]);
 		Assert.AreEqual("ztwo", ss[1]);
 

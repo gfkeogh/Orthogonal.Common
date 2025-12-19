@@ -18,7 +18,7 @@ namespace Orthogonal.Common.Basic
 		/// </summary>
 		public static Guid NextSequentialGuid()
 		{
-			NativeMethods.UuidCreateSequential(out Guid g);
+			_ = NativeMethods.UuidCreateSequential(out Guid g);
 			return g;
 		}
 
@@ -76,7 +76,6 @@ namespace Orthogonal.Common.Basic
 		const int SHGFI_LARGEICON = 0x000000000;
 		const int SHGFI_SMALLICON = 0x000000001;
 		const int SHGFI_USEFILEATTRIBUTES = 0x000000010;
-
 	}
 
 	/// <summary>

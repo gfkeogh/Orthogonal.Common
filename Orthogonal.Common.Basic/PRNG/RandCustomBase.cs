@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace Orthogonal.Common.Basic.PRNG
 {
@@ -28,7 +28,11 @@ namespace Orthogonal.Common.Basic.PRNG
 		readonly byte[] buff64 = new byte[8];
 
 		/// <include file='RandDocs.xml' path='Docs/Member[@name="Next64"]/*'/>
+#if NET8_0_OR_GREATER
+		public new virtual long NextInt64()
+#else
 		public virtual long NextInt64()
+#endif
 		{
 			NextBytes(buff64);
 			ulong u = BitConverter.ToUInt64(buff64, 0);
