@@ -13,7 +13,7 @@ public class RandLimitHistoryTests : FixtureBase
 	const int NextMin = 0;
 	const int NextMax = int.MaxValue - 1;
 
-	const long LimitsCountSingle = 500_000_000L;
+	const long LimitsCountSingle = 1_000_000_000L;
 
 	/// <summary>
 	/// This test was created for specific test at Nancy Street. Multiple PRNGs are run in parallel and the history
@@ -23,7 +23,7 @@ public class RandLimitHistoryTests : FixtureBase
 	/// </summary>
 	[TestMethod]
 	[TestCategory("Slow")]
-	[Ignore("Nancy Street specific test")]
+	//[Ignore("Nancy Street specific test")]
 	public void T010_Limits_History_Parallel()
 	{
 		Parallel.ForEach(RandAll, (r) => RunLimitHistory(r, LimitsCountSingle));
@@ -89,6 +89,7 @@ public class RandLimitHistoryTests : FixtureBase
 		new RandEcuyerLFSR113(),
 		new RandEcuyerLFSR258(),
 		new RandEcuyerMRG63k3a(),
+		new RandXoshiro256StarStar(),
 		new RandIsaac(),
 		new RandMT()
 	];
