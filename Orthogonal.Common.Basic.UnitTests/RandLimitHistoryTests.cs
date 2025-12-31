@@ -89,7 +89,7 @@ public class RandLimitHistoryTests : FixtureBase
 		new RandEcuyerLFSR113(),
 		new RandEcuyerLFSR258(),
 		new RandEcuyerMRG63k3a(),
-		new RandXoshiro256StarStar(),
+		new RandXoshiro256PlusPlus(),
 		new RandIsaac(),
 		new RandMT()
 	];

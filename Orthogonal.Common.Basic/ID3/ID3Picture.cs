@@ -1,4 +1,4 @@
-﻿namespace Orthogonal.Common.Basic.ID3
+namespace Orthogonal.Common.Basic.ID3
 {
 	/// <summary>
 	/// Enumeration of picture type (see ID3 v2.3 section 4.15).

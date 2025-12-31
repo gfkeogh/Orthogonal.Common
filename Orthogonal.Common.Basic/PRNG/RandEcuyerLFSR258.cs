@@ -11,7 +11,7 @@ namespace Orthogonal.Common.Basic.PRNG
 	/// See: <a href="http://www.ams.org/journals/mcom/1999-68-225/S0025-5718-99-01039-X/S0025-5718-99-01039-X.pdf" target="_blank">Tables of Maximally Equidistributed Combined LFSR Generators</a> (PDF).
 	/// </para>
 	/// <para>
-	/// Long running tests have observed the expected minimum values Next 0 (0x0) from Core 0.000000000027020 and the 
+	/// Long running tests have observed the expected minimum value 0 (0x0) from Core 0.000000000027020 and the 
 	/// expected maximum Next 2147483646 (0x7FFFFFFE) from Core 0.999999999997700.
 	/// </para>
 	/// <para>

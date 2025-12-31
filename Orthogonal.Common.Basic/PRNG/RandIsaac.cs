@@ -13,7 +13,7 @@ namespace Orthogonal.Common.Basic.PRNG
 	/// The algorithm also has a <a href="https://en.wikipedia.org/wiki/ISAAC_(cipher)">Wikipedia article</a>.
 	/// </para>
 	/// <para>
-	/// Long running tests have observed the expected minimum values Next 0 (0x0) and Core 0.0 and the 
+	/// Long running tests have observed the expected minimum value 0 (0x0) from Core 0.0 and the 
 	/// expected maximum Next 2147483646 (0x7FFFFFFE) from Core 0.999999999534339.
 	/// </para>
 	/// </remarks>

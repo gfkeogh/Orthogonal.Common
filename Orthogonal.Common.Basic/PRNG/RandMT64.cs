@@ -12,7 +12,7 @@ namespace Orthogonal.Common.Basic.PRNG
 	/// <a href="http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/emt64.html">Mersenne Twister 64bit version</a> reference output.
 	/// </para>
 	/// <para>
-	/// Long running tests have observed the expected minimum values Next 0 (0x0) from Core 0.000000000176224 and the 
+	/// Long running tests have observed the expected minimum value 0 (0x0) from Core 0.000000000176224 and the 
 	/// expected maximum Next 2147483646 (0x7FFFFFFE) from Core 0.999999999743322.
 	/// </para>
 	/// <para>

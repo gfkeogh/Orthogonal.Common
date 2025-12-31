@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace Orthogonal.Common.Basic.PRNG
 {
@@ -11,7 +11,7 @@ namespace Orthogonal.Common.Basic.PRNG
 	/// See: Good Parameter Sets for Combined Multiple Recursive Random Number Generators.
 	/// </para>
 	/// <para>
-	/// Long running tests have observed the expected minimum values Next 0 (0x0) from Core 0.000000000270468 and the 
+	/// Long running tests have observed the expected minimum value 0 (0x0) from Core 0.000000000270468 and the 
 	/// expected maximum Next 2147483646 (0x7FFFFFFE) from Core 0.999999999924479.
 	/// </para>
 	/// <para>

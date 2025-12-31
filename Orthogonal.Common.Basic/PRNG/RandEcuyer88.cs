@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace Orthogonal.Common.Basic.PRNG
 {
@@ -29,7 +29,7 @@ namespace Orthogonal.Common.Basic.PRNG
 	/// See: <a href="http://www.iro.umontreal.ca/~lecuyer/myftp/papers/cacm88.pdf" _target="blank">Efficient and Portable Combined Random Number Generators</a>
 	/// </para>
 	/// <para>
-	/// Long running tests have observed the expected minimum values Next 0 (0x0) from Core 0.0 and the 
+	/// Long running tests have observed the expected minimum value 0 (0x0) from Core 0.0 and the 
 	/// maximum Next 2147483645 (0x7FFFFFFD) from Core 0.999999999534339.
 	/// </para>
 	/// </remarks>

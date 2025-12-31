@@ -10,7 +10,7 @@ public class RandXoroshiroTests : FixtureBase
 	[TestMethod]
 	public void T020_256StarStar_Sample()
 	{
-		var rand = new RandXoshiro256StarStar();
+		var rand = new RandXoshiro256PlusPlus();
 		for (int i = 0; i < 20; i++)
 		{
 			string line = string.Join(" ", Enumerable.Range(0, 10).Select(n => $"{rand.Next(),12}"));
