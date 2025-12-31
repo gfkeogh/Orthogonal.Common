@@ -14,7 +14,7 @@
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageProjectUrl></PackageProjectUrl>
     <PackageTags>orthogonal</PackageTags>
-    <PackageReleaseNotes>Net TFM added and better conditions around the Windows native code.</PackageReleaseNotes>
+    <PackageReleaseNotes>Code cleanup everything. Rearranged some experimental random classes while doodling around. No significant feature changes.</PackageReleaseNotes>
     <PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
 		<RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.Common</RepositoryUrl>
   </PropertyGroup>
