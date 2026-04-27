@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>netstandard2.0;net472;net8.0</TargetFrameworks>
+		<TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
 		<Description>A library of miscellaneous general purpose utility classes related to cryptography, random numbers, checksums, maths, ID3 tagged files, argument parsing and other things.</Description>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
     <LangVersion>8.0</LangVersion>
@@ -14,7 +14,7 @@
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageProjectUrl></PackageProjectUrl>
     <PackageTags>orthogonal</PackageTags>
-    <PackageReleaseNotes>Code cleanup everything. Rearranged some experimental random classes while doodling around. No significant feature changes.</PackageReleaseNotes>
+    <PackageReleaseNotes>Change target frameworks. No code changes.</PackageReleaseNotes>
     <PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
 		<RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.Common</RepositoryUrl>
   </PropertyGroup>
