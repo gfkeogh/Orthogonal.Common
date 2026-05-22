@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -283,13 +284,16 @@ namespace Orthogonal.Common.Basic.DepScan
 			{
 				string asmver = (string)reference.Attribute("Include");
 				string name = SplitAsmVersion(asmver, out var version, out var culture, out var token, out var processor);
-				long rid = Hash($"{name}+{version}+{culture}+{token}+{processor}".ToUpperInvariant());
+				string chopver = Chopver(version);
+				long rid = Hash($"{name}+{chopver}".ToUpperInvariant());
 				ridlist.Add(rid);
 				if (!referenceDict!.ContainsKey(rid))
 				{
-					var refdata = new ReferenceData(rid, name, version, culture, token, processor, false)
+					string hintpath = (string)reference.Element(ns + "HintPath");
+					bool ispackage = hintpath?.Contains("packages\\") == true;
+					var refdata = new ReferenceData(rid, name, chopver, null, null, null, ispackage)
 					{
-						HintPath = (string)reference.Element(ns + "HintPath")
+						HintPath = hintpath
 					};
 					if (refdata.HintPath != null && projdata.File != null)
 					{
@@ -301,8 +305,25 @@ namespace Orthogonal.Common.Basic.DepScan
 						}
 					}
 					referenceDict[rid] = refdata;
+					Trace.WriteLine($"ADD A {refdata}");
 				}
 			}
+			//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+			// New package reference elements.
+			//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+			var prtups = doc.Root!.Elements(ns + "ItemGroup")
+				.SelectMany(ig => ig.Elements(ns + "PackageReference"))
+				.Select(x => new { Name = (string)x.Attribute("Include"), Version = Chopver((string)x.Element(ns + "Version")) })
+				.ToArray();
+			foreach (var prtup in prtups)
+			{
+				long rid = Hash($"{prtup.Name}+{prtup.Version}".ToUpperInvariant());
+				ridlist.Add(rid);
+				var refdata = new ReferenceData(rid, prtup.Name, prtup.Version, null, null, null, true);
+				referenceDict[rid] = refdata;
+				Trace.WriteLine($"ADD B {refdata}");
+			}
+
 			projdata.ReferenceIds = ridlist.ToArray();
 			projdata.HasWPF = references.Any(r => Regex.IsMatch(r.Attribute("Include")?.Value ?? "", "WindowsBase", RegexOptions.IgnoreCase));
 			projdata.HasWinForms = references.Any(r => Regex.IsMatch(r.Attribute("Include")?.Value ?? "", "System.Windows.Forms", RegexOptions.IgnoreCase));
@@ -525,11 +546,10 @@ namespace Orthogonal.Common.Basic.DepScan
 		{
 			string name = value.Split(',').First();
 			string[] vals = Regex.Matches(value, @"\w+=(.+?),").Cast<Match>().Select(r => Reduce(r.Groups[1].Value)).ToArray();
-			string stoken = vals.ElementAtOrDefault(2);
-			long? pktoken = stoken == null ? (long?)null : Convert.ToInt64(stoken, 16);
 			version = vals.ElementAtOrDefault(0);
 			culture = vals.ElementAtOrDefault(1);
-			publicKeyToken = pktoken;
+			string stoken = vals.ElementAtOrDefault(2);
+			publicKeyToken = stoken == null ? (long?)null : Convert.ToInt64(stoken, 16);
 			processorArchitecture = vals.ElementAtOrDefault(3);
 			return name;
 		}
@@ -556,5 +576,15 @@ namespace Orthogonal.Common.Basic.DepScan
 		}
 
 		void Send(string message) => _progress?.Report($"{DateTime.Now:HH:mm:ss.fff} {Environment.CurrentManagedThreadId,2} {message}");
+
+		static string Chopver(string version)
+		{
+			if (version == null) return null;
+			while (version.EndsWith(".0"))
+			{
+				version = version.Substring(0, version.Length - 2);
+			}
+			return version;
+		}
 	}
 }

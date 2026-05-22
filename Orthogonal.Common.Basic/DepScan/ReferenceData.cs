@@ -37,6 +37,6 @@ namespace Orthogonal.Common.Basic.DepScan
 			}
 		}
 
-		public override string ToString() => $"ReferenceData({Id:X16},{Name},{Version},{HintFile?.FullName})";
+		public override string ToString() => $"ReferenceData({Id},{Name},{Version},,{Culture},{PublicKeyToken},{ProcessorArchitecture},{IsPackage},{HintFile?.FullName})";
 	}
 }
