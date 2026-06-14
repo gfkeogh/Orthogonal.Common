@@ -260,14 +260,40 @@ namespace Orthogonal.Common.Basic.DepScan
 		{
 			XNamespace ns = doc.Root!.GetDefaultNamespace();
 			var props = doc.Root!.Elements(ns + "PropertyGroup").SelectMany(e => e.Elements()).ToLookup(e => e.Name.LocalName, e => e.Value);
+
+			#region ---- AssemblyInfo ----
 			// A vast amount of legacy project information is stored in the 'AssemblyInfo.cs' file or it can be extracted
 			// from the binary output. It's ambiguous where an 'Info' file might be, it could be shared in a parent folder
 			// or even linked to some other location. Binary outputs can be in many possible unpredictable locations.
 			// So for a legacy project, there is no deterministic way to get all of the information that could easily be
 			// read from an Sdk project file. The best fallback is to search up through the solution folder tree for a
 			// file named '*info*.cs' and attempt to parse it for the information. This is a very weak fallback.
-			var infofiles = solfile.Directory!.EnumerateFiles("*info*.cs", SearchOption.AllDirectories);
+			//var infofiles = solfile.Directory!.GetFiles("*info*.cs", SearchOption.AllDirectories);
 			// TODO Parse the 'Info' files and merge and extract the most useful information.
+			var infolist = new List<FileInfo>();
+			// Collect self and children
+			infolist.AddRange(projdata.File.Directory.GetFiles("*Info*.cs", SearchOption.AllDirectories));
+			var infodir = projdata.File.Directory.Parent;
+			while (infodir != null)
+			{
+				if (infodir.FullName.Length < solfile.Directory.FullName.Length) break;
+				infolist.AddRange(infodir.GetFiles("*Info*.cs"));
+				infodir = infodir.Parent;
+			}
+			if (infolist.Count > 0)
+			{
+				string[] infolines = infolist.SelectMany(f => File.ReadAllLines(f.FullName)).ToArray();
+				static string GetInfo(string[] lines, string name) => lines.Select(line => Regex.Match(line, name)).FirstOrDefault(m => m.Success)?.Groups[1].Value;
+				projdata.Product = GetInfo(infolines, @"Product\(""(.+?)""");
+				projdata.Company = GetInfo(infolines, @"Company\(""(.+?)""");
+				projdata.Title = GetInfo(infolines, @"Title\(""(.+?)""");
+				projdata.Description = GetInfo(infolines, @"Description\(""(.+?)""");
+				projdata.Copyright = GetInfo(infolines, @"Copyright\(""(.+?)""");
+				projdata.Trademark = GetInfo(infolines, @"Trademark\(""(.+?)""");
+				projdata.Version = SafeVer(GetInfo(infolines, @"AssemblyVersion\(""(.+?)"""));
+				//???projdata.InformationalVersion = GetInfo(infolines, @"FileVersion\(""(.+?)""");
+			}
+			#endregion
 
 			string GetProp(string name) => props!.FirstOrDefault(x => x.Key == name)?.First();
 			string tfm = GetProp("TargetFrameworkVersion");
@@ -418,6 +444,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			projdata.Product ??= GetProp("Product");
 			projdata.Title ??= GetProp("Title");
 			projdata.Copyright ??= GetProp("Copyright");
+			projdata.Trademark ??= GetProp("Trademark");	// Does this exist?
 			projdata.AssemblyName ??= GetProp("AssemblyName");
 			projdata.PackageReleaseNotes ??= GetProp("PackageReleaseNotes");
 			projdata.SignAssembly = GetBool("SignAssembly") ?? false;
@@ -561,7 +588,7 @@ namespace Orthogonal.Common.Basic.DepScan
 		/// <code>SecTiers.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=df37a9299e8b2f42, processorArchitecture=MSIL</code>
 		/// </para>
 		/// </summary>
-		static string SplitAsmVersion(string value, out Version? version, out string culture, out long? publicKeyToken, out string processorArchitecture)
+		static string SplitAsmVersion(string value, out Version version, out string culture, out long? publicKeyToken, out string processorArchitecture)
 		{
 			string name = value.Split(',').First();
 			string[] vals = Regex.Matches(value, @"\w+=(.+?),").Cast<Match>().Select(r => Reduce(r.Groups[1].Value)).ToArray();

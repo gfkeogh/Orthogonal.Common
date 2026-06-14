@@ -38,6 +38,7 @@ namespace Orthogonal.Common.Basic.DepScan
 		public string Product { get; set; }
 		public string Title { get; set; }
 		public string Copyright { get; set; }
+		public string Trademark { get; set; }
 		public string PackageReleaseNotes { get; set; }
 		public bool SignAssembly { get; set; }
 		public bool HasWPF { get; set; }
