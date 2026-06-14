@@ -283,29 +283,48 @@ namespace Orthogonal.Common.Basic.DepScan
 			foreach (XElement reference in references)
 			{
 				string asmver = (string)reference.Attribute("Include");
-				string name = SplitAsmVersion(asmver, out var version, out var culture, out var token, out var processor);
-				string chopver = Chopver(version);
-				long rid = Hash($"{name}+{chopver}".ToUpperInvariant());
+				string name = SplitAsmVersion(asmver, out Version safever, out string culture, out long? token, out string processor);
+
+				string hintpath = (string)reference.Element(ns + "HintPath");
+				bool ispackage = false;
+				FileInfo hintfile = null;
+				Version usever = safever;
+				if (hintpath != null)
+				{
+/*
+<Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+  <HintPath>..\packages\EntityFramework.6.5.2\lib\net45\EntityFramework.dll</HintPath>
+</Reference>
+*/
+					ispackage = hintpath.Contains("packages\\") == true;
+					var m = Regex.Match(hintpath, @"\w+\.([.0-9]+)\\");
+					if (m.Success)
+					{
+						string hintver = m.Groups[1].Value.Trim('.');
+						usever = SafeVer(hintver);
+						//Debug.WriteLine($"#### {safever} --> {usever} {name}");
+					}
+					if (projdata.File != null)
+					{
+						string hintjoin = Path.Combine(projdata.File.DirectoryName, hintpath);
+						var tempfile = new FileInfo(hintjoin);
+						if (tempfile.Exists)
+						{
+							hintfile = tempfile;
+						}
+					}
+				}
+
+				long rid = Hash($"{name}+{usever}".ToUpperInvariant());
 				ridlist.Add(rid);
 				if (!referenceDict!.ContainsKey(rid))
 				{
-					string hintpath = (string)reference.Element(ns + "HintPath");
-					bool ispackage = hintpath?.Contains("packages\\") == true;
-					var refdata = new ReferenceData(rid, name, chopver, null, null, null, ispackage)
+					var refdata = new ReferenceData(rid, name, usever, null, null, null, ispackage)
 					{
-						HintPath = hintpath
+						HintPath = hintfile?.FullName
 					};
-					if (refdata.HintPath != null && projdata.File != null)
-					{
-						string hintfull = Path.Combine(projdata.File.DirectoryName, refdata.HintPath);
-						var hintfile = new FileInfo(hintfull);
-						if (hintfile.Exists)
-						{
-							refdata.HintFile = hintfile;
-						}
-					}
 					referenceDict[rid] = refdata;
-					Trace.WriteLine($"ADD A {refdata}");
+					//Trace.WriteLine($"ADD A {refdata}");
 				}
 			}
 			//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -313,15 +332,15 @@ namespace Orthogonal.Common.Basic.DepScan
 			//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 			var prtups = doc.Root!.Elements(ns + "ItemGroup")
 				.SelectMany(ig => ig.Elements(ns + "PackageReference"))
-				.Select(x => new { Name = (string)x.Attribute("Include"), Version = Chopver((string)x.Element(ns + "Version")) })
+				.Select(x => new { Name = (string)x.Attribute("Include"), Safever = SafeVer((string)x.Element(ns + "Version")) })
 				.ToArray();
 			foreach (var prtup in prtups)
 			{
-				long rid = Hash($"{prtup.Name}+{prtup.Version}".ToUpperInvariant());
+				long rid = Hash($"{prtup.Name}+{prtup.Safever}".ToUpperInvariant());
 				ridlist.Add(rid);
-				var refdata = new ReferenceData(rid, prtup.Name, prtup.Version, null, null, null, true);
+				var refdata = new ReferenceData(rid, prtup.Name, prtup.Safever, null, null, null, true);
 				referenceDict[rid] = refdata;
-				Trace.WriteLine($"ADD B {refdata}");
+				//Trace.WriteLine($"ADD B {refdata}");
 			}
 
 			projdata.ReferenceIds = ridlist.ToArray();
@@ -390,7 +409,7 @@ namespace Orthogonal.Common.Basic.DepScan
 				string value = GetProp(name);
 				return value == null ? (bool?)null : bool.TryParse(value, out bool b) ? b : (bool?)null;
 			}
-			projdata.Version ??= GetProp("Version");
+			projdata.Version ??= SafeVer(GetProp("Version"));
 			projdata.InformationalVersion ??= GetProp("InformationalVersion");
 			projdata.Company ??= GetProp("Company");
 			projdata.OutputType ??= GetProp("OutputType");
@@ -484,14 +503,14 @@ namespace Orthogonal.Common.Basic.DepScan
 			// Library references.
 			//~~~~~~~~~~~~~~~~~~~~
 			var ridlist = new List<long>();
-			var reftups = root.Descendants("PackageReference").Select(e => new { Name = (string)e.Attribute("Include") ?? (string)e.Attribute("Update"), Version = (string)e.Attribute("Version") });
+			var reftups = root.Descendants("PackageReference").Select(e => new { Name = (string)e.Attribute("Include") ?? (string)e.Attribute("Update"), Safever = SafeVer((string)e.Attribute("Version")) });
 			foreach (var tup in reftups)
 			{
-				long rid = Hash($"{tup.Name}+{tup.Version}".ToUpperInvariant());
+				long rid = Hash($"{tup.Name}+{tup.Safever}".ToUpperInvariant());
 				ridlist.Add(rid);
 				if (!referenceDict!.ContainsKey(rid))
 				{
-					var refdata = new ReferenceData(rid, tup.Name, tup.Version, null, null, null, true);
+					var refdata = new ReferenceData(rid, tup.Name, tup.Safever, null, null, null, true);
 					referenceDict![rid] = refdata;
 				}
 			}
@@ -542,16 +561,28 @@ namespace Orthogonal.Common.Basic.DepScan
 		/// <code>SecTiers.Entities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=df37a9299e8b2f42, processorArchitecture=MSIL</code>
 		/// </para>
 		/// </summary>
-		static string SplitAsmVersion(string value, out string version, out string culture, out long? publicKeyToken, out string processorArchitecture)
+		static string SplitAsmVersion(string value, out Version? version, out string culture, out long? publicKeyToken, out string processorArchitecture)
 		{
 			string name = value.Split(',').First();
 			string[] vals = Regex.Matches(value, @"\w+=(.+?),").Cast<Match>().Select(r => Reduce(r.Groups[1].Value)).ToArray();
-			version = vals.ElementAtOrDefault(0);
+			version = SafeVer(vals.ElementAtOrDefault(0));
 			culture = vals.ElementAtOrDefault(1);
 			string stoken = vals.ElementAtOrDefault(2);
 			publicKeyToken = stoken == null ? (long?)null : Convert.ToInt64(stoken, 16);
 			processorArchitecture = vals.ElementAtOrDefault(3);
 			return name;
+		}
+
+		public static Version SafeVer(string value)
+		{
+			if (value == null) return null;
+			string[] parts = value.Split('.');
+			return new Version(
+				int.TryParse(parts[0], out int i) ? i : 0,
+				int.TryParse(parts.ElementAtOrDefault(1), out i) ? i : 0,
+				int.TryParse(parts.ElementAtOrDefault(2), out i) ? i : 0,
+				int.TryParse(parts.ElementAtOrDefault(3), out i) ? i : 0
+			);
 		}
 
 		static string Reduce(string value) => string.IsNullOrEmpty(value) ? null : value;
@@ -577,14 +608,14 @@ namespace Orthogonal.Common.Basic.DepScan
 
 		void Send(string message) => _progress?.Report($"{DateTime.Now:HH:mm:ss.fff} {Environment.CurrentManagedThreadId,2} {message}");
 
-		static string Chopver(string version)
-		{
-			if (version == null) return null;
-			while (version.EndsWith(".0"))
-			{
-				version = version.Substring(0, version.Length - 2);
-			}
-			return version;
-		}
+		//static string Chopver(string version)
+		//{
+		//	if (version == null) return null;
+		//	while (version.EndsWith(".0"))
+		//	{
+		//		version = version.Substring(0, version.Length - 2);
+		//	}
+		//	return version;
+		//}
 	}
 }

@@ -7,11 +7,11 @@ namespace Orthogonal.Common.Basic.DepScan
 {
 	public class ReferenceData
 	{
-		public ReferenceData(long id, string name, string? version, string? culture, long? publicKeyToken, string? processorArchitecture, bool isPackage)
+		public ReferenceData(long id, string name, Version? version, string? culture, long? publicKeyToken, string? processorArchitecture, bool isPackage)
 		{
 			Id = id;
 			Name = name;
-			Version = Version.TryParse(version ?? "", out var v) ? v : null;
+			Version = version;
 			Culture = culture;
 			PublicKeyToken = publicKeyToken;
 			ProcessorArchitecture = processorArchitecture;
@@ -33,7 +33,9 @@ namespace Orthogonal.Common.Basic.DepScan
 			get
 			{
 				if (Version == null) return Name;
-				return Version.Revision <= 0 ? $"{Name} {Version.Major}.{Version.Minor}.{Version.Build}" : $"{Name} {Version}";
+				if (Version.Build <= 0 && Version.Revision <= 0) return $"{Name} {Version.Major}.{Version.Minor}";
+				if (Version.Revision <= 0) return $"{Name} {Version.Major}.{Version.Minor}.{Version.Build}";
+				return $"{Name} {Version}";
 			}
 		}
 

@@ -29,7 +29,7 @@ namespace Orthogonal.Common.Basic.DepScan
 		public string Name { get; }
 		public string RelativePath { get; }
 		public string Sdk { get; set; }
-		public string Version { get; set; }
+		public Version Version { get; set; }
 		public string InformationalVersion { get; set; }
 		public string Company { get; set; }
 		public string OutputType { get; set; }
