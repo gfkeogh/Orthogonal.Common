@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -8,8 +9,8 @@ namespace Orthogonal.Common.Basic
 	/// positional arguments preceed the first switch in the format <c>/name</c>. Each switch can have
 	/// zero or more values that follow it in the format <c>/name value1 value2 ...</c> until the next
 	/// switch or end of arguments is reached. Multiple switches of the same name have their values merged.
-	/// The arguments are not validated during parsing, they are just placed into arrays of the two argument
-	/// types (Positional and Switch) and convenient methods are provided to query them.
+	/// The arguments are not validated during parsing with the current culture, they are just placed into
+	/// arrays of the two argument types (Positional and Switch) and convenient methods are provided to query them.
 	/// </summary>
 	public class SimpleParse
 	{
@@ -18,13 +19,13 @@ namespace Orthogonal.Common.Basic
 		/// <summary>
 		/// Gets an array of positional argument strings.
 		/// </summary>
-		public string[] Positionals { get; private set; }
+		public string[] Positionals { get; private set; } = Array.Empty<string>();
 
 		/// <summary>
 		/// Gets an array of <see cref="Switch"/> class instances, each containing
 		/// full information about each distinct switch argument.
 		/// </summary>
-		public Switch[] Switches { get; private set; }
+		public Switch[] Switches { get; private set; } = Array.Empty<Switch>();
 
 		/// <summary>
 		/// A static factory method that performs simple parsing of an argument array and returns
@@ -110,12 +111,12 @@ namespace Orthogonal.Common.Basic
 		/// <summary>
 		/// Gets a flag indicating if a switch argument in the format <c>/+name</c> is specified.
 		/// </summary>
-		public bool? HasSwitchOn(string name) => Switches.FirstOrDefault(s => s.Name == name)?.Parity == true;
+		public bool HasSwitchOn(string name) => Switches.FirstOrDefault(s => s.Name == name)?.Parity == true;
 
 		/// <summary>
 		/// Gets a flag indicating if a switch argument in the format <c>/-name</c> is specified.
 		/// </summary>
-		public bool? HasSwitchOff(string name) => Switches.FirstOrDefault(s => s.Name == name)?.Parity == false;
+		public bool HasSwitchOff(string name) => Switches.FirstOrDefault(s => s.Name == name)?.Parity == false;
 
 		/// <summary>
 		/// Gets the first value of a switch argument in the format <c>/name value</c>. Null is returned if the

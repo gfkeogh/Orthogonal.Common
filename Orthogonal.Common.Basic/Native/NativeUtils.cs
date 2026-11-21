@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.Native
 {
 	/// <summary>
 	/// A static set of utility methods over native API functions.

@@ -31,6 +31,7 @@ namespace Orthogonal.Common.Basic
 		/// existing cached item with the key to be deleted.</param>
 		public static void Put(string key, string value)
 		{
+			key = SafeKey(key);
 			string filename = Path.Combine(CacheDir.FullName, key + ".sertext");
 			if (value == null)
 			{
@@ -56,6 +57,7 @@ namespace Orthogonal.Common.Basic
 		/// cached more than <paramref name="expireMinutes"/> minutes ago.</returns>
 		public static string Get(string key, int expireMinutes)
 		{
+			key = SafeKey(key);
 			string filename = Path.Combine(CacheDir.FullName, key + ".sertext");
 			var info = new FileInfo(filename);
 			if (!info.Exists) return null;
@@ -79,6 +81,16 @@ namespace Orthogonal.Common.Basic
 				}
 				return _cacheDir;
 			}
+		}
+
+		static string SafeKey(string key)
+		{
+			if (string.IsNullOrWhiteSpace(key)) throw new ArgumentNullException(nameof(key));
+			foreach (char c in Path.GetInvalidFileNameChars())
+			{
+				key = key.Replace(c, '_');
+			}
+			return key;
 		}
 	}
 }

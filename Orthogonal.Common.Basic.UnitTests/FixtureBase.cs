@@ -26,7 +26,22 @@ public class FixtureBase
 		return Path.Combine(Path.GetDirectoryName(loc)!, name);
 	}
 
-	protected static byte[] FromHex(string s) => Convert.FromHexString(s);
+#if NETFRAMEWORK
+	public static byte[] FromHex(string hex)
+	{
+		if (hex == null) throw new ArgumentNullException(nameof(hex));
+		if (hex.Length % 2 != 0) throw new FormatException("Hex string must have an even length.");
+
+		byte[] bytes = new byte[hex.Length / 2];
+		for (int i = 0; i < hex.Length; i += 2)
+		{
+			bytes[i / 2] = Convert.ToByte(hex.Substring(i, 2), 16);
+		}
+		return bytes;
+	}
+#else
+	public static byte[] FromHex(string hex) => Convert.FromHexString(hex);
+#endif
 
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor.
 	public TestContext TestContext { get; set; }

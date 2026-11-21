@@ -351,7 +351,7 @@ namespace Orthogonal.Common.Basic
 				if (arr.Rank == 1)
 				{
 					object[] vals = Enumerable.Range(0, arr.Length).Select(i => arr.GetValue(i)).ToArray();
-					s = string.Join(",", vals.Select(v => Esc(v?.ToString())));
+					s = string.Join(",", vals.Select(v => v == null ? null : Esc(v?.ToString())));
 				}
 				else
 				{

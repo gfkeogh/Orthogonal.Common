@@ -43,7 +43,7 @@ namespace Orthogonal.Common.Basic
 
 		public void Dispose()
 		{
-			foreach (var item in base.Items)
+			foreach (var item in Items)
 			{
 				RemoveWrap(item, "Dispose");
 			}
@@ -62,7 +62,7 @@ namespace Orthogonal.Common.Basic
 
 		protected override void ClearItems()
 		{
-			foreach (var item in base.Items)
+			foreach (var item in Items)
 			{
 				RemoveWrap(item, "ClearItems");
 			}
@@ -76,12 +76,14 @@ namespace Orthogonal.Common.Basic
 
 		protected override void RemoveItem(int index)
 		{
-			RemoveWrap(base.Items[index], "RemoveItem");
+			RemoveWrap(Items[index], "RemoveItem");
 			base.RemoveItem(index);
 		}
 
 		protected override void SetItem(int index, T item)
 		{
+			var oldItem = Items[index];
+			RemoveWrap(oldItem, "SetItem");
 			base.SetItem(index, AddWrap(item, "SetItem"));
 		}
 

@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Text;
 
-namespace Orthogonal.Common.Basic
+namespace Orthogonal.Common.Basic.Native
 {
 	/// <ignore/>
 	internal static class NativeMethods
@@ -13,7 +13,7 @@ namespace Orthogonal.Common.Basic
 		public static extern int UuidCreateSequential(out Guid value);
 
 		[DllImport("Shlwapi.dll", CharSet = CharSet.Auto)]
-		public static extern long StrFormatByteSize(
+		public static extern IntPtr StrFormatByteSize(
 			long fileSize,
 			[MarshalAs(UnmanagedType.LPWStr)] StringBuilder buffer,
 			int bufferSize

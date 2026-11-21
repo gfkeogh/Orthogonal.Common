@@ -61,27 +61,33 @@ namespace Orthogonal.Common.Basic.DepScan
 			Send($"Start scan {_scandir.FullName}");
 			//propsMap = _scandir.EnumerateFiles("Directory.Build.props", SearchOption.AllDirectories).ToDictionary(f => f.FullName.ToUpperInvariant(), f => XElement.Parse(File.ReadAllText(f.FullName)));
 			string[] goodSlnExts = new string[] { ".sln", ".slnx" };
+#if NETFRAMEWORK
 			foreach (var file in _scandir.EnumerateFiles("*.sln*", SearchOption.AllDirectories))
+#else
+			var opts = new EnumerationOptions() { RecurseSubdirectories = true, IgnoreInaccessible = true, ReturnSpecialDirectories = false };
+			foreach (var file in _scandir.EnumerateFiles("*.sln*", opts))
+#endif
 			{
-				if (!goodSlnExts.Any(g => string.Compare(g, file.Extension, true) == 0)) continue;
+				if (!goodSlnExts.Any(g => string.Compare(g, file.Extension, StringComparison.OrdinalIgnoreCase) == 0)) continue;
 				if (IsIgnored(file.FullName)) continue;
 				queue.Enqueue(file);
 			}
 			Send($"Solution count = {queue.Count}");
+			var errorset = new HashSet<string>();
 			if (queue.Count > 0)
 			{
 				int pullercount = 1;// Math.Min(queue.Count, Math.Min(4, Environment.ProcessorCount));
 				Send($"Puller count = {pullercount} [{Environment.ProcessorCount}]");
-				var pullers = Enumerable.Range(1, pullercount).Select(seq => QueuePuller(seq, queue, cancelToken));
+				var pullers = Enumerable.Range(1, pullercount).Select(seq => QueuePuller(seq, queue, errorset, cancelToken));
 				await Task.WhenAll(pullers);
-				double secs = DateTime.Now.Subtract(start).TotalSeconds;
 			}
 			var result = new ScanResult(
 				solutionBag.OrderBy(s => s.File.FullName.ToUpperInvariant()).ToArray(),
 				projectDict.Values.OrderBy(p => p.SortKey).ToArray(),
 				referenceDict.Values.OrderBy(r => r.Name.ToUpperInvariant()).ToArray(),
 				projrefDict.Values.OrderBy(pr => pr.IncFile != null ? Path.GetFileNameWithoutExtension(pr.IncFile.Name) : pr.Name ?? pr.Include).ToArray(),
-				DateTime.Now.Subtract(start)
+				DateTime.Now.Subtract(start),
+				errorset.ToArray()
 			);
 			Send($"Scan complete [{result.Elapsed.TotalSeconds:F1}]");
 			return result;
@@ -91,23 +97,25 @@ namespace Orthogonal.Common.Basic.DepScan
 		/// A consumer task that 'pulls' solution files from a thread safe queue for scanning.
 		/// This method may called from multiple overlapping threads.
 		/// </summary>
-		async Task QueuePuller(int id, ConcurrentQueue<FileInfo> queue, CancellationToken? cancelToken)
+		async Task QueuePuller(int id, ConcurrentQueue<FileInfo> queue, HashSet<string> errorset, CancellationToken? cancelToken)
 		{
-			var token = cancelToken ?? CancellationToken.None;
 			while (queue.TryDequeue(out var file))
 			{
 				try
 				{
+					cancelToken?.ThrowIfCancellationRequested();
 					Send($"{id} Solution {file.FullName}");
 					await SolutionFileToData(id, file);
 				}
 				catch (OperationCanceledException canex)
 				{
+					errorset.Add(canex.Message);
 					Send($"{id} {canex.Message}");
 					break;
 				}
 				catch (Exception ex)
 				{
+					errorset.Add(ex.Message);
 					Send($"{id} {ex.Message}");
 				}
 			}
@@ -317,11 +325,11 @@ namespace Orthogonal.Common.Basic.DepScan
 				Version usever = safever;
 				if (hintpath != null)
 				{
-/*
-<Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
-  <HintPath>..\packages\EntityFramework.6.5.2\lib\net45\EntityFramework.dll</HintPath>
-</Reference>
-*/
+					/*
+					<Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+					  <HintPath>..\packages\EntityFramework.6.5.2\lib\net45\EntityFramework.dll</HintPath>
+					</Reference>
+					*/
 					ispackage = hintpath.Contains("packages\\") == true;
 					var m = Regex.Match(hintpath, @"\w+\.([.0-9]+)\\");
 					if (m.Success)
@@ -398,7 +406,7 @@ namespace Orthogonal.Common.Basic.DepScan
 					}
 				}
 
-				prid ??= Hash(name.ToUpperInvariant());     // Fallback hash of the Include Name 
+				prid ??= Hash((name ?? inc).ToUpperInvariant());     // Fallback hash of the Include Name 
 				pridlist.Add(prid.Value);
 				if (!projrefDict!.ContainsKey(prid.Value))
 				{
@@ -444,7 +452,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			projdata.Product ??= GetProp("Product");
 			projdata.Title ??= GetProp("Title");
 			projdata.Copyright ??= GetProp("Copyright");
-			projdata.Trademark ??= GetProp("Trademark");	// Does this exist?
+			projdata.Trademark ??= GetProp("Trademark");    // Does this exist?
 			projdata.AssemblyName ??= GetProp("AssemblyName");
 			projdata.PackageReleaseNotes ??= GetProp("PackageReleaseNotes");
 			projdata.SignAssembly = GetBool("SignAssembly") ?? false;
@@ -492,8 +500,12 @@ namespace Orthogonal.Common.Basic.DepScan
 					if (File.Exists(propfile))
 					{
 						var propdoc = XDocument.Load(propfile);
-						var lookup = propdoc.Root.Element("PropertyGroup").Elements().ToLookup(x => x.Name.LocalName, x => string.IsNullOrEmpty(x.Value) ? null : x.Value);
-						propsList.Add(lookup);
+						var pg = propdoc.Root.Element("PropertyGroup");
+						if (pg != null)
+						{
+							var lookup = pg.Elements().ToLookup(x => x.Name.LocalName, x => string.IsNullOrEmpty(x.Value) ? null : x.Value);
+							propsList.Add(lookup);
+						}
 					}
 					dir = dir.Parent;
 				}
@@ -514,7 +526,7 @@ namespace Orthogonal.Common.Basic.DepScan
 				var signfile = new FileInfo(Path.Combine(projdata.File!.DirectoryName, projdata.AssemblyOriginatorKeyFile));
 				if (signfile.Exists)
 				{
-					var rsa = new RSACryptoServiceProvider();
+					using var rsa = new RSACryptoServiceProvider();
 					rsa.ImportCspBlob(File.ReadAllBytes(signfile.FullName));
 					var rsaparams = rsa.ExportParameters(false);
 					projdata.Modulus = new byte[8];
@@ -595,7 +607,14 @@ namespace Orthogonal.Common.Basic.DepScan
 			version = SafeVer(vals.ElementAtOrDefault(0));
 			culture = vals.ElementAtOrDefault(1);
 			string stoken = vals.ElementAtOrDefault(2);
-			publicKeyToken = stoken == null ? (long?)null : Convert.ToInt64(stoken, 16);
+			if (Regex.IsMatch(stoken ?? "", @"^[0-9a-fA-F]{1,16}$"))
+			{
+				publicKeyToken = stoken == null ? (long?)null : Convert.ToInt64(stoken, 16);
+			}
+			else
+			{
+				publicKeyToken = null;
+			}
 			processorArchitecture = vals.ElementAtOrDefault(3);
 			return name;
 		}

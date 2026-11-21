@@ -17,13 +17,15 @@ namespace Orthogonal.Common.Basic.DepScan
 		/// <param name="references">An array of library references.</param>
 		/// <param name="projectRefs">An array of project references.</param>
 		/// <param name="elapsed">Scanning elapsed time.</param>
-		public ScanResult(SolutionData[] solutions, ProjectData[] projects, ReferenceData[] references, ProjectRefData[] projectRefs, TimeSpan elapsed)
+		/// <param name="errors">An array of error messages encountered during scanning.</param>
+		public ScanResult(SolutionData[] solutions, ProjectData[] projects, ReferenceData[] references, ProjectRefData[] projectRefs, TimeSpan elapsed, string[] errors)
 		{
 			Solutions = solutions;
 			Projects = projects;
 			References = references;
 			ProjectRefs = projectRefs;
 			Elapsed = elapsed;
+			Errors = errors ?? Array.Empty<string>();
 		}
 		/// <summary>
 		/// Ann array of information about each scanned solution.
@@ -45,6 +47,10 @@ namespace Orthogonal.Common.Basic.DepScan
 		/// Scan elapsed time.
 		/// </summary>
 		public TimeSpan Elapsed { get; }
+		/// <summary>
+		/// A non-null array of error messages encountered during scanning. If no errors were encountered, this array will be empty.
+		/// </summary>
+		public string[] Errors { get; }
 
 		#region Dumping
 

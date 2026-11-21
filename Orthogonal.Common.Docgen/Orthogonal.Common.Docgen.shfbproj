@@ -27,8 +27,8 @@
       <Argument Key="maxVersionParts" Value="" xmlns="" />
     </TransformComponentArguments>
     <DocumentationSources>
-      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Release\netstandard2.0\Orthogonal.Common.Basic.dll" />
-      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Release\netstandard2.0\Orthogonal.Common.Basic.xml" />
+      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\net48\Orthogonal.Common.Basic.dll" />
+      <DocumentationSource sourceFile="..\Orthogonal.Common.Basic\bin\Debug\net48\Orthogonal.Common.Basic.xml" />
     </DocumentationSources>
     <MaximumGroupParts>2</MaximumGroupParts>
     <NamespaceGrouping>False</NamespaceGrouping>
@@ -51,7 +51,7 @@
     <DisableCodeBlockComponent>False</DisableCodeBlockComponent>
     <CppCommentsFixup>False</CppCommentsFixup>
     <CleanIntermediates>True</CleanIntermediates>
-    <HelpFileVersion>3.2.3</HelpFileVersion>
+    <HelpFileVersion>4.0.0</HelpFileVersion>
     <VisibleItems>ProtectedInternalAsProtected, EditorBrowsableNever, NonBrowsable</VisibleItems>
     <HeaderText>
     </HeaderText>

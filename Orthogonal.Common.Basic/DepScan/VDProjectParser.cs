@@ -15,6 +15,8 @@ namespace Orthogonal.Common.Basic.DepScan
 	{
 		/// <summary>
 		/// Parses the contents of a <c>vdproj</c> file and converts it to an XElement fragment.
+		/// The syntax of the file is not validated and any incorrect formatting will probably case
+		/// this method throw an exception.
 		/// </summary>
 		/// <param name="vdProjectFilename">Name of the file to parse.</param>
 		/// <returns>An XElement fragment representing the structure and contents of the <c>vdproj</c> file.</returns>
