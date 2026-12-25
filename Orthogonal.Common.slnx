@@ -2,7 +2,9 @@
   <Folder Name="/Solution Items/">
     <File Path=".gitignore" />
     <File Path="Directory.Build.props" />
+    <File Path="LICENSE.txt" />
     <File Path="Orthogonal.Common.snk" />
+    <File Path="README.md" />
   </Folder>
   <Project Path="Orthogonal.Common.Basic.UnitTests/Orthogonal.Common.Basic.UnitTests.csproj" />
   <Project Path="Orthogonal.Common.Basic/Orthogonal.Common.Basic.csproj" />

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -17,6 +16,10 @@ namespace Orthogonal.Common.Basic.DepScan
 	/// and then scan deeper into the child projects and the grandchildren library, package and project references
 	/// to build collections that can be used to generate cress-reference reports or displays.
 	/// </summary>
+	/// <remarks>
+	/// NOTE: This library has bugs in relative path handling and an experimental rewrite using modern
+	/// tools and techniques is underway.
+	/// </remarks>
 	public sealed class Scanner
 	{
 		readonly DirectoryInfo _scandir;
@@ -441,7 +444,7 @@ namespace Orthogonal.Common.Basic.DepScan
 			bool? GetBool(string name)
 			{
 				string value = GetProp(name);
-				return value == null ? (bool?)null : bool.TryParse(value, out bool b) ? b : (bool?)null;
+				return value == null ? null : bool.TryParse(value, out bool b) ? b : (bool?)null;
 			}
 			projdata.Version ??= SafeVer(GetProp("Version"));
 			projdata.InformationalVersion ??= GetProp("InformationalVersion");

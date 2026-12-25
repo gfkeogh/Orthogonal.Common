@@ -20,14 +20,12 @@ public class NativeTests : FixtureBase
 		};
 		foreach (string name in names)
 		{
-			using (var info = NativeUtils.GetShellFileInfo(name))
-			{
-				Trace(name);
-				Trace($"- TypeName = {info.TypeName}");
-				Trace($"- SmallIcon {info.SmallIcon?.Width} \xd7 {info.SmallIcon?.Height}");
-				Trace($"- LargeIcon {info.LargeIcon?.Width} \xd7 {info.LargeIcon?.Height}");
-				info.Dispose();
-			}
+			using var info = NativeUtils.GetShellFileInfo(name);
+			Trace(name);
+			Trace($"- TypeName = {info.TypeName}");
+			Trace($"- SmallIcon {info.SmallIcon?.Width} \xd7 {info.SmallIcon?.Height}");
+			Trace($"- LargeIcon {info.LargeIcon?.Width} \xd7 {info.LargeIcon?.Height}");
+			info.Dispose();
 		}
 		var rand = new Random();
 		for (int i = 1; i <= 15; i++)
